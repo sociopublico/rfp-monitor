@@ -1,10 +1,10 @@
 {
-  "lastRun": "2026-11-27T14:23:37.584Z",
+  "lastRun": "2026-11-30T14:54:14.950Z",
   "totalUrls": 171,
   "successCount": 170,
   "errorCount": 1,
-  "changedCount": 0,
-  "alertsCount": 128,
-  "firstRunCount": 170,
+  "changedCount": 55,
+  "alertsCount": 65,
+  "firstRunCount": 0,
   "status": "ok"
 }

@@ -1,7 +1,13 @@
 {
-  "total": 2,
-  "returned": 2,
+  "total": 3,
+  "returned": 3,
   "errors": [
+    {
+      "url": "https://avrdc.org/worldveg-procurement/",
+      "timestamp": "2026-11-30T14:37:16.706Z",
+      "errorType": "unknown",
+      "errorMessage": "Error al obtener HTML de https://avrdc.org/worldveg-procurement/: [unknown] net::ERR_HTTP2_PROTOCOL_ERROR at https://avrdc.org/worldveg-procurement/"
+    },
     {
       "url": "https://www.linkedin.com/in/andrea2046/recent-activity/all/",
       "timestamp": "2026-11-27T14:15:29.718Z",
