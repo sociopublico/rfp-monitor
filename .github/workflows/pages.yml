@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'site/**'
+      - 'rms/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -25,6 +26,28 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: rms/package-lock.json
+
+      - name: Compilar RMS en site/app
+        working-directory: rms
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ]; then
+            echo "Sin secrets de Supabase: se publica el monitor y no se regenera /app"
+            exit 0
+          fi
+          npm ci
+          npm run build
+          rm -rf ../site/app
+          mkdir -p ../site/app
+          cp -a out/. ../site/app/
 
       - uses: actions/configure-pages@v5
 

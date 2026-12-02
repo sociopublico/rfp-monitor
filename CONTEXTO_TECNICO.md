@@ -24,7 +24,7 @@ api/server.js           ← Express, puerto 3000, solo GET
         │
         ├─ Traefik → https://rfp.sociopublico.com   (se puede apagar)
         └─ site/  ← el mismo HTML y los mismos JSON
-              └─ GitHub Pages → rfp.sociopublico.com
+              └─ GitHub Pages → sociopublico.github.io/rfp-monitor
 
 google-apps-script.gs     ← columnas Status / Keywords del Sheet
 ```

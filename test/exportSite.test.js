@@ -37,7 +37,7 @@ test('exporta el sitio vacío sin inventar un status', async () => {
   assert.equal(written.includes('api/urls.json'), true);
   const index = await fs.readFile(path.join(dest, 'index.html'), 'utf-8');
   assert.match(index, /fetch\('api\/status\.json'\)/);
-  assert.equal(await fs.readFile(path.join(dest, 'CNAME'), 'utf-8'), 'rfp.sociopublico.com\n');
+  await assert.rejects(fs.access(path.join(dest, 'CNAME')));
   const urls = JSON.parse(await fs.readFile(path.join(dest, 'api', 'urls.json'), 'utf-8'));
   assert.deepEqual(urls, { total: 0, urls: [] });
   await fs.access(path.join(dest, '.nojekyll'));

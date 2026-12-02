@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #16222f;
+  --navy: #26394e;
+  --muted: #556b80;
+  --cyan: #006b94;
+  --blue: #4099f7;
+  --green: #5bc89c;
+  --orange: #e8893a;
+  --canvas: #f3f6fa;
+  --line: #dfe4ea;
+  --paper: #ffffff;
+  --danger: #c93434;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-navy: var(--navy);
+  --color-muted: var(--muted);
+  --color-cyan: var(--cyan);
+  --color-blue: var(--blue);
+  --color-green: var(--green);
+  --color-orange: var(--orange);
+  --color-canvas: var(--canvas);
+  --color-line: var(--line);
+  --color-paper: var(--paper);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-work-sans);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--navy);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+a {
+  text-decoration: none;
+}
+
+select {
+  color-scheme: light;
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+select option {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}

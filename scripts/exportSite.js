@@ -5,7 +5,6 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const DEFAULT_DEST = path.join(ROOT, 'site');
 const INDEX_HTML = path.join(ROOT, 'public', 'index.html');
-const CNAME = 'rfp.sociopublico.com';
 
 const ENDPOINTS = [
   ['/api/status', 'api/status.json'],
@@ -96,7 +95,6 @@ async function exportSite({ dest = DEFAULT_DEST } = {}) {
 
     const html = await fs.readFile(INDEX_HTML, 'utf-8');
     await fs.writeFile(path.join(staging, 'index.html'), toStaticIndex(html), 'utf-8');
-    await fs.writeFile(path.join(staging, 'CNAME'), CNAME + '\n', 'utf-8');
     await fs.writeFile(path.join(staging, '.nojekyll'), '', 'utf-8');
 
     await fs.rm(dest, { recursive: true, force: true });

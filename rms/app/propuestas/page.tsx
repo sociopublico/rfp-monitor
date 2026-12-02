@@ -1,0 +1,107 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { useSession } from "@/components/session";
+import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { PROPOSAL_STATUS, labelOf } from "@/lib/options";
+import { formatDate, memberLabel, money } from "@/lib/format";
+import { getSupabase } from "@/lib/supabase";
+
+type Row = {
+  id: string;
+  title: string;
+  proposal_status: string;
+  proposal_date: string | null;
+  amount: number | null;
+  currency: string | null;
+  owner_user_id: string | null;
+  institution_id: string | null;
+  rms_institutions: { name: string } | { name: string }[] | null;
+};
+
+const PAGE = 25;
+
+function institutionName(row: Row) {
+  const value = row.rms_institutions;
+  if (!value) return "Sin institución";
+  return Array.isArray(value) ? value[0]?.name ?? "Sin institución" : value.name;
+}
+
+export default function ProposalsPage() {
+  const { access, members } = useSession();
+  const [status, setStatus] = useState("");
+  const [institution, setInstitution] = useState("");
+  const [owner, setOwner] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [institutions, setInstitutions] = useState<{ id: string; name: string }[]>([]);
+  const [rows, setRows] = useState<Row[]>([]);
+  const [count, setCount] = useState(0);
+  const [page, setPage] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getSupabase().from("rms_institutions").select("id,name").order("name").then(({ data }) => {
+      setInstitutions((data ?? []) as { id: string; name: string }[]);
+    });
+  }, []);
+
+  useEffect(() => {
+    let query = getSupabase()
+      .from("rms_proposals")
+      .select("id,title,proposal_status,proposal_date,amount,currency,owner_user_id,institution_id,rms_institutions(name)", { count: "exact" })
+      .order("updated_at", { ascending: false });
+    if (status) query = query.eq("proposal_status", status);
+    if (institution) query = query.eq("institution_id", institution);
+    if (owner) query = query.eq("owner_user_id", owner);
+    if (from) query = query.gte("proposal_date", from);
+    if (to) query = query.lte("proposal_date", to);
+    query.range(page * PAGE, page * PAGE + PAGE - 1).then((result) => {
+      if (result.error) {
+        setError(result.error.message);
+        return;
+      }
+      setRows((result.data ?? []) as unknown as Row[]);
+      setCount(result.count ?? 0);
+    });
+  }, [status, institution, owner, from, to, page]);
+
+  return (
+    <div>
+      <PageHeader title="Propuestas" action={access === "write" ? { href: "/propuestas/nueva/", label: "Nueva" } : undefined} />
+      {error ? <Notice>{error}</Notice> : null}
+      <div className="mb-4 grid gap-2 md:grid-cols-5">
+        <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
+          <option value="">Estado</option>
+          {PROPOSAL_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+        <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
+          <option value="">Institución</option>
+          {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        </select>
+        <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
+          <option value="">Responsable</option>
+          {members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
+        </select>
+        <input className={controlClass} type="date" value={from} onChange={(event) => { setPage(0); setFrom(event.target.value); }} />
+        <input className={controlClass} type="date" value={to} onChange={(event) => { setPage(0); setTo(event.target.value); }} />
+      </div>
+      {rows.length === 0 ? <Empty>No hay propuestas con ese filtro.</Empty> : null}
+      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
+        {rows.map((row) => (
+          <li key={row.id}>
+            <Link href={`/propuestas/ficha/?id=${row.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
+              <span>
+                <span className="block text-sm font-medium text-ink">{row.title}</span>
+                <span className="text-xs text-muted">{institutionName(row)} · {formatDate(row.proposal_date)}</span>
+              </span>
+              <span className="text-xs text-muted">{labelOf(PROPOSAL_STATUS, row.proposal_status)} · {money(row.amount, row.currency)} · {memberLabel(members, row.owner_user_id)}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Pager page={page} count={count} pageSize={PAGE} onPage={setPage} />
+    </div>
+  );
+}
