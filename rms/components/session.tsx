@@ -53,23 +53,28 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
+    let generation = 0;
     function apply(next: User | null) {
+      const current = ++generation;
       setUser(next);
       loadAccess(next)
         .then((result) => {
-          if (!live) return;
+          if (!live || current !== generation) return;
           setAccess(result.access);
           setIsAdmin(result.isAdmin);
           setMembers(result.members);
         })
         .finally(() => {
-          if (live) setReady(true);
+          if (live && current === generation) setReady(true);
         });
     }
 
-    supabase.auth.getSession().then(({ data }) => apply(data.session?.user ?? null));
     const { data: sub } = supabase.auth.onAuthStateChange((_event, session) => {
-      apply(session?.user ?? null);
+      // La consulta de acceso no puede ir dentro de este callback: Auth
+      // mantiene el lock y la llamada sale sin el token, como anónima.
+      setTimeout(() => {
+        if (live) apply(session?.user ?? null);
+      }, 0);
     });
     return () => {
       live = false;

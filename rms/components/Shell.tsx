@@ -58,14 +58,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-full md:flex">
-      <aside className="border-b border-line bg-paper md:w-56 md:shrink-0 md:border-b-0 md:border-r">
-        <div className="px-4 py-4">
+      <aside className="border-b border-line bg-paper md:sticky md:top-0 md:flex md:h-dvh md:max-h-dvh md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
+        <div className="shrink-0 px-4 py-4">
           <p className="text-sm font-medium text-ink">RFP Socio Monitor</p>
           <a href="/rfp-monitor/" className="text-xs text-cyan">
             Volver al monitor
           </a>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:block md:space-y-1 md:px-2">
+        <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:block md:min-h-0 md:flex-1 md:space-y-1 md:overflow-y-auto md:px-2">
           {NAV.map(([href, label]) => {
             const active = href === "/" ? current === "/" : current.startsWith(bare(href));
             return (
@@ -91,17 +91,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           ) : null}
         </nav>
-      </aside>
-      <div className="min-w-0 flex-1">
-        <header className="flex items-center justify-between gap-3 border-b border-line bg-paper px-4 py-3">
-          <p className="truncate text-sm text-muted">
+        <div className="shrink-0 border-t border-line px-4 py-3 md:mt-auto">
+          <p className="truncate text-xs text-muted">
             {session.email}
             {session.access === "read" ? " · solo lectura" : ""}
           </p>
-          <button type="button" className="text-sm text-cyan" onClick={() => session.signOut()}>
+          <button type="button" className="mt-1 text-xs text-cyan" onClick={() => session.signOut()}>
             Salir
           </button>
-        </header>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">
         <main className="mx-auto w-full max-w-6xl px-4 py-6">{children}</main>
       </div>
     </div>

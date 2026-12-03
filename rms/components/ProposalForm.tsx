@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { ContactChecks, UserSelect } from "@/components/pickers";
-import { CURRENCIES, PROPOSAL_STATUS } from "@/lib/options";
+import { CURRENCIES, PROPOSAL_ORIGIN, PROPOSAL_STATUS, YES_NO, yesNoValue } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = { id: string; name: string };
@@ -19,6 +19,9 @@ export type ProposalValues = {
   amount: string;
   currency: string;
   proposal_status: string;
+  competitiva: string;
+  origen: string;
+  presentamos: string;
   services: string;
   notes: string;
   owner_user_id: string;
@@ -34,6 +37,9 @@ export const emptyProposal = (institutionId = ""): ProposalValues => ({
   amount: "",
   currency: "USD",
   proposal_status: "draft",
+  competitiva: "",
+  origen: "",
+  presentamos: "",
   services: "",
   notes: "",
   owner_user_id: "",
@@ -92,6 +98,9 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       amount: values.amount.trim() ? Number(values.amount) : null,
       currency: values.currency || null,
       proposal_status: values.proposal_status,
+      competitiva: yesNoValue(values.competitiva),
+      origen: values.origen || null,
+      presentamos: yesNoValue(values.presentamos),
       services: values.services.trim() || null,
       notes: values.notes.trim() || null,
       owner_user_id: values.owner_user_id || null,
@@ -149,6 +158,36 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       <Field label="Estado">
         <select className={controlClass} value={values.proposal_status} onChange={(event) => set("proposal_status", event.target.value)}>
           {PROPOSAL_STATUS.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Origen">
+        <select className={controlClass} value={values.origen} onChange={(event) => set("origen", event.target.value)}>
+          <option value="">Sin origen</option>
+          {PROPOSAL_ORIGIN.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Competitiva">
+        <select className={controlClass} value={values.competitiva} onChange={(event) => set("competitiva", event.target.value)}>
+          <option value="">Sin dato</option>
+          {YES_NO.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Presentamos">
+        <select className={controlClass} value={values.presentamos} onChange={(event) => set("presentamos", event.target.value)}>
+          <option value="">Sin dato</option>
+          {YES_NO.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
             </option>

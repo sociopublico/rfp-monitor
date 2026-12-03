@@ -48,6 +48,35 @@ export const PROPOSAL_STATUS = [
   ["cancelled", "Cancelada"],
 ] as const;
 
+export const YES_NO = [
+  ["si", "Sí"],
+  ["no", "No"],
+] as const;
+
+export const PROPOSAL_ORIGIN = [
+  ["activada_por_sp", "Activada por SP"],
+  ["rfp", "RFP"],
+  ["pedida_por_cliente", "Pedida por el cliente"],
+] as const;
+
+export function yesNoKey(value: boolean | null | undefined) {
+  if (value === true) return "si";
+  if (value === false) return "no";
+  return "";
+}
+
+export function yesNoValue(value: string): boolean | null {
+  if (value === "si") return true;
+  if (value === "no") return false;
+  return null;
+}
+
+export function yesNoLabel(value: boolean | null | undefined) {
+  if (value === true) return "Sí";
+  if (value === false) return "No";
+  return "—";
+}
+
 export const FOLLOWUP_TYPES = [
   ["follow_up", "Follow-up"],
   ["send_proposal", "Enviar propuesta"],

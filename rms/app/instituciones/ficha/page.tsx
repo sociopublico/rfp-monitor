@@ -9,7 +9,7 @@ import { DocumentsSection } from "@/components/DocumentsSection";
 import { TagsSection } from "@/components/TagsSection";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
-import { Button, Empty, Notice, controlClass } from "@/components/ui";
+import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { FINDING_STATUS, INSTITUTION_STATUS, WATCH_STATUS, labelOf } from "@/lib/options";
 import { formatDate, memberLabel } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
@@ -38,6 +38,11 @@ function Ficha() {
   const { access, members } = useSession();
   const canWrite = access === "write";
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [addingSource, setAddingSource] = useState(false);
+  const [addingFinding, setAddingFinding] = useState(false);
+  const [addingInteraction, setAddingInteraction] = useState(false);
+  const [addingFollowup, setAddingFollowup] = useState(false);
   const [institution, setInstitution] = useState<Institution | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
   const [findings, setFindings] = useState<Finding[]>([]);
@@ -89,6 +94,7 @@ function Ficha() {
       return;
     }
     setUrl("");
+    setAddingSource(false);
     await load();
   }
 
@@ -105,11 +111,17 @@ function Ficha() {
       return;
     }
     setFindingTitle("");
+    setAddingFinding(false);
     await load();
   }
 
+  function closeEditor() {
+    setConfirmingDelete(false);
+    setEditing(false);
+  }
+
   async function remove() {
-    if (!id || !window.confirm("¿Eliminar esta institución? Los sitios de RFP se borran con ella.")) return;
+    if (!id) return;
     const result = await getSupabase().from("rms_institutions").delete().eq("id", id);
     if (result.error) {
       setError(result.error.message);
@@ -125,7 +137,7 @@ function Ficha() {
   if (editing) {
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={() => setEditing(false)}>Volver a la ficha</button>
+        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Volver a la ficha</button>
         <InstitutionForm
           initial={{
             id: institution.id,
@@ -141,24 +153,45 @@ function Ficha() {
             owner_user_id: institution.owner_user_id ?? "",
           }}
         />
+        <section className="mt-10 border-t border-line pt-6">
+          {confirmingDelete ? (
+            <div>
+              <p className="text-sm text-muted">Se elimina esta institución y sus sitios de RFP. No se puede deshacer.</p>
+              <div className="mt-3 flex gap-2">
+                <Button variant="danger" onClick={remove}>Sí, eliminar</Button>
+                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancelar</Button>
+              </div>
+            </div>
+          ) : (
+            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Eliminar institución</Button>
+          )}
+        </section>
       </div>
     );
   }
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-medium text-ink">{institution.name}</h1>
+      <div className="mb-4 flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-2xl font-medium text-ink">{institution.name}</h1>
           <p className="text-sm text-muted">
             {labelOf(INSTITUTION_STATUS, institution.status)} · {memberLabel(members, institution.owner_user_id)}
           </p>
         </div>
         {canWrite ? (
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setEditing(true)}>Editar</Button>
-            <Button variant="danger" onClick={remove}>Eliminar</Button>
-          </div>
+          <button
+            type="button"
+            aria-label="Editar"
+            title="Editar"
+            onClick={() => setEditing(true)}
+            className="shrink-0 rounded-lg p-2 text-muted hover:bg-canvas hover:text-navy"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 6.1 17.9 9.75" />
+            </svg>
+          </button>
         ) : null}
       </div>
       <div className="grid gap-2 text-sm text-navy md:grid-cols-2">
@@ -172,8 +205,15 @@ function Ficha() {
       <TagsSection institutionId={id} />
 
       <section className="mt-8">
-        <h2 className="mb-2 text-lg font-medium">Sitios de RFPs</h2>
-        {sources.length === 0 ? <Empty>No hay URLs para monitorear.</Empty> : null}
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium">Sitios de RFPs</h2>
+          {canWrite ? (
+            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingSource((open) => !open)}>
+              Agregar sitio
+            </button>
+          ) : null}
+        </div>
+        {sources.length === 0 ? <p className="text-sm text-muted">No hay sitios de momento.</p> : null}
         <ul className="space-y-2">
           {sources.map((source) => (
             <li key={source.id} className="rounded-xl border border-line bg-paper px-3 py-2 text-sm">
@@ -188,20 +228,29 @@ function Ficha() {
             </li>
           ))}
         </ul>
-        {canWrite ? (
-          <div className="mt-3 flex flex-wrap gap-2">
+        {canWrite && addingSource ? (
+          <div className="mt-3 flex flex-wrap items-end gap-2">
             <input className={`${controlClass} max-w-lg`} placeholder="https://..." value={url} onChange={(event) => setUrl(event.target.value)} />
-            <select className={controlClass} value={watch} onChange={(event) => setWatch(event.target.value)}>
-              {WATCH_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-            </select>
-            <Button onClick={addSource}>Agregar sitio</Button>
+            <Field label="Tiene sitio RFPs">
+              <select className={controlClass} value={watch} onChange={(event) => setWatch(event.target.value)}>
+                {WATCH_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </Field>
+            <Button onClick={addSource}>Guardar sitio</Button>
           </div>
         ) : null}
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-2 text-lg font-medium">Posibles RFPs</h2>
-        {findings.length === 0 ? <Empty>Todavía no hay hallazgos.</Empty> : null}
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium">Posibles RFPs</h2>
+          {canWrite ? (
+            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFinding((open) => !open)}>
+              Agregar hallazgo
+            </button>
+          ) : null}
+        </div>
+        {findings.length === 0 ? <p className="text-sm text-muted">No hay hallazgos de momento.</p> : null}
         <ul className="space-y-2">
           {findings.map((finding) => (
             <li key={finding.id} className="text-sm">
@@ -210,21 +259,23 @@ function Ficha() {
             </li>
           ))}
         </ul>
-        {canWrite ? (
-          <div className="mt-3 flex flex-wrap gap-2">
+        {canWrite && addingFinding ? (
+          <div className="mt-3 flex flex-wrap items-end gap-2">
             <input className={`${controlClass} max-w-sm`} placeholder="Título" value={findingTitle} onChange={(event) => setFindingTitle(event.target.value)} />
-            <select className={controlClass} value={findingSource} onChange={(event) => setFindingSource(event.target.value)}>
-              <option value="">Sin sitio</option>
-              {sources.map((source) => <option key={source.id} value={source.id}>{source.url}</option>)}
-            </select>
-            <Button onClick={addFinding}>Agregar hallazgo</Button>
+            <Field label="Sitio">
+              <select className={controlClass} value={findingSource} onChange={(event) => setFindingSource(event.target.value)}>
+                <option value="">Sin sitio</option>
+                {sources.map((source) => <option key={source.id} value={source.id}>{source.url}</option>)}
+              </select>
+            </Field>
+            <Button onClick={addFinding}>Guardar hallazgo</Button>
           </div>
         ) : null}
       </section>
 
       <section className="mt-8">
         <h2 className="mb-2 text-lg font-medium">Contactos</h2>
-        {contacts.length === 0 ? <Empty>Nadie asociado.</Empty> : null}
+        {contacts.length === 0 ? <p className="text-sm text-muted">No hay contactos de momento.</p> : null}
         <ul>
           {contacts.map((contact) => (
             <li key={contact.id}>
@@ -237,7 +288,15 @@ function Ficha() {
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-2 text-lg font-medium">Propuestas</h2>
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium">Propuestas</h2>
+          {canWrite ? (
+            <Link href={`/propuestas/nueva/?institucion=${id}`} className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy">
+              Agregar propuesta
+            </Link>
+          ) : null}
+        </div>
+        {proposals.length === 0 ? <p className="text-sm text-muted">No hay propuestas de momento.</p> : null}
         <ul>
           {proposals.map((proposal) => (
             <li key={proposal.id}>
@@ -245,30 +304,65 @@ function Ficha() {
             </li>
           ))}
         </ul>
-        {canWrite ? <Link className="mt-2 inline-block text-sm text-cyan" href={`/propuestas/nueva/?institucion=${id}`}>Nueva propuesta</Link> : null}
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-2 text-lg font-medium">Interacciones</h2>
-        <ul className="mb-3 space-y-1">
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium">Interacciones</h2>
+          {canWrite ? (
+            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingInteraction((open) => !open)}>
+              Agregar interacción
+            </button>
+          ) : null}
+        </div>
+        {interactions.length === 0 ? <p className="text-sm text-muted">No hay interacciones de momento.</p> : null}
+        <ul className="space-y-1">
           {interactions.map((item) => (
             <li key={item.id} className="text-sm">{formatDate(item.interaction_date)} · {item.title}</li>
           ))}
         </ul>
-        {canWrite ? <InteractionForm institutionId={id} onSaved={load} /> : null}
+        {canWrite && addingInteraction ? (
+          <div className="mt-3">
+            <InteractionForm
+              institutionId={id}
+              onSaved={() => {
+                setAddingInteraction(false);
+                load();
+              }}
+            />
+          </div>
+        ) : null}
       </section>
 
       <section className="mt-8">
-        <h2 className="mb-2 text-lg font-medium">Seguimientos</h2>
-        <ul className="mb-3">
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium">Seguimientos</h2>
+          {canWrite ? (
+            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFollowup((open) => !open)}>
+              Agregar seguimiento
+            </button>
+          ) : null}
+        </div>
+        {followups.length === 0 ? <p className="text-sm text-muted">No hay seguimientos de momento.</p> : null}
+        <ul>
           {followups.map((item) => (
             <li key={item.id} className="text-sm">{item.title} · {item.status} · {formatDate(item.due_at)}</li>
           ))}
         </ul>
-        {canWrite ? <FollowupForm institutionId={id} onSaved={load} /> : null}
+        {canWrite && addingFollowup ? (
+          <div className="mt-3">
+            <FollowupForm
+              institutionId={id}
+              onSaved={() => {
+                setAddingFollowup(false);
+                load();
+              }}
+            />
+          </div>
+        ) : null}
       </section>
 
-      <DocumentsSection institutionId={id} />
+      <DocumentsSection institutionId={id} deferForm />
     </div>
   );
 }

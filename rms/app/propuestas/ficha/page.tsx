@@ -5,10 +5,11 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DocumentsSection } from "@/components/DocumentsSection";
 import { FollowupForm } from "@/components/FollowupForm";
+import { ContactChecks } from "@/components/pickers";
 import { ProposalForm, type ProposalValues } from "@/components/ProposalForm";
 import { useSession } from "@/components/session";
 import { Button, Notice } from "@/components/ui";
-import { PROPOSAL_STATUS, labelOf } from "@/lib/options";
+import { PROPOSAL_ORIGIN, PROPOSAL_STATUS, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
 import { formatDate, memberLabel, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -21,6 +22,9 @@ type Proposal = {
   amount: number | null;
   currency: string | null;
   proposal_status: string;
+  competitiva: boolean | null;
+  origen: string | null;
+  presentamos: boolean | null;
   services: string | null;
   notes: string | null;
   owner_user_id: string | null;
@@ -28,6 +32,7 @@ type Proposal = {
   rms_institutions: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 type Contact = { id: string; full_name: string };
+type ContactOption = { id: string; full_name: string; email: string | null; institution_id: string | null };
 type Followup = { id: string; title: string; due_at: string | null; status: string };
 
 function institutionOf(row: Proposal) {
@@ -43,6 +48,11 @@ function Ficha() {
   const { access, members } = useSession();
   const canWrite = access === "write";
   const [editing, setEditing] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [addingFollowup, setAddingFollowup] = useState(false);
+  const [addingContacts, setAddingContacts] = useState(false);
+  const [contactChoices, setContactChoices] = useState<ContactOption[]>([]);
+  const [pickedContacts, setPickedContacts] = useState<string[]>([]);
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactIds, setContactIds] = useState<string[]>([]);
@@ -69,8 +79,52 @@ function Ficha() {
     load().catch((reason: Error) => setError(reason.message));
   }, [load]);
 
+  useEffect(() => {
+    if (!addingContacts) return;
+    getSupabase()
+      .from("rms_contacts")
+      .select("id,full_name,email,institution_id")
+      .order("full_name")
+      .then(({ data, error: loadError }) => {
+        if (loadError) {
+          setError(loadError.message);
+          return;
+        }
+        setContactChoices((data ?? []) as ContactOption[]);
+      });
+  }, [addingContacts]);
+
+  async function linkContacts() {
+    if (!id || pickedContacts.length === 0) return;
+    const result = await getSupabase()
+      .from("rms_proposal_contacts")
+      .insert(pickedContacts.map((contact_id) => ({ proposal_id: id, contact_id })));
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    setPickedContacts([]);
+    setAddingContacts(false);
+    await load();
+  }
+
+  function closeEditor() {
+    setConfirmingDelete(false);
+    setEditing(false);
+  }
+
+  async function removeFollowup(followupId: string) {
+    if (!window.confirm("¿Eliminar este seguimiento?")) return;
+    const result = await getSupabase().from("rms_followups").delete().eq("id", followupId);
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    await load();
+  }
+
   async function remove() {
-    if (!id || !window.confirm("¿Eliminar esta propuesta?")) return;
+    if (!id) return;
     const result = await getSupabase().from("rms_proposals").delete().eq("id", id);
     if (result.error) {
       setError(result.error.message);
@@ -94,6 +148,9 @@ function Ficha() {
       amount: proposal.amount === null ? "" : String(proposal.amount),
       currency: proposal.currency ?? "USD",
       proposal_status: proposal.proposal_status,
+      competitiva: yesNoKey(proposal.competitiva),
+      origen: proposal.origen ?? "",
+      presentamos: yesNoKey(proposal.presentamos),
       services: proposal.services ?? "",
       notes: proposal.notes ?? "",
       owner_user_id: proposal.owner_user_id ?? "",
@@ -102,39 +159,71 @@ function Ficha() {
     };
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={() => setEditing(false)}>Volver a la ficha</button>
+        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Volver a la ficha</button>
         <ProposalForm initial={initial} />
+        <section className="mt-10 border-t border-line pt-6">
+          {confirmingDelete ? (
+            <div>
+              <p className="text-sm text-muted">Se elimina esta propuesta y no se puede deshacer.</p>
+              <div className="mt-3 flex gap-2">
+                <Button variant="danger" onClick={remove}>Sí, eliminar</Button>
+                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancelar</Button>
+              </div>
+            </div>
+          ) : (
+            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Eliminar propuesta</Button>
+          )}
+        </section>
       </div>
     );
   }
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-medium text-ink">{proposal.title}</h1>
+      <div className="mb-4 flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="break-words text-2xl font-medium text-ink">{proposal.title}</h1>
           <p className="text-sm text-muted">
             {labelOf(PROPOSAL_STATUS, proposal.proposal_status)} · {memberLabel(members, proposal.owner_user_id)}
           </p>
         </div>
         {canWrite ? (
-          <div className="flex gap-2">
-            <Button variant="ghost" onClick={() => setEditing(true)}>Editar</Button>
-            <Button variant="danger" onClick={remove}>Eliminar</Button>
-          </div>
+          <button
+            type="button"
+            aria-label="Editar"
+            title="Editar"
+            onClick={() => setEditing(true)}
+            className="shrink-0 rounded-lg p-2 text-muted hover:bg-canvas hover:text-navy"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
+              <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 6.1 17.9 9.75" />
+            </svg>
+          </button>
         ) : null}
       </div>
       <div className="grid gap-2 text-sm md:grid-cols-2">
         <p>Institución: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
         <p>Fecha: {formatDate(proposal.proposal_date)}</p>
         <p>Monto: {money(proposal.amount, proposal.currency)}</p>
+        <p>Origen: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
+        <p>Competitiva: {yesNoLabel(proposal.competitiva)}</p>
+        <p>Presentamos: {yesNoLabel(proposal.presentamos)}</p>
         <p>Próximo seguimiento: {formatDate(proposal.next_follow_up_at)}</p>
         <p>Servicios: {proposal.services || "—"}</p>
       </div>
       {proposal.description ? <p className="mt-3 text-sm">{proposal.description}</p> : null}
       {proposal.notes ? <p className="mt-2 text-sm text-muted">{proposal.notes}</p> : null}
       <section className="mt-6">
-        <h2 className="mb-2 text-lg font-medium">Contactos</h2>
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium">Contactos</h2>
+          {canWrite ? (
+            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingContacts((open) => !open)}>
+              Agregar contactos
+            </button>
+          ) : null}
+        </div>
+        {contacts.length === 0 ? <p className="text-sm text-muted">No hay contactos de momento.</p> : null}
         <ul>
           {contacts.map((contact) => (
             <li key={contact.id}>
@@ -142,15 +231,55 @@ function Ficha() {
             </li>
           ))}
         </ul>
+        {canWrite && addingContacts ? (
+          <div className="mt-3">
+            <ContactChecks
+              contacts={contactChoices.filter((contact) => !contactIds.includes(contact.id) && (!proposal.institution_id || !contact.institution_id || contact.institution_id === proposal.institution_id))}
+              selected={pickedContacts}
+              onChange={setPickedContacts}
+            />
+            <div className="mt-3">
+              <Button onClick={linkContacts} disabled={pickedContacts.length === 0}>Vincular</Button>
+            </div>
+          </div>
+        ) : null}
       </section>
       <section className="mt-8">
-        <h2 className="mb-2 text-lg font-medium">Seguimientos</h2>
-        <ul className="mb-3 text-sm">
-          {followups.map((item) => <li key={item.id}>{item.title} · {item.status} · {formatDate(item.due_at)}</li>)}
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium">Seguimientos</h2>
+          {canWrite ? (
+            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFollowup((open) => !open)}>
+              Agregar seguimiento
+            </button>
+          ) : null}
+        </div>
+        {followups.length === 0 ? <p className="text-sm text-muted">No hay seguimientos de momento.</p> : null}
+        <ul className="text-sm">
+          {followups.map((item) => (
+            <li key={item.id} className="flex items-center justify-between gap-3 py-1">
+              <span>{item.title} · {item.status} · {formatDate(item.due_at)}</span>
+              {canWrite ? (
+                <button type="button" className="shrink-0 text-xs text-danger" onClick={() => removeFollowup(item.id)}>
+                  Eliminar
+                </button>
+              ) : null}
+            </li>
+          ))}
         </ul>
-        {canWrite ? <FollowupForm proposalId={id} institutionId={proposal.institution_id} onSaved={load} /> : null}
+        {canWrite && addingFollowup ? (
+          <div className="mt-3">
+            <FollowupForm
+              proposalId={id}
+              institutionId={proposal.institution_id}
+              onSaved={() => {
+                setAddingFollowup(false);
+                load();
+              }}
+            />
+          </div>
+        ) : null}
       </section>
-      <DocumentsSection proposalId={id} institutionId={proposal.institution_id ?? undefined} />
+      <DocumentsSection proposalId={id} institutionId={proposal.institution_id ?? undefined} deferForm />
     </div>
   );
 }

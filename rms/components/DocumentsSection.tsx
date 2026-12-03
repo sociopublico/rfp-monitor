@@ -22,14 +22,17 @@ export function DocumentsSection({
   contactId,
   proposalId,
   interactionId,
+  deferForm = false,
 }: {
   institutionId?: string;
   contactId?: string;
   proposalId?: string;
   interactionId?: string;
+  deferForm?: boolean;
 }) {
   const { access } = useSession();
   const canWrite = access === "write";
+  const [adding, setAdding] = useState(false);
   const [rows, setRows] = useState<Doc[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
@@ -90,6 +93,7 @@ export function DocumentsSection({
     setFileName("");
     setUrl("");
     setDescription("");
+    if (deferForm) setAdding(false);
     await load();
   }
 
@@ -105,7 +109,14 @@ export function DocumentsSection({
 
   return (
     <section className="mt-8">
-      <h2 className="mb-3 text-lg font-medium text-ink">Documentos</h2>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <h2 className="text-lg font-medium text-ink">Documentos</h2>
+        {canWrite && deferForm ? (
+          <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAdding((open) => !open)}>
+            Agregar documentos
+          </button>
+        ) : null}
+      </div>
       {error ? <Notice>{error}</Notice> : null}
       {rows.length === 0 ? <Empty>Todavía no hay documentos vinculados.</Empty> : null}
       <ul className="space-y-2">
@@ -128,7 +139,7 @@ export function DocumentsSection({
           </li>
         ))}
       </ul>
-      {canWrite ? (
+      {canWrite && (!deferForm || adding) ? (
         <div className="mt-3 grid gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
           <Field label="Nombre">
             <input className={controlClass} value={fileName} onChange={(event) => setFileName(event.target.value)} />

@@ -39,6 +39,16 @@ a {
   text-decoration: none;
 }
 
+button,
+[role="button"] {
+  cursor: pointer;
+}
+
+button:disabled,
+[role="button"][aria-disabled="true"] {
+  cursor: pointer;
+}
+
 select {
   color-scheme: light;
   background-color: var(--paper);
