@@ -57,6 +57,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     function apply(next: User | null) {
       const current = ++generation;
       setUser(next);
+      if (!next) {
+        setAccess(null);
+        setIsAdmin(false);
+        setMembers([]);
+        setReady(true);
+        return;
+      }
+      // ready queda en falso hasta conocer el permiso. Si no, el mail
+      // aparece antes y el login manda a /sin-acceso/ con el acceso vacío.
+      setReady(false);
+      setAccess(null);
+      setIsAdmin(false);
+      setMembers([]);
       loadAccess(next)
         .then((result) => {
           if (!live || current !== generation) return;

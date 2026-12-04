@@ -54,7 +54,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
       router.replace("/login/");
       return;
     }
-    if (!session.access && path !== "/sin-acceso") router.replace("/sin-acceso/");
+    if (!session.access) {
+      if (path !== "/sin-acceso") router.replace("/sin-acceso/");
+      return;
+    }
+    if (path === "/sin-acceso") router.replace("/");
   }, [session.ready, session.user, session.access, open, path, router]);
 
   if (!session.ready) {
