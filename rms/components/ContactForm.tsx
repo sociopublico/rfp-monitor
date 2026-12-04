@@ -20,6 +20,7 @@ export type ContactValues = {
   linkedin_url: string;
   country: string;
   city: string;
+  idioma: string;
   institution_id: string;
   relationship_status: string;
   relationship_origin: string;
@@ -37,6 +38,7 @@ export const emptyContact: ContactValues = {
   linkedin_url: "",
   country: "",
   city: "",
+  idioma: "",
   institution_id: "",
   relationship_status: "prospect",
   relationship_origin: "",
@@ -70,9 +72,11 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       return;
     }
     setSaving(true);
+    const firstName = values.first_name.trim();
+    const lastName = values.last_name.trim();
     const payload = {
-      first_name: values.first_name.trim(),
-      last_name: values.last_name.trim() || null,
+      first_name: firstName,
+      last_name: lastName || null,
       email: values.email.trim() || null,
       secondary_email: values.secondary_email.trim() || null,
       phone: values.phone.trim() || null,
@@ -80,6 +84,7 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       linkedin_url: values.linkedin_url.trim() || null,
       country: values.country.trim() || null,
       city: values.city.trim() || null,
+      idioma: values.idioma.trim() || null,
       institution_id: values.institution_id || null,
       relationship_status: values.relationship_status || null,
       relationship_origin: values.relationship_origin.trim() || null,
@@ -140,6 +145,9 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       </Field>
       <Field label="Ciudad">
         <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
+      </Field>
+      <Field label="Idioma">
+        <input className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)} />
       </Field>
       <Field label="Relación">
         <select className={controlClass} value={values.relationship_status} onChange={(event) => set("relationship_status", event.target.value)}>
