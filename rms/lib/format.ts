@@ -14,6 +14,40 @@ export function dateKey(value: string) {
   return date.toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
 }
 
+export function addDaysKey(from: string, days: number) {
+  const [year, month, day] = from.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+export type DueTone = "overdue" | "today" | "upcoming" | "none";
+
+export function dueTone(value: string | null | undefined, today = todayKey()): DueTone {
+  if (!value) return "none";
+  const key = dateKey(value);
+  if (key < today) return "overdue";
+  if (key === today) return "today";
+  return "upcoming";
+}
+
+export function dueTextClass(tone: DueTone) {
+  if (tone === "overdue") return "font-medium text-danger";
+  if (tone === "today") return "font-medium text-orange";
+  return "text-muted";
+}
+
+export function relativeDue(value: string | null | undefined, today = todayKey()) {
+  if (!value) return "Sin fecha";
+  const key = dateKey(value);
+  const days = Math.round((Date.parse(`${key}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000);
+  if (days === 0) return "Hoy";
+  if (days === 1) return "Mañana";
+  if (days === -1) return "Vencido ayer";
+  if (days < 0) return `Vencido hace ${-days} días`;
+  return `En ${days} días`;
+}
+
 export function plusDays(iso: string | null, days: number) {
   const base = iso ? new Date(iso) : new Date();
   base.setDate(base.getDate() + days);

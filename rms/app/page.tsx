@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Notice } from "@/components/ui";
-import { formatDate, todayKey } from "@/lib/format";
-import { labelOf, PROPOSAL_STATUS } from "@/lib/options";
+import { Chip, Empty, Notice } from "@/components/ui";
+import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, relativeDue, todayKey } from "@/lib/format";
+import { followupTarget, type FollowupLink } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
-type Followup = { id: string; title: string; due_at: string | null; status: string };
-type Contact = { id: string; full_name: string; email: string | null; created_at: string; last_contact_at: string | null };
-type Interaction = { id: string; title: string; interaction_date: string };
+type Followup = FollowupLink & { id: string; title: string; due_at: string | null; status: string };
+type Contact = { id: string; full_name: string; last_contact_at: string | null };
 type Proposal = {
   id: string;
   title: string;
@@ -18,77 +17,120 @@ type Proposal = {
   next_follow_up_at: string | null;
 };
 
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className="rounded-xl border border-line bg-paper p-4">
-      <h2 className="mb-3 text-sm font-medium text-ink">{title}</h2>
-      {children}
-    </section>
-  );
+const LINK_SELECT =
+  "id,title,due_at,status,contact_id,institution_id,proposal_id,rms_contacts(full_name),rms_institutions(name),rms_proposals(title)";
+
+function reasonsFor(row: Proposal, oldKey: string) {
+  const reasons: string[] = [];
+  const old = row.proposal_status === "sent" && Boolean(row.proposal_date) && (row.proposal_date as string) <= oldKey;
+  if (old) reasons.push("Más de 15 días");
+  else if (row.proposal_status === "sent") reasons.push("Sin respuesta");
+  if (!row.next_follow_up_at && row.proposal_status !== "draft") reasons.push("Sin fecha");
+  return reasons;
 }
 
-function Item({ href, title, meta }: { href: string; title: string; meta?: string }) {
+function Queue({
+  title,
+  rows,
+  empty,
+  href,
+  alert,
+}: {
+  title: string;
+  rows: Followup[];
+  empty: string;
+  href: string;
+  alert?: boolean;
+}) {
   return (
-    <li>
-      <Link href={href} className="block rounded-lg px-2 py-1 hover:bg-canvas">
-        <span className="text-sm text-navy">{title}</span>
-        {meta ? <span className="mt-0.5 block text-xs text-muted">{meta}</span> : null}
-      </Link>
-    </li>
+    <section className={`rounded-xl border bg-paper p-4 ${alert && rows.length > 0 ? "border-danger" : "border-line"}`}>
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className={`text-sm font-medium ${alert && rows.length > 0 ? "text-danger" : "text-ink"}`}>
+          {title}
+          <span className="ml-2">{rows.length}</span>
+        </h2>
+        <Link href={href} className="text-xs text-cyan">
+          Ver seguimiento
+        </Link>
+      </div>
+      {rows.length === 0 ? <Empty compact>{empty}</Empty> : null}
+      <ul>
+        {rows.map((row) => {
+          const target = followupTarget(row);
+          const tone = dueTone(row.due_at);
+          return (
+            <li key={row.id}>
+              <Link href={target?.href ?? href} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
+                <span className="block text-sm text-ink">{row.title}</span>
+                <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs">
+                  <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
+                  {target ? <span className="text-cyan">{target.label}</span> : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
 export default function DashboardPage() {
   const [error, setError] = useState<string | null>(null);
   const [overdue, setOverdue] = useState<Followup[]>([]);
+  const [todayRows, setTodayRows] = useState<Followup[]>([]);
   const [upcoming, setUpcoming] = useState<Followup[]>([]);
-  const [contacts, setContacts] = useState<Contact[]>([]);
   const [stale, setStale] = useState<Contact[]>([]);
-  const [interactions, setInteractions] = useState<Interaction[]>([]);
-  const [active, setActive] = useState<Proposal[]>([]);
-  const [waiting, setWaiting] = useState<Proposal[]>([]);
-  const [noFollow, setNoFollow] = useState<Proposal[]>([]);
-  const [oldSent, setOldSent] = useState<Proposal[]>([]);
+  const [actions, setActions] = useState<{ id: string; title: string; reasons: string[] }[]>([]);
   const [won, setWon] = useState(0);
   const [lost, setLost] = useState(0);
 
   useEffect(() => {
     const supabase = getSupabase();
     const today = todayKey();
-    const week = new Date();
-    week.setDate(week.getDate() + 7);
-    const staleLimit = new Date();
-    staleLimit.setDate(staleLimit.getDate() - 30);
-    const oldLimit = new Date();
-    oldLimit.setDate(oldLimit.getDate() - 15);
-    const staleKey = staleLimit.toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
-    const oldKey = oldLimit.toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+    const weekKey = addDaysKey(today, 7);
+    const staleLimit = addDaysKey(today, -30);
+    const oldKey = addDaysKey(today, -15);
 
     Promise.all([
-      supabase.from("rms_followups").select("id,title,due_at,status").in("status", ["pending", "in_progress"]).order("due_at"),
-      supabase.from("rms_contacts").select("id,full_name,email,created_at,last_contact_at").order("created_at", { ascending: false }).limit(6),
-      supabase.from("rms_contacts").select("id,full_name,email,created_at,last_contact_at").or(`last_contact_at.is.null,last_contact_at.lt.${staleKey}`).limit(6),
-      supabase.from("rms_interactions").select("id,title,interaction_date").order("interaction_date", { ascending: false }).limit(6),
-      supabase.from("rms_proposals").select("id,title,proposal_status,proposal_date,next_follow_up_at").in("proposal_status", ["draft", "sent", "in_discussion", "under_review"]).order("updated_at", { ascending: false }).limit(8),
+      supabase
+        .from("rms_followups")
+        .select(LINK_SELECT)
+        .in("status", ["pending", "in_progress"])
+        .order("due_at")
+        .limit(400),
+      supabase
+        .from("rms_contacts")
+        .select("id,full_name,last_contact_at")
+        .or(`last_contact_at.is.null,last_contact_at.lt.${staleLimit}`)
+        .order("last_contact_at", { nullsFirst: true })
+        .limit(8),
+      supabase
+        .from("rms_proposals")
+        .select("id,title,proposal_status,proposal_date,next_follow_up_at")
+        .in("proposal_status", ["draft", "sent", "in_discussion", "under_review"])
+        .order("proposal_date", { ascending: true })
+        .limit(80),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "won"),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost"),
-    ]).then(([followups, recentContacts, staleContacts, recentInteractions, proposals, wonCount, lostCount]) => {
-      const failure = [followups, recentContacts, staleContacts, recentInteractions, proposals, wonCount, lostCount].find((item) => item.error);
+    ]).then(([followups, staleContacts, proposals, wonCount, lostCount]) => {
+      const failure = [followups, staleContacts, proposals, wonCount, lostCount].find((item) => item.error);
       if (failure?.error) {
         setError(failure.error.message);
         return;
       }
       const open = (followups.data ?? []) as Followup[];
-      setOverdue(open.filter((row) => row.due_at && row.due_at.slice(0, 10) < today));
-      setUpcoming(open.filter((row) => row.due_at && row.due_at.slice(0, 10) >= today && row.due_at.slice(0, 10) <= week.toISOString().slice(0, 10)));
-      setContacts((recentContacts.data ?? []) as Contact[]);
+      const dated = (row: Followup) => (row.due_at ? dateKey(row.due_at) : "");
+      setOverdue(open.filter((row) => dated(row) && dated(row) < today));
+      setTodayRows(open.filter((row) => dated(row) === today));
+      setUpcoming(open.filter((row) => dated(row) > today && dated(row) <= weekKey));
       setStale((staleContacts.data ?? []) as Contact[]);
-      setInteractions((recentInteractions.data ?? []) as Interaction[]);
-      const rows = (proposals.data ?? []) as Proposal[];
-      setActive(rows);
-      setWaiting(rows.filter((row) => row.proposal_status === "sent"));
-      setNoFollow(rows.filter((row) => !row.next_follow_up_at && row.proposal_status !== "draft"));
-      setOldSent(rows.filter((row) => row.proposal_status === "sent" && row.proposal_date && row.proposal_date <= oldKey));
+      const rank = (reasons: string[]) => (reasons.includes("Más de 15 días") ? 0 : reasons.includes("Sin respuesta") ? 1 : 2);
+      const needing = ((proposals.data ?? []) as Proposal[])
+        .map((row) => ({ id: row.id, title: row.title, reasons: reasonsFor(row, oldKey) }))
+        .filter((row) => row.reasons.length > 0)
+        .sort((a, b) => rank(a.reasons) - rank(b.reasons));
+      setActions(needing);
       setWon(wonCount.count ?? 0);
       setLost(lostCount.count ?? 0);
     });
@@ -96,49 +138,60 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-medium text-ink">Hoy</h1>
+      <h1 className="text-2xl font-medium text-ink">Hoy</h1>
+      <p className="mb-4 mt-1 text-sm text-muted">
+        Ganadas {won} · Perdidas {lost}
+      </p>
       {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 flex gap-3 text-sm">
-        <span className="rounded-lg bg-paper px-3 py-2">Ganadas: {won}</span>
-        <span className="rounded-lg bg-paper px-3 py-2">Perdidas: {lost}</span>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card title="Seguimientos vencidos">
-          {overdue.length === 0 ? <p className="text-sm text-muted">Nada vencido.</p> : null}
-          <ul>{overdue.map((row) => <Item key={row.id} href="/seguimiento/" title={row.title} meta={formatDate(row.due_at)} />)}</ul>
-        </Card>
-        <Card title="Próximos 7 días">
-          {upcoming.length === 0 ? <p className="text-sm text-muted">Nada en la semana.</p> : null}
-          <ul>{upcoming.map((row) => <Item key={row.id} href="/seguimiento/" title={row.title} meta={formatDate(row.due_at)} />)}</ul>
-        </Card>
-        <Card title="Propuestas activas">
-          <ul>
-            {active.map((row) => (
-              <Item key={row.id} href={`/propuestas/ficha/?id=${row.id}`} title={row.title} meta={labelOf(PROPOSAL_STATUS, row.proposal_status)} />
-            ))}
-          </ul>
-        </Card>
-        <Card title="Enviadas sin respuesta">
-          {waiting.length === 0 ? <p className="text-sm text-muted">No hay propuestas enviadas.</p> : null}
-          <ul>{waiting.map((row) => <Item key={row.id} href={`/propuestas/ficha/?id=${row.id}`} title={row.title} meta={formatDate(row.proposal_date)} />)}</ul>
-        </Card>
-        <Card title="Enviadas hace más de 15 días">
-          {oldSent.length === 0 ? <p className="text-sm text-muted">Ninguna.</p> : null}
-          <ul>{oldSent.map((row) => <Item key={row.id} href={`/propuestas/ficha/?id=${row.id}`} title={row.title} meta={formatDate(row.proposal_date)} />)}</ul>
-        </Card>
-        <Card title="Sin próximo seguimiento">
-          {noFollow.length === 0 ? <p className="text-sm text-muted">Todas tienen fecha.</p> : null}
-          <ul>{noFollow.map((row) => <Item key={row.id} href={`/propuestas/ficha/?id=${row.id}`} title={row.title} />)}</ul>
-        </Card>
-        <Card title="Contactos nuevos">
-          <ul>{contacts.map((row) => <Item key={row.id} href={`/contactos/ficha/?id=${row.id}`} title={row.full_name} meta={row.email ?? undefined} />)}</ul>
-        </Card>
-        <Card title="Contactos que piden atención">
-          <ul>{stale.map((row) => <Item key={row.id} href={`/contactos/ficha/?id=${row.id}`} title={row.full_name} meta={row.last_contact_at ? `Último ${formatDate(row.last_contact_at)}` : "Sin contacto"} />)}</ul>
-        </Card>
-        <Card title="Últimas interacciones">
-          <ul>{interactions.map((row) => <Item key={row.id} href="/interacciones/" title={row.title} meta={formatDate(row.interaction_date)} />)}</ul>
-        </Card>
+      <div className="grid items-start gap-4 lg:grid-cols-3">
+        <div className="space-y-4 lg:col-span-2">
+          <Queue title="Vencidos" rows={overdue} empty="Nada vencido." href="/seguimiento/?vista=vencidas" alert />
+          <Queue title="Hoy" rows={todayRows} empty="Nada para hoy." href="/seguimiento/?vista=hoy" />
+          <Queue title="Próximos 7 días" rows={upcoming} empty="Nada en la semana." href="/seguimiento/?vista=proximos" />
+        </div>
+        <div className="space-y-4">
+          <section className="rounded-xl border border-line bg-paper p-4">
+            <div className="mb-3 flex items-baseline justify-between gap-3">
+              <h2 className="text-sm font-medium text-ink">Propuestas que piden acción {actions.length}</h2>
+              <Link href="/propuestas/" className="text-xs text-cyan">
+                Ver todas
+              </Link>
+            </div>
+            {actions.length === 0 ? <Empty compact>Ninguna propuesta quieta.</Empty> : null}
+            <ul>
+              {actions.slice(0, 8).map((row) => (
+                <li key={row.id}>
+                  <Link href={`/propuestas/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
+                    <span className="block text-sm text-ink">{row.title}</span>
+                    <span className="mt-1 flex flex-wrap gap-1">
+                      {row.reasons.map((reason) => (
+                        <Chip key={reason} tone={reason === "Más de 15 días" ? "danger" : "orange"}>
+                          {reason}
+                        </Chip>
+                      ))}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section className="rounded-xl border border-line bg-paper p-4">
+            <h2 className="mb-3 text-sm font-medium text-ink">Relaciones frías</h2>
+            {stale.length === 0 ? <Empty compact>Nadie sin contacto reciente.</Empty> : null}
+            <ul>
+              {stale.map((row) => (
+                <li key={row.id}>
+                  <Link href={`/contactos/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
+                    <span className="block text-sm text-ink">{row.full_name}</span>
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {row.last_contact_at ? `Último ${formatDate(row.last_contact_at)}` : "Sin contacto"}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
       </div>
     </div>
   );

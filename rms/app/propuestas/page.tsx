@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "@/components/session";
+import { ProposalChip } from "@/components/status";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { PROPOSAL_STATUS, labelOf } from "@/lib/options";
+import { PROPOSAL_STATUS } from "@/lib/options";
 import { formatDate, memberLabel, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -93,10 +94,13 @@ export default function ProposalsPage() {
           <li key={row.id}>
             <Link href={`/propuestas/ficha/?id=${row.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
               <span>
-                <span className="block text-sm font-medium text-ink">{row.title}</span>
+                <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
+                  {row.title}
+                  <ProposalChip status={row.proposal_status} />
+                </span>
                 <span className="text-xs text-muted">{institutionName(row)} · {formatDate(row.proposal_date)}</span>
               </span>
-              <span className="text-xs text-muted">{labelOf(PROPOSAL_STATUS, row.proposal_status)} · {money(row.amount, row.currency)} · {memberLabel(members, row.owner_user_id)}</span>
+              <span className="text-xs text-muted">{money(row.amount, row.currency)} · {memberLabel(members, row.owner_user_id)}</span>
             </Link>
           </li>
         ))}

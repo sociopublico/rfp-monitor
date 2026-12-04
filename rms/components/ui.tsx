@@ -49,8 +49,55 @@ export function Notice({ tone = "error", children }: { tone?: "error" | "ok"; ch
   return <p className={`rounded-lg border bg-paper px-3 py-2 text-sm ${styles}`}>{children}</p>;
 }
 
-export function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-dashed border-line bg-paper px-4 py-8 text-center text-sm text-muted">{children}</p>;
+export function Empty({ children, compact = false }: { children: React.ReactNode; compact?: boolean }) {
+  return (
+    <div className={`rounded-xl border border-dashed border-line bg-paper px-4 text-center text-sm text-muted ${compact ? "py-4" : "py-8"}`}>
+      {children}
+    </div>
+  );
+}
+
+export type ChipTone = "green" | "cyan" | "orange" | "danger" | "muted";
+
+const chipTone: Record<ChipTone, string> = {
+  green: "bg-green/15 text-ink",
+  cyan: "bg-cyan/10 text-cyan",
+  orange: "bg-orange/15 text-ink",
+  danger: "bg-danger/10 text-danger",
+  muted: "bg-canvas text-muted",
+};
+
+export function Chip({ tone = "muted", children }: { tone?: ChipTone; children: React.ReactNode }) {
+  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${chipTone[tone]}`}>{children}</span>;
+}
+
+export function Tabs({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: { id: string; label: string; count?: number }[];
+  value: string;
+  onChange: (id: string) => void;
+}) {
+  return (
+    <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line">
+      {tabs.map((tab) => {
+        const active = value === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => onChange(tab.id)}
+            className={`whitespace-nowrap border-b-2 px-3 py-2 text-sm ${active ? "border-cyan font-medium text-cyan" : "border-transparent text-muted"}`}
+          >
+            {tab.label}
+            {tab.count != null ? ` ${tab.count}` : ""}
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 export function PageHeader({

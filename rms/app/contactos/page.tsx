@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "@/components/session";
+import { RelationshipChip } from "@/components/status";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { RELATIONSHIP_STATUS, labelOf } from "@/lib/options";
-import { likeTerm, memberLabel } from "@/lib/format";
+import { RELATIONSHIP_STATUS } from "@/lib/options";
+import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, relativeDue } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -16,6 +17,7 @@ type Row = {
   relationship_status: string | null;
   contact_owner_user_id: string | null;
   institution_id: string | null;
+  last_contact_at: string | null;
   rms_institutions: { name: string } | { name: string }[] | null;
 };
 
@@ -37,6 +39,7 @@ export default function ContactsPage() {
   const [countries, setCountries] = useState<string[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
+  const [nextDue, setNextDue] = useState<Record<string, string | null>>({});
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -64,6 +67,7 @@ export default function ContactsPage() {
         allowed = (links.data ?? []).map((row) => row.contact_id as string);
         if (allowed.length === 0) {
           setRows([]);
+          setNextDue({});
           setCount(0);
           return;
         }
@@ -75,7 +79,7 @@ export default function ContactsPage() {
       }
       let query = getSupabase()
         .from("rms_contacts")
-        .select("id,full_name,email,country,relationship_status,contact_owner_user_id,institution_id,rms_institutions(name)", { count: "exact" })
+        .select("id,full_name,email,country,relationship_status,contact_owner_user_id,institution_id,last_contact_at,rms_institutions(name)", { count: "exact" })
         .order("full_name");
       if (allowed) query = query.in("id", allowed);
       if (country) query = query.eq("country", country);
@@ -92,8 +96,26 @@ export default function ContactsPage() {
         setError(result.error.message);
         return;
       }
-      setRows((result.data ?? []) as Row[]);
+      const loaded = (result.data ?? []) as Row[];
+      setRows(loaded);
       setCount(result.count ?? 0);
+      const ids = loaded.map((row) => row.id);
+      if (ids.length === 0) {
+        setNextDue({});
+      } else {
+        const follow = await getSupabase()
+          .from("rms_followups")
+          .select("contact_id,due_at")
+          .in("contact_id", ids)
+          .in("status", ["pending", "in_progress"])
+          .order("due_at", { ascending: true });
+        const map: Record<string, string | null> = {};
+        for (const item of follow.data ?? []) {
+          const contactId = item.contact_id as string;
+          if (map[contactId] === undefined) map[contactId] = (item.due_at as string | null) ?? null;
+        }
+        if (!cancelled) setNextDue(map);
+      }
     }
     run();
     return () => {
@@ -131,9 +153,20 @@ export default function ContactsPage() {
             <Link href={`/contactos/ficha/?id=${row.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
               <span>
                 <span className="block text-sm font-medium text-ink">{row.full_name}</span>
-                <span className="text-xs text-muted">{institutionName(row)}{row.email ? ` · ${row.email}` : ""}</span>
+                <span className="text-xs text-muted">
+                  {institutionName(row)}
+                  {row.last_contact_at ? ` · Último ${formatDate(row.last_contact_at)}` : " · Sin contacto"}
+                </span>
               </span>
-              <span className="text-xs text-muted">{labelOf(RELATIONSHIP_STATUS, row.relationship_status)} · {memberLabel(members, row.contact_owner_user_id)}</span>
+              <span className="flex flex-wrap items-center gap-2">
+                {row.relationship_status ? <RelationshipChip status={row.relationship_status} /> : null}
+                {nextDue[row.id] !== undefined ? (
+                  <span className={`text-xs ${dueTextClass(dueTone(nextDue[row.id]))}`}>{relativeDue(nextDue[row.id])}</span>
+                ) : null}
+                {row.contact_owner_user_id ? (
+                  <span className="text-xs text-muted">{memberLabel(members, row.contact_owner_user_id)}</span>
+                ) : null}
+              </span>
             </Link>
           </li>
         ))}

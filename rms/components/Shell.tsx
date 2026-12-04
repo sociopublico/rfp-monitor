@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "@/components/session";
+import { todayKey } from "@/lib/format";
+import { getSupabase } from "@/lib/supabase";
 
 const NAV = [
   ["/", "Inicio"],
@@ -33,6 +35,18 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const session = useSession();
   const path = bare(pathname);
   const open = isPublic(path);
+  const [attention, setAttention] = useState(0);
+
+  useEffect(() => {
+    if (!session.ready || !session.user || !session.access) return;
+    const today = todayKey();
+    getSupabase()
+      .from("rms_followups")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["pending", "in_progress"])
+      .lte("due_at", `${today}T23:59:59-03:00`)
+      .then(({ count }) => setAttention(count ?? 0));
+  }, [session.ready, session.user, session.access]);
 
   useEffect(() => {
     if (!session.ready || open) return;
@@ -72,11 +86,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <Link
                 key={href}
                 href={href}
-                className={`block whitespace-nowrap rounded-lg px-3 py-2 text-sm ${
+                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm ${
                   active ? "bg-canvas font-medium text-cyan" : "text-navy hover:bg-canvas"
                 }`}
               >
                 {label}
+                {href === "/seguimiento/" && attention > 0 ? (
+                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-medium text-white">
+                    {attention}
+                  </span>
+                ) : null}
               </Link>
             );
           })}

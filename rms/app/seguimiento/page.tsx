@@ -1,15 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
-import { Button, Empty, Notice, controlClass } from "@/components/ui";
-import { FOLLOWUP_STATUS, FOLLOWUP_TYPES, PRIORITIES, labelOf } from "@/lib/options";
-import { dateKey, formatDate, memberLabel, todayKey } from "@/lib/format";
+import { Button, Chip, Empty, Notice, controlClass } from "@/components/ui";
+import { FOLLOWUP_STATUS, FOLLOWUP_TYPES, labelOf } from "@/lib/options";
+import { addDaysKey, dateKey, dueTextClass, dueTone, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { completeFollowup, postponeFollowup, setFollowupStatus } from "@/lib/followups";
+import { FOLLOWUP_LINK_SELECT, followupTarget, type FollowupLink } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
-type Row = {
+type Row = FollowupLink & {
   id: string;
   title: string;
   description: string | null;
@@ -28,19 +31,33 @@ const VIEWS = [
   ["todas", "Todas"],
 ] as const;
 
-export default function FollowupsPage() {
+type View = (typeof VIEWS)[number][0];
+
+function isView(value: string | null): value is View {
+  return VIEWS.some(([key]) => key === value);
+}
+
+function openRow(row: Row) {
+  return row.status !== "completed" && row.status !== "cancelled";
+}
+
+function Followups() {
+  const params = useSearchParams();
   const { access, members } = useSession();
-  const [view, setView] = useState<(typeof VIEWS)[number][0]>("hoy");
+  const initial = params.get("vista");
+  const [view, setView] = useState<View>(isView(initial) ? initial : "hoy");
   const [rows, setRows] = useState<Row[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [tick, setTick] = useState(0);
+  const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
+  const [menu, setMenu] = useState<string | null>(null);
   const [draft, setDraft] = useState({ title: "", due: "", description: "" });
 
   useEffect(() => {
     getSupabase()
       .from("rms_followups")
-      .select("id,title,description,task_type,due_at,priority,status,assigned_to")
+      .select(FOLLOWUP_LINK_SELECT)
       .order("due_at", { ascending: true })
       .limit(400)
       .then((result) => {
@@ -53,14 +70,18 @@ export default function FollowupsPage() {
   }, [tick]);
 
   const today = todayKey();
-  const soon = new Date();
-  soon.setDate(soon.getDate() + 7);
-  const soonKey = soon.toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+  const soonKey = addDaysKey(today, 7);
+  const dueOf = (row: Row) => (row.due_at ? dateKey(row.due_at) : "");
+  const counts = {
+    hoy: rows.filter((row) => openRow(row) && dueOf(row) === today).length,
+    proximos: rows.filter((row) => openRow(row) && dueOf(row) > today && dueOf(row) <= soonKey).length,
+    vencidas: rows.filter((row) => openRow(row) && Boolean(dueOf(row)) && dueOf(row) < today).length,
+  };
   const visible = rows.filter((row) => {
-    const due = row.due_at ? dateKey(row.due_at) : "";
+    const due = dueOf(row);
     if (view === "completadas") return row.status === "completed";
     if (view === "todas") return true;
-    if (row.status === "completed" || row.status === "cancelled") return false;
+    if (!openRow(row)) return false;
     if (view === "hoy") return due === today;
     if (view === "vencidas") return Boolean(due) && due < today;
     if (view === "proximos") return Boolean(due) && due > today && due <= soonKey;
@@ -73,51 +94,100 @@ export default function FollowupsPage() {
       setError(result.error.message);
       return;
     }
+    setMenu(null);
     setTick((value) => value + 1);
   }
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-medium text-ink">Seguimiento</h1>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-medium text-ink">Seguimiento</h1>
+        {access === "write" ? (
+          <Button variant={creating ? "ghost" : "primary"} onClick={() => setCreating((open) => !open)}>
+            {creating ? "Cerrar" : "Nuevo seguimiento"}
+          </Button>
+        ) : null}
+      </div>
       {error ? <Notice>{error}</Notice> : null}
       <div className="mb-4 flex flex-wrap gap-2">
-        {VIEWS.map(([key, label]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => setView(key)}
-            className={`rounded-full px-3 py-1 text-sm ${view === key ? "bg-cyan text-white" : "bg-paper text-navy"}`}
-          >
-            {label}
-          </button>
-        ))}
+        {VIEWS.map(([key, label]) => {
+          const count = key === "hoy" || key === "proximos" || key === "vencidas" ? counts[key] : null;
+          return (
+            <button
+              key={key}
+              type="button"
+              onClick={() => setView(key)}
+              className={`rounded-full px-3 py-1 text-sm ${view === key ? "bg-cyan text-white" : "bg-paper text-navy"}`}
+            >
+              {label}
+              {count != null ? ` (${count})` : ""}
+            </button>
+          );
+        })}
       </div>
-      {access === "write" ? (
+      {access === "write" && creating ? (
         <div className="mb-6">
-          <FollowupForm onSaved={() => setTick((value) => value + 1)} />
+          <FollowupForm
+            onSaved={() => {
+              setCreating(false);
+              setTick((value) => value + 1);
+            }}
+          />
         </div>
       ) : null}
       {visible.length === 0 ? <Empty>No hay seguimientos en esta vista.</Empty> : null}
       <ul className="space-y-2">
-        {visible.map((row) => (
-          <li key={row.id} className="rounded-xl border border-line bg-paper px-3 py-3">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <p className="text-sm font-medium text-ink">{row.title}</p>
-                <p className="text-xs text-muted">
-                  {labelOf(FOLLOWUP_TYPES, row.task_type)} · {labelOf(PRIORITIES, row.priority)} · {formatDate(row.due_at)} · {memberLabel(members, row.assigned_to)}
-                </p>
-                {row.description ? <p className="mt-1 text-sm">{row.description}</p> : null}
+        {visible.map((row) => {
+          const target = followupTarget(row);
+          const tone = dueTone(row.due_at);
+          const actionable = row.status !== "completed" && row.status !== "cancelled";
+          return (
+            <li key={row.id} className="rounded-xl border border-line bg-paper px-3 py-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-ink">{row.title}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+                    {row.priority === "high" ? <Chip tone="orange">Alta</Chip> : null}
+                    <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
+                    <span className="text-muted">
+                      {labelOf(FOLLOWUP_TYPES, row.task_type)} · {memberLabel(members, row.assigned_to)}
+                    </span>
+                    {target ? (
+                      <Link href={target.href} className="text-cyan">
+                        {target.label}
+                      </Link>
+                    ) : null}
+                  </p>
+                  {row.description ? <p className="mt-1 text-sm text-navy">{row.description}</p> : null}
+                </div>
+                {access === "write" ? (
+                  <div className="flex flex-wrap items-start gap-2">
+                    {actionable ? <Button onClick={() => run(completeFollowup(row.id))}>Completar</Button> : null}
+                    <Button variant="ghost" onClick={() => setMenu(menu === row.id ? null : row.id)}>
+                      Más
+                    </Button>
+                  </div>
+                ) : (
+                  <span className="text-xs text-muted">{labelOf(FOLLOWUP_STATUS, row.status)}</span>
+                )}
               </div>
-              {access === "write" ? (
-                <div className="flex flex-wrap gap-2">
+              {access === "write" && menu === row.id ? (
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
                   <select
-                    className={controlClass}
+                    className={`${controlClass} max-w-40`}
                     value={row.status}
+                    aria-label="Estado"
                     onChange={(event) => run(setFollowupStatus(row.id, event.target.value))}
                   >
-                    {FOLLOWUP_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                    {FOLLOWUP_STATUS.map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
                   </select>
+                  <Button variant="ghost" onClick={() => run(postponeFollowup(row.id, row.due_at))}>
+                    Posponer 7 días
+                  </Button>
                   <Button
                     variant="ghost"
                     onClick={() => {
@@ -127,47 +197,52 @@ export default function FollowupsPage() {
                         due: row.due_at ? dateKey(row.due_at) : "",
                         description: row.description ?? "",
                       });
+                      setMenu(null);
                     }}
                   >
                     Editar
                   </Button>
-                  <Button variant="ghost" onClick={() => run(postponeFollowup(row.id, row.due_at))}>Posponer 7 días</Button>
-                  {row.status !== "completed" ? <Button onClick={() => run(completeFollowup(row.id))}>Completar</Button> : null}
                 </div>
-              ) : (
-                <span className="text-xs text-muted">{labelOf(FOLLOWUP_STATUS, row.status)}</span>
-              )}
-            </div>
-            {editing === row.id ? (
-              <div className="mt-3 grid gap-2 md:grid-cols-2">
-                <input className={controlClass} value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
-                <input className={controlClass} type="date" value={draft.due} onChange={(event) => setDraft((current) => ({ ...current, due: event.target.value }))} />
-                <input className={controlClass} value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} />
-                <Button
-                  onClick={async () => {
-                    const result = await getSupabase()
-                      .from("rms_followups")
-                      .update({
-                        title: draft.title.trim(),
-                        description: draft.description.trim() || null,
-                        due_at: draft.due ? new Date(`${draft.due}T12:00:00-03:00`).toISOString() : null,
-                      })
-                      .eq("id", row.id);
-                    if (result.error) {
-                      setError(result.error.message);
-                      return;
-                    }
-                    setEditing(null);
-                    setTick((value) => value + 1);
-                  }}
-                >
-                  Guardar
-                </Button>
-              </div>
-            ) : null}
-          </li>
-        ))}
+              ) : null}
+              {editing === row.id ? (
+                <div className="mt-3 grid gap-2 md:grid-cols-2">
+                  <input className={controlClass} value={draft.title} onChange={(event) => setDraft((current) => ({ ...current, title: event.target.value }))} />
+                  <input className={controlClass} type="date" value={draft.due} onChange={(event) => setDraft((current) => ({ ...current, due: event.target.value }))} />
+                  <input className={controlClass} value={draft.description} onChange={(event) => setDraft((current) => ({ ...current, description: event.target.value }))} />
+                  <Button
+                    onClick={async () => {
+                      const result = await getSupabase()
+                        .from("rms_followups")
+                        .update({
+                          title: draft.title.trim(),
+                          description: draft.description.trim() || null,
+                          due_at: draft.due ? new Date(`${draft.due}T12:00:00-03:00`).toISOString() : null,
+                        })
+                        .eq("id", row.id);
+                      if (result.error) {
+                        setError(result.error.message);
+                        return;
+                      }
+                      setEditing(null);
+                      setTick((value) => value + 1);
+                    }}
+                  >
+                    Guardar
+                  </Button>
+                </div>
+              ) : null}
+            </li>
+          );
+        })}
       </ul>
     </div>
+  );
+}
+
+export default function FollowupsPage() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+      <Followups />
+    </Suspense>
   );
 }

@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "@/components/session";
+import { InstitutionChip } from "@/components/status";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { INSTITUTION_STATUS, labelOf } from "@/lib/options";
+import { INSTITUTION_STATUS } from "@/lib/options";
 import { likeTerm, memberLabel } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -90,7 +91,10 @@ export default function InstitutionsPage() {
                 <span className="block text-sm font-medium text-ink">{row.name}</span>
                 <span className="text-xs text-muted">{[row.country, row.sector].filter(Boolean).join(" · ") || "Sin país"}</span>
               </span>
-              <span className="text-xs text-muted">{labelOf(INSTITUTION_STATUS, row.status)} · {memberLabel(members, row.owner_user_id)}</span>
+              <span className="flex flex-wrap items-center gap-2">
+                <InstitutionChip status={row.status} />
+                <span className="text-xs text-muted">{memberLabel(members, row.owner_user_id)}</span>
+              </span>
             </Link>
           </li>
         ))}

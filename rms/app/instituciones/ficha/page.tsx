@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { InstitutionForm, type InstitutionValues } from "@/components/InstitutionForm";
 import { InteractionForm } from "@/components/InteractionForm";
 import { DocumentsSection } from "@/components/DocumentsSection";
 import { TagsSection } from "@/components/TagsSection";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
-import { Button, Field, Notice, controlClass } from "@/components/ui";
-import { FINDING_STATUS, INSTITUTION_STATUS, WATCH_STATUS, labelOf } from "@/lib/options";
-import { formatDate, memberLabel } from "@/lib/format";
+import { InstitutionChip, ProposalChip, RelationshipChip } from "@/components/status";
+import { Button, Empty, Field, Notice, Tabs, controlClass } from "@/components/ui";
+import { FINDING_STATUS, FOLLOWUP_STATUS, WATCH_STATUS, labelOf } from "@/lib/options";
+import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = InstitutionValues & { id: string };
@@ -26,7 +28,15 @@ type Source = {
   page_date: string | null;
 };
 type Finding = { id: string; title: string; url: string | null; finding_status: string; source_id: string | null };
-type Contact = { id: string; full_name: string; email: string | null; job_title: string | null };
+type Contact = {
+  id: string;
+  full_name: string;
+  email: string | null;
+  job_title: string | null;
+  relationship_status: string | null;
+  last_contact_at: string | null;
+};
+type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
 type Interaction = { id: string; title: string; interaction_date: string; interaction_type: string };
 type Followup = { id: string; title: string; due_at: string | null; status: string };
@@ -43,6 +53,8 @@ function Ficha() {
   const [addingFinding, setAddingFinding] = useState(false);
   const [addingInteraction, setAddingInteraction] = useState(false);
   const [addingFollowup, setAddingFollowup] = useState(false);
+  const [tab, setTab] = useState("actividad");
+  const [nextByPerson, setNextByPerson] = useState<Record<string, NextFollow>>({});
   const [institution, setInstitution] = useState<Institution | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
   const [findings, setFindings] = useState<Finding[]>([]);
@@ -62,7 +74,7 @@ function Ficha() {
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
-      getSupabase().from("rms_contacts").select("id,full_name,email,job_title").eq("institution_id", id).order("full_name"),
+      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship_status,last_contact_at").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
       getSupabase().from("rms_interactions").select("id,title,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
       getSupabase().from("rms_followups").select("id,title,due_at,status").eq("institution_id", id).order("due_at"),
@@ -72,7 +84,25 @@ function Ficha() {
     setInstitution(inst.data as Institution | null);
     setSources((sourceRows.data ?? []) as Source[]);
     setFindings((findingRows.data ?? []) as Finding[]);
-    setContacts((contactRows.data ?? []) as Contact[]);
+    const people = (contactRows.data ?? []) as Contact[];
+    setContacts(people);
+    const personIds = people.map((person) => person.id);
+    if (personIds.length === 0) {
+      setNextByPerson({});
+    } else {
+      const nextRows = await getSupabase()
+        .from("rms_followups")
+        .select("contact_id,title,due_at")
+        .in("contact_id", personIds)
+        .in("status", ["pending", "in_progress"])
+        .order("due_at", { ascending: true });
+      const map: Record<string, NextFollow> = {};
+      for (const row of nextRows.data ?? []) {
+        const contactId = row.contact_id as string;
+        if (!map[contactId]) map[contactId] = { title: row.title as string, due_at: (row.due_at as string | null) ?? null };
+      }
+      setNextByPerson(map);
+    }
     setProposals((proposalRows.data ?? []) as Proposal[]);
     setInteractions((interactionRows.data ?? []) as Interaction[]);
     setFollowups((followupRows.data ?? []) as Followup[]);
@@ -175,8 +205,9 @@ function Ficha() {
       <div className="mb-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-medium text-ink">{institution.name}</h1>
-          <p className="text-sm text-muted">
-            {labelOf(INSTITUTION_STATUS, institution.status)} · {memberLabel(members, institution.owner_user_id)}
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <InstitutionChip status={institution.status} />
+            <span>{memberLabel(members, institution.owner_user_id)}</span>
           </p>
         </div>
         {canWrite ? (
@@ -205,15 +236,165 @@ function Ficha() {
       <TagsSection institutionId={id} />
 
       <section className="mt-8">
+        <h2 className="mb-3 text-lg font-medium text-ink">Personas</h2>
+        {contacts.length === 0 ? (
+          <Empty>
+            <p>No hay personas en esta institución.</p>
+            {canWrite ? (
+              <Link href={`/contactos/nueva/?institucion=${id}`} className="mt-2 inline-block text-sm font-medium text-cyan">
+                Nuevo contacto
+              </Link>
+            ) : null}
+          </Empty>
+        ) : (
+          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
+            {contacts.map((contact) => {
+              const next = nextByPerson[contact.id];
+              const tone = next ? dueTone(next.due_at) : "none";
+              return (
+                <li key={contact.id}>
+                  <Link href={`/contactos/ficha/?id=${contact.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
+                    <span>
+                      <span className="block text-sm font-medium text-ink">{contact.full_name}</span>
+                      <span className="text-xs text-muted">
+                        {contact.job_title || "Sin cargo"}
+                        {contact.last_contact_at ? ` · Último ${formatDate(contact.last_contact_at)}` : " · Sin contacto"}
+                      </span>
+                    </span>
+                    <span className="flex flex-wrap items-center gap-2">
+                      {contact.relationship_status ? <RelationshipChip status={contact.relationship_status} /> : null}
+                      <span className={`text-xs ${dueTextClass(tone)}`}>{next ? relativeDue(next.due_at) : "Sin seguimiento"}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <div className="mt-8">
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: "actividad", label: "Actividad", count: interactions.length },
+            { id: "propuestas", label: "Propuestas", count: proposals.length },
+            { id: "monitoreo", label: "Monitoreo", count: sources.length + findings.length },
+            { id: "documentos", label: "Documentos" },
+          ]}
+        />
+        {tab === "actividad" ? (
+          <div className="space-y-8">
+            <ActivityTimeline
+              items={interactions}
+              canWrite={canWrite}
+              onAdd={() => setAddingInteraction((open) => !open)}
+              adding={addingInteraction}
+              form={
+                <InteractionForm
+                  institutionId={id}
+                  onSaved={() => {
+                    setAddingInteraction(false);
+                    load();
+                  }}
+                />
+              }
+            />
+            <section>
+              <div className="mb-2 flex flex-wrap items-center gap-3">
+                <h2 className="text-lg font-medium">Seguimientos</h2>
+                {canWrite && followups.length > 0 ? (
+                  <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingFollowup((open) => !open)}>
+                    Nuevo seguimiento
+                  </button>
+                ) : null}
+              </div>
+              {followups.length === 0 ? (
+                <Empty>
+                  <p>No hay seguimientos.</p>
+                  {canWrite ? (
+                    <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFollowup(true)}>
+                      Nuevo seguimiento
+                    </button>
+                  ) : null}
+                </Empty>
+              ) : (
+                <ul className="space-y-1 text-sm">
+                  {followups.map((item) => (
+                    <li key={item.id} className="flex flex-wrap gap-x-2">
+                      <span className="text-ink">{item.title}</span>
+                      <span className={dueTextClass(item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
+                      <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canWrite && addingFollowup ? (
+                <div className="mt-3">
+                  <FollowupForm
+                    institutionId={id}
+                    onSaved={() => {
+                      setAddingFollowup(false);
+                      load();
+                    }}
+                  />
+                </div>
+              ) : null}
+            </section>
+          </div>
+        ) : null}
+        {tab === "propuestas" ? (
+          <section>
+            {proposals.length === 0 ? (
+              <Empty>
+                <p>No hay propuestas.</p>
+                {canWrite ? (
+                  <Link href={`/propuestas/nueva/?institucion=${id}`} className="mt-2 inline-block text-sm font-medium text-cyan">
+                    Agregar propuesta
+                  </Link>
+                ) : null}
+              </Empty>
+            ) : (
+              <div className="mb-3">
+                {canWrite ? (
+                  <Link href={`/propuestas/nueva/?institucion=${id}`} className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy">
+                    Agregar propuesta
+                  </Link>
+                ) : null}
+              </div>
+            )}
+            <ul className="space-y-2">
+              {proposals.map((proposal) => (
+                <li key={proposal.id} className="flex flex-wrap items-center gap-2">
+                  <Link className="text-sm text-cyan" href={`/propuestas/ficha/?id=${proposal.id}`}>{proposal.title}</Link>
+                  <ProposalChip status={proposal.proposal_status} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+        {tab === "monitoreo" ? (
+          <div className="space-y-8">
+      <section>
         <div className="mb-2 flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-medium">Sitios de RFPs</h2>
-          {canWrite ? (
+          {canWrite && sources.length > 0 ? (
             <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingSource((open) => !open)}>
               Agregar sitio
             </button>
           ) : null}
         </div>
-        {sources.length === 0 ? <p className="text-sm text-muted">No hay sitios de momento.</p> : null}
+        {sources.length === 0 ? (
+          <Empty>
+            <p>No hay sitios.</p>
+            {canWrite ? (
+              <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingSource(true)}>
+                Agregar sitio
+              </button>
+            ) : null}
+          </Empty>
+        ) : null}
         <ul className="space-y-2">
           {sources.map((source) => (
             <li key={source.id} className="rounded-xl border border-line bg-paper px-3 py-2 text-sm">
@@ -244,13 +425,22 @@ function Ficha() {
       <section className="mt-8">
         <div className="mb-2 flex flex-wrap items-center gap-3">
           <h2 className="text-lg font-medium">Posibles RFPs</h2>
-          {canWrite ? (
+          {canWrite && findings.length > 0 ? (
             <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFinding((open) => !open)}>
               Agregar hallazgo
             </button>
           ) : null}
         </div>
-        {findings.length === 0 ? <p className="text-sm text-muted">No hay hallazgos de momento.</p> : null}
+        {findings.length === 0 ? (
+          <Empty>
+            <p>No hay hallazgos.</p>
+            {canWrite ? (
+              <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFinding(true)}>
+                Agregar hallazgo
+              </button>
+            ) : null}
+          </Empty>
+        ) : null}
         <ul className="space-y-2">
           {findings.map((finding) => (
             <li key={finding.id} className="text-sm">
@@ -272,97 +462,10 @@ function Ficha() {
           </div>
         ) : null}
       </section>
-
-      <section className="mt-8">
-        <h2 className="mb-2 text-lg font-medium">Contactos</h2>
-        {contacts.length === 0 ? <p className="text-sm text-muted">No hay contactos de momento.</p> : null}
-        <ul>
-          {contacts.map((contact) => (
-            <li key={contact.id}>
-              <Link className="text-sm text-cyan" href={`/contactos/ficha/?id=${contact.id}`}>
-                {contact.full_name}{contact.job_title ? ` · ${contact.job_title}` : ""}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Propuestas</h2>
-          {canWrite ? (
-            <Link href={`/propuestas/nueva/?institucion=${id}`} className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy">
-              Agregar propuesta
-            </Link>
-          ) : null}
-        </div>
-        {proposals.length === 0 ? <p className="text-sm text-muted">No hay propuestas de momento.</p> : null}
-        <ul>
-          {proposals.map((proposal) => (
-            <li key={proposal.id}>
-              <Link className="text-sm text-cyan" href={`/propuestas/ficha/?id=${proposal.id}`}>{proposal.title}</Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Interacciones</h2>
-          {canWrite ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingInteraction((open) => !open)}>
-              Agregar interacción
-            </button>
-          ) : null}
-        </div>
-        {interactions.length === 0 ? <p className="text-sm text-muted">No hay interacciones de momento.</p> : null}
-        <ul className="space-y-1">
-          {interactions.map((item) => (
-            <li key={item.id} className="text-sm">{formatDate(item.interaction_date)} · {item.title}</li>
-          ))}
-        </ul>
-        {canWrite && addingInteraction ? (
-          <div className="mt-3">
-            <InteractionForm
-              institutionId={id}
-              onSaved={() => {
-                setAddingInteraction(false);
-                load();
-              }}
-            />
           </div>
         ) : null}
-      </section>
-
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Seguimientos</h2>
-          {canWrite ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFollowup((open) => !open)}>
-              Agregar seguimiento
-            </button>
-          ) : null}
-        </div>
-        {followups.length === 0 ? <p className="text-sm text-muted">No hay seguimientos de momento.</p> : null}
-        <ul>
-          {followups.map((item) => (
-            <li key={item.id} className="text-sm">{item.title} · {item.status} · {formatDate(item.due_at)}</li>
-          ))}
-        </ul>
-        {canWrite && addingFollowup ? (
-          <div className="mt-3">
-            <FollowupForm
-              institutionId={id}
-              onSaved={() => {
-                setAddingFollowup(false);
-                load();
-              }}
-            />
-          </div>
-        ) : null}
-      </section>
-
-      <DocumentsSection institutionId={id} deferForm />
+        {tab === "documentos" ? <DocumentsSection institutionId={id} deferForm embedded /> : null}
+      </div>
     </div>
   );
 }

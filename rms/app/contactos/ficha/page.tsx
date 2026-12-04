@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { ContactForm, type ContactValues } from "@/components/ContactForm";
 import { DocumentsSection } from "@/components/DocumentsSection";
 import { FollowupForm } from "@/components/FollowupForm";
 import { InteractionForm } from "@/components/InteractionForm";
 import { TagsSection } from "@/components/TagsSection";
 import { useSession } from "@/components/session";
-import { Button, Notice, controlClass } from "@/components/ui";
-import { INTERACTION_TYPES, PROPOSAL_STATUS, RELATIONSHIP_STATUS, labelOf } from "@/lib/options";
-import { formatDate, memberLabel } from "@/lib/format";
+import { ProposalChip, RelationshipChip } from "@/components/status";
+import { Button, Empty, Notice, Tabs, controlClass } from "@/components/ui";
+import { FOLLOWUP_STATUS, labelOf } from "@/lib/options";
+import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
+import { completeFollowup, postponeFollowup } from "@/lib/followups";
 import { getSupabase } from "@/lib/supabase";
 
 type Contact = ContactValues & {
@@ -30,6 +33,31 @@ function institutionOf(contact: Contact) {
   return Array.isArray(value) ? value[0] ?? null : value;
 }
 
+function ContactIconLink({
+  href,
+  label,
+  external,
+  children,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      title={label}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noreferrer" : undefined}
+      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-paper text-navy hover:border-cyan hover:text-cyan"
+    >
+      {children}
+    </a>
+  );
+}
+
 function Ficha() {
   const params = useSearchParams();
   const router = useRouter();
@@ -41,6 +69,7 @@ function Ficha() {
   const [addingInteraction, setAddingInteraction] = useState(false);
   const [addingProposal, setAddingProposal] = useState(false);
   const [addingFollowup, setAddingFollowup] = useState(false);
+  const [tab, setTab] = useState("actividad");
   const [proposalChoices, setProposalChoices] = useState<Proposal[]>([]);
   const [pickedProposal, setPickedProposal] = useState("");
   const [contact, setContact] = useState<Contact | null>(null);
@@ -91,6 +120,15 @@ function Ficha() {
       });
   }, [addingProposal]);
 
+  async function act(action: Promise<{ error: { message: string } | null }>) {
+    const result = await action;
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    await load();
+  }
+
   async function linkProposal() {
     if (!id || !pickedProposal) return;
     const result = await getSupabase().from("rms_proposal_contacts").insert({ proposal_id: pickedProposal, contact_id: id });
@@ -122,6 +160,11 @@ function Ficha() {
   if (error) return <Notice>{error}</Notice>;
   if (!contact) return <p className="text-sm text-muted">Cargando…</p>;
   const institution = institutionOf(contact);
+  const openFollowups = followups
+    .filter((item) => item.status === "pending" || item.status === "in_progress")
+    .sort((a, b) => (a.due_at ?? "9999").localeCompare(b.due_at ?? "9999"));
+  const nextFollowup = openFollowups[0] ?? null;
+  const nextTone = nextFollowup ? dueTone(nextFollowup.due_at) : "none";
 
   if (editing) {
     return (
@@ -139,6 +182,7 @@ function Ficha() {
             linkedin_url: contact.linkedin_url ?? "",
             country: contact.country ?? "",
             city: contact.city ?? "",
+            idioma: contact.idioma ?? "",
             institution_id: contact.institution_id ?? "",
             relationship_status: contact.relationship_status ?? "prospect",
             relationship_origin: contact.relationship_origin ?? "",
@@ -168,133 +212,223 @@ function Ficha() {
       <div className="mb-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-medium text-ink">{contact.full_name}</h1>
-          <p className="text-sm text-muted">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
             {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "Sin institución"}
-            {" · "}
-            {labelOf(RELATIONSHIP_STATUS, contact.relationship_status)}
-            {" · "}
-            {memberLabel(members, contact.contact_owner_user_id)}
+            {contact.relationship_status ? <RelationshipChip status={contact.relationship_status} /> : null}
+            {contact.contact_owner_user_id ? <span>{memberLabel(members, contact.contact_owner_user_id)}</span> : null}
           </p>
         </div>
-        {canWrite ? (
-          <button
-            type="button"
-            aria-label="Editar"
-            title="Editar"
-            onClick={() => setEditing(true)}
-            className="shrink-0 rounded-lg p-2 text-muted hover:bg-canvas hover:text-navy"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 6.1 17.9 9.75" />
-            </svg>
-          </button>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-1">
+          {contact.email ? (
+            <ContactIconLink href={`mailto:${contact.email}`} label={`Email ${contact.email}`}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6.5h16v11H4z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="m4 7 8 6 8-6" />
+              </svg>
+            </ContactIconLink>
+          ) : null}
+          {contact.linkedin_url ? (
+            <ContactIconLink href={contact.linkedin_url} label="LinkedIn" external>
+              <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+                <path d="M4.7 3.4a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.2 9.1h3v11.4h-3V9.1Zm5.2 0h2.9v1.6h.1c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7v6.7h-3v-5.9c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1v6h-3V9.1Z" />
+              </svg>
+            </ContactIconLink>
+          ) : null}
+          {canWrite ? (
+            <button
+              type="button"
+              aria-label="Editar"
+              title="Editar"
+              onClick={() => setEditing(true)}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-canvas hover:text-navy"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 6.1 17.9 9.75" />
+              </svg>
+            </button>
+          ) : null}
+        </div>
       </div>
-      <div className="grid gap-2 text-sm md:grid-cols-2">
-        <p>Cargo: {contact.job_title || "—"}</p>
-        <p>Email: {contact.email || "—"}</p>
-        <p>Teléfono: {contact.phone || "—"}</p>
-        <p>LinkedIn: {contact.linkedin_url ? <a className="text-cyan" href={contact.linkedin_url}>{contact.linkedin_url}</a> : "—"}</p>
-        <p>Última interacción: {formatDate(contact.last_contact_at)}</p>
-        <p>Lugar: {[contact.city, contact.country].filter(Boolean).join(", ") || "—"}</p>
-      </div>
-      {contact.notes ? <p className="mt-3 text-sm text-muted">{contact.notes}</p> : null}
-      <TagsSection contactId={id} />
-
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Interacciones</h2>
-          {canWrite ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingInteraction((open) => !open)}>
-              Agregar interacción
-            </button>
+      <section className="rounded-xl border border-line bg-paper p-4">
+        <h2 className="mb-3 text-sm font-medium text-ink">Datos del contacto</h2>
+        <dl className="grid gap-3 text-sm md:grid-cols-2">
+          <div>
+            <dt className="text-xs text-muted">Cargo</dt>
+            <dd className="text-ink">{contact.job_title || "—"}</dd>
+          </div>
+          {contact.phone ? (
+            <div>
+              <dt className="text-xs text-muted">Teléfono</dt>
+              <dd>
+                <a className="text-cyan" href={`tel:${contact.phone}`}>{contact.phone}</a>
+              </dd>
+            </div>
           ) : null}
-        </div>
-        {interactions.length === 0 ? <p className="text-sm text-muted">No hay interacciones de momento.</p> : null}
-        <ul className="space-y-1 text-sm">
-          {interactions.map((item) => (
-            <li key={item.id}>{formatDate(item.interaction_date)} · {labelOf(INTERACTION_TYPES, item.interaction_type)} · {item.title}</li>
-          ))}
-        </ul>
-        {canWrite && addingInteraction ? (
-          <div className="mt-3">
-            <InteractionForm
-              institutionId={contact.institution_id}
-              contactId={id}
-              onSaved={() => {
-                setAddingInteraction(false);
-                load();
-              }}
+          <div>
+            <dt className="text-xs text-muted">Última interacción</dt>
+            <dd className="text-ink">{formatDate(contact.last_contact_at)}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Lugar</dt>
+            <dd className="text-ink">{[contact.city, contact.country].filter(Boolean).join(", ") || "—"}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-muted">Idioma</dt>
+            <dd className="text-ink">{contact.idioma || "—"}</dd>
+          </div>
+        </dl>
+        {contact.notes ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{contact.notes}</p> : null}
+        <TagsSection contactId={id} />
+      </section>
+
+      <section className="mt-8 border-t border-line pt-6">
+        <h2 className="mb-4 text-lg font-medium text-ink">Seguimiento y actividad</h2>
+        <section className={`mb-6 max-w-md rounded-xl border bg-paper p-4 ${nextTone === "overdue" ? "border-danger" : "border-line"}`}>
+          <h3 className="text-sm font-medium text-ink">Próximo seguimiento</h3>
+          {nextFollowup ? (
+            <div className="mt-2">
+              <p className="text-sm text-ink">{nextFollowup.title}</p>
+              <p className={`mt-1 text-sm ${dueTextClass(nextTone)}`}>{relativeDue(nextFollowup.due_at)}</p>
+              {canWrite ? (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={() => act(completeFollowup(nextFollowup.id))}>Completar</Button>
+                  <Button variant="ghost" onClick={() => act(postponeFollowup(nextFollowup.id, nextFollowup.due_at))}>Posponer</Button>
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <Empty compact>
+              <p>Sin próximo seguimiento.</p>
+              {canWrite ? (
+                <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => { setTab("actividad"); setAddingFollowup(true); }}>
+                  Nuevo seguimiento
+                </button>
+              ) : null}
+            </Empty>
+          )}
+        </section>
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { id: "actividad", label: "Actividad", count: interactions.length },
+            { id: "propuestas", label: "Propuestas", count: proposals.length },
+            { id: "documentos", label: "Documentos" },
+          ]}
+        />
+        {tab === "actividad" ? (
+          <div className="space-y-8">
+            <ActivityTimeline
+              items={interactions}
+              canWrite={canWrite}
+              onAdd={() => setAddingInteraction((open) => !open)}
+              adding={addingInteraction}
+              form={
+                <InteractionForm
+                  institutionId={contact.institution_id}
+                  contactId={id}
+                  onSaved={() => {
+                    setAddingInteraction(false);
+                    load();
+                  }}
+                />
+              }
             />
+            <section>
+              <div className="mb-2 flex flex-wrap items-center gap-3">
+                <h2 className="text-lg font-medium">Seguimientos</h2>
+                {canWrite && followups.length > 0 ? (
+                  <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingFollowup((open) => !open)}>
+                    Nuevo seguimiento
+                  </button>
+                ) : null}
+              </div>
+              {followups.length === 0 ? (
+                <Empty>
+                  <p>No hay seguimientos.</p>
+                  {canWrite ? (
+                    <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFollowup(true)}>
+                      Nuevo seguimiento
+                    </button>
+                  ) : null}
+                </Empty>
+              ) : (
+                <ul className="space-y-1 text-sm">
+                  {followups.map((item) => (
+                    <li key={item.id} className="flex flex-wrap gap-x-2">
+                      <span className="text-ink">{item.title}</span>
+                      <span className={dueTextClass(item.status === "completed" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
+                      <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canWrite && addingFollowup ? (
+                <div className="mt-3">
+                  <FollowupForm
+                    contactId={id}
+                    institutionId={contact.institution_id}
+                    onSaved={() => {
+                      setAddingFollowup(false);
+                      load();
+                    }}
+                  />
+                </div>
+              ) : null}
+            </section>
           </div>
         ) : null}
-      </section>
-
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Propuestas</h2>
-          {canWrite ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingProposal((open) => !open)}>
-              Agregar propuesta
-            </button>
-          ) : null}
-        </div>
-        {proposals.length === 0 ? <p className="text-sm text-muted">No hay propuestas de momento.</p> : null}
-        <ul>
-          {proposals.map((item) => (
-            <li key={item.id}>
-              <Link className="text-sm text-cyan" href={`/propuestas/ficha/?id=${item.id}`}>
-                {item.title} · {labelOf(PROPOSAL_STATUS, item.proposal_status)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-        {canWrite && addingProposal ? (
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <select className={`${controlClass} max-w-md`} value={pickedProposal} onChange={(event) => setPickedProposal(event.target.value)}>
-              <option value="">Elegí una propuesta</option>
-              {proposalChoices
-                .filter((item) => !proposals.some((linked) => linked.id === item.id))
-                .filter((item) => !contact.institution_id || !item.institution_id || item.institution_id === contact.institution_id)
-                .map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.title}
-                  </option>
-                ))}
-            </select>
-            <Button onClick={linkProposal} disabled={!pickedProposal}>Vincular</Button>
-          </div>
+        {tab === "propuestas" ? (
+          <section>
+            {proposals.length === 0 ? (
+              <Empty>
+                <p>No hay propuestas.</p>
+                {canWrite ? (
+                  <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingProposal(true)}>
+                    Agregar propuesta
+                  </button>
+                ) : null}
+              </Empty>
+            ) : (
+              <div className="mb-3">
+                {canWrite ? (
+                  <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingProposal((open) => !open)}>
+                    Agregar propuesta
+                  </button>
+                ) : null}
+              </div>
+            )}
+            <ul className="space-y-2">
+              {proposals.map((item) => (
+                <li key={item.id} className="flex flex-wrap items-center gap-2">
+                  <Link className="text-sm text-cyan" href={`/propuestas/ficha/?id=${item.id}`}>{item.title}</Link>
+                  <ProposalChip status={item.proposal_status} />
+                </li>
+              ))}
+            </ul>
+            {canWrite && addingProposal ? (
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <select className={`${controlClass} max-w-md`} value={pickedProposal} onChange={(event) => setPickedProposal(event.target.value)}>
+                  <option value="">Elegí una propuesta</option>
+                  {proposalChoices
+                    .filter((item) => !proposals.some((linked) => linked.id === item.id))
+                    .filter((item) => !contact.institution_id || !item.institution_id || item.institution_id === contact.institution_id)
+                    .map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.title}
+                      </option>
+                    ))}
+                </select>
+                <Button onClick={linkProposal} disabled={!pickedProposal}>Vincular</Button>
+              </div>
+            ) : null}
+          </section>
+        ) : null}
+        {tab === "documentos" ? (
+          <DocumentsSection contactId={id} institutionId={contact.institution_id || undefined} deferForm embedded />
         ) : null}
       </section>
-
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Seguimientos</h2>
-          {canWrite ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFollowup((open) => !open)}>
-              Agregar seguimiento
-            </button>
-          ) : null}
-        </div>
-        {followups.length === 0 ? <p className="text-sm text-muted">No hay seguimientos de momento.</p> : null}
-        <ul className="text-sm">
-          {followups.map((item) => <li key={item.id}>{item.title} · {formatDate(item.due_at)}</li>)}
-        </ul>
-        {canWrite && addingFollowup ? (
-          <div className="mt-3">
-            <FollowupForm
-              contactId={id}
-              institutionId={contact.institution_id}
-              onSaved={() => {
-                setAddingFollowup(false);
-                load();
-              }}
-            />
-          </div>
-        ) : null}
-      </section>
-      <DocumentsSection contactId={id} institutionId={contact.institution_id || undefined} deferForm />
     </div>
   );
 }

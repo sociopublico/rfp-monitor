@@ -23,12 +23,14 @@ export function DocumentsSection({
   proposalId,
   interactionId,
   deferForm = false,
+  embedded = false,
 }: {
   institutionId?: string;
   contactId?: string;
   proposalId?: string;
   interactionId?: string;
   deferForm?: boolean;
+  embedded?: boolean;
 }) {
   const { access } = useSession();
   const canWrite = access === "write";
@@ -108,9 +110,9 @@ export function DocumentsSection({
   }
 
   return (
-    <section className="mt-8">
+    <section className={embedded ? "" : "mt-8"}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-medium text-ink">Documentos</h2>
+        {embedded ? null : <h2 className="text-lg font-medium text-ink">Documentos</h2>}
         {canWrite && deferForm ? (
           <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAdding((open) => !open)}>
             Agregar documentos
