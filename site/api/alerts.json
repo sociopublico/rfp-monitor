@@ -1,10 +1,33 @@
 [
   {
-    "timestamp": "2026-11-30T14:52:59.359Z",
-    "url": "https://www.linkedin.com/in/alfonsinapenaloza/recent-activity/all/",
-    "slug": "linkedin.com_in_alfonsinapenaloza_recent_activity_all",
+    "timestamp": "2026-12-07T14:57:08.181Z",
+    "url": "https://ikeafoundation.org/vacancies/",
+    "slug": "ikeafoundation.org_vacancies",
+    "finalScore": 23,
+    "reason": "📝 Cambio: 10 chars (0.1%) | Change Score: 30/100 | (1 keywords total) | Final Score: 23/100",
+    "scores": {
+      "changeScore": 30,
+      "relevanceScore": 15,
+      "finalScore": 23
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 15,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.0014461315979754157,
+      "textLength": 6915
+    },
+    "summary": "📝 Cambio: 10 chars (0.1%) | Change Score: 30/100 | (1 keywords total) | Final Score: 23/100"
+  },
+  {
+    "timestamp": "2026-12-07T14:56:55.622Z",
+    "url": "https://savethechildren.mx/jobs/",
+    "slug": "savethechildren.mx_jobs",
     "finalScore": 50,
-    "reason": "📝 Cambio: 38841 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "reason": "📝 Cambio: 3235 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 0,
@@ -18,12 +41,12 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 745
+      "textLength": 1459
     },
-    "summary": "📝 Cambio: 38841 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 3235 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:52:47.650Z",
+    "timestamp": "2026-12-07T14:55:51.313Z",
     "url": "https://skoll.org/about/staff/#skolljobs",
     "slug": "skoll.org_about_staff",
     "finalScore": 35,
@@ -41,43 +64,43 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 0.06534216335540839,
-      "textLength": 2265
+      "textLength": 2117
     },
     "summary": "📝 Cambio: 148 chars (6.5%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:51:57.404Z",
-    "url": "https://apply.workable.com/world-central-kitchen/",
-    "slug": "apply.workable.com_world_central_kitchen",
-    "finalScore": 50,
-    "reason": "📝 Cambio: 527 chars (51.2%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "timestamp": "2026-12-07T14:55:38.177Z",
+    "url": "https://allsurvivorsproject.org/careers/",
+    "slug": "allsurvivorsproject.org_careers",
+    "finalScore": 85,
+    "reason": "📝 Cambio: 742 chars (43.5%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 85/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 0,
-      "finalScore": 50
+      "relevanceScore": 24,
+      "finalScore": 85
     },
     "analysis": {
       "hasOpportunity": false,
-      "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
+      "relevanceScore": 24,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s); 3 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.5116504854368932,
-      "textLength": 749
+      "changeRatio": 0.434680726420621,
+      "textLength": 1707
     },
-    "summary": "📝 Cambio: 527 chars (51.2%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 742 chars (43.5%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 85/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:51:46.187Z",
+    "timestamp": "2026-12-07T14:54:46.695Z",
     "url": "https://www.thetrevorproject.org/careers/",
     "slug": "thetrevorproject.org_careers",
-    "finalScore": 36,
-    "reason": "📝 Cambio: 297 chars (4.1%) | Change Score: 50/100 | (3 keywords total) | Final Score: 36/100 | 📌 Posiblemente relevante",
+    "finalScore": 50,
+    "reason": "📝 Cambio: 2402 chars (32.6%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE",
     "scores": {
-      "changeScore": 50,
+      "changeScore": 100,
       "relevanceScore": 21,
-      "finalScore": 36
+      "finalScore": 50
     },
     "analysis": {
       "hasOpportunity": false,
@@ -86,36 +109,82 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.04107883817427386,
-      "textLength": 7230
+      "changeRatio": 0.3264474041859201,
+      "textLength": 7358
     },
-    "summary": "📝 Cambio: 297 chars (4.1%) | Change Score: 50/100 | (3 keywords total) | Final Score: 36/100 | 📌 Posiblemente relevante"
+    "summary": "📝 Cambio: 2402 chars (32.6%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:51:19.702Z",
+    "timestamp": "2026-12-07T14:54:14.331Z",
     "url": "https://www.possefoundation.org/jobs",
     "slug": "possefoundation.org_jobs",
     "finalScore": 50,
-    "reason": "📝 Cambio: 2368 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "reason": "📝 Cambio: 2078 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 0,
+      "relevanceScore": 15,
       "finalScore": 50
     },
     "analysis": {
       "hasOpportunity": false,
-      "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
+      "relevanceScore": 15,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s)"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 342
+      "textLength": 1736
     },
-    "summary": "📝 Cambio: 2368 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 2078 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:49:19.971Z",
+    "timestamp": "2026-12-07T14:52:39.575Z",
+    "url": "https://es.nclrights.org/about-us/jobs-opportunities/",
+    "slug": "es.nclrights.org_about_us_jobs_opportunities",
+    "finalScore": 37,
+    "reason": "📝 Cambio: 1115 chars (12.4%) | Change Score: 70/100 | (1 keywords total) | Final Score: 37/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 3,
+      "finalScore": 37
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 3,
+      "reason": "Relevancia parcial: 1 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.12409571508069003,
+      "textLength": 8985
+    },
+    "summary": "📝 Cambio: 1115 chars (12.4%) | Change Score: 70/100 | (1 keywords total) | Final Score: 37/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:52:26.883Z",
+    "url": "https://www.naacpldf.org/about-us/careers/",
+    "slug": "naacpldf.org_about_us_careers",
+    "finalScore": 40,
+    "reason": "📝 Cambio: 109 chars (8.7%) | Change Score: 70/100 | Final Score: 40/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 10,
+      "finalScore": 40
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 10,
+      "reason": "No se detectaron keywords relevantes"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.0865079365079365,
+      "textLength": 1151
+    },
+    "summary": "📝 Cambio: 109 chars (8.7%) | Change Score: 70/100 | Final Score: 40/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:52:14.571Z",
     "url": "https://futurecaucus.org/careers/",
     "slug": "futurecaucus.org_careers",
     "finalScore": 21,
@@ -138,15 +207,38 @@
     "summary": "Sin cambios | (8 keywords total) | Final Score: 21/100"
   },
   {
-    "timestamp": "2026-11-30T14:48:44.517Z",
+    "timestamp": "2026-12-07T14:51:50.908Z",
+    "url": "https://livinggoods.applytojob.com/apply/",
+    "slug": "livinggoods.applytojob.com_apply",
+    "finalScore": 37,
+    "reason": "📝 Cambio: 91 chars (14.7%) | Change Score: 70/100 | (1 keywords total) | Final Score: 37/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 3,
+      "finalScore": 37
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 3,
+      "reason": "Relevancia parcial: 1 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.14653784219001612,
+      "textLength": 621
+    },
+    "summary": "📝 Cambio: 91 chars (14.7%) | Change Score: 70/100 | (1 keywords total) | Final Score: 37/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:51:38.534Z",
     "url": "https://lambdalegal.org/careers/",
     "slug": "lambdalegal.org_careers",
-    "finalScore": 48,
-    "reason": "📝 Cambio: 167 chars (0.9%) | Change Score: 30/100 | (11 keywords total) | Final Score: 48/100 | 📌 Posiblemente relevante",
+    "finalScore": 20,
+    "reason": "Sin cambios | (11 keywords total) | Final Score: 20/100",
     "scores": {
-      "changeScore": 30,
+      "changeScore": 0,
       "relevanceScore": 66,
-      "finalScore": 48
+      "finalScore": 20
     },
     "analysis": {
       "hasOpportunity": true,
@@ -154,22 +246,22 @@
       "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 7 keyword(s) de interés temático"
     },
     "change": {
-      "hasChanged": true,
-      "changeRatio": 0.009200088144557073,
+      "hasChanged": false,
+      "changeRatio": 0,
       "textLength": 18152
     },
-    "summary": "📝 Cambio: 167 chars (0.9%) | Change Score: 30/100 | (11 keywords total) | Final Score: 48/100 | 📌 Posiblemente relevante"
+    "summary": "Sin cambios | (11 keywords total) | Final Score: 20/100"
   },
   {
-    "timestamp": "2026-11-30T14:48:05.007Z",
+    "timestamp": "2026-12-07T14:50:58.760Z",
     "url": "https://ggsc.berkeley.edu/search?q=RFP",
     "slug": "ggsc.berkeley.edu_search",
-    "finalScore": 70,
-    "reason": "📝 Cambio: 2906 chars (76.9%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "finalScore": 87,
+    "reason": "📝 Cambio: 6264 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | Final Score: 87/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 33,
-      "finalScore": 70
+      "finalScore": 87
     },
     "analysis": {
       "hasOpportunity": true,
@@ -178,13 +270,13 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.7685797408093097,
-      "textLength": 3781
+      "changeRatio": 1,
+      "textLength": 3775
     },
-    "summary": "📝 Cambio: 2906 chars (76.9%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 6264 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | Final Score: 87/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:47:40.409Z",
+    "timestamp": "2026-12-07T14:50:34.110Z",
     "url": "https://campaignlegal.org/search?keys=RFP",
     "slug": "campaignlegal.org_search",
     "finalScore": 35,
@@ -207,7 +299,7 @@
     "summary": "📝 Cambio: 28 chars (8.7%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:47:00.878Z",
+    "timestamp": "2026-12-07T14:49:53.776Z",
     "url": "https://www.linkedin.com/in/andrea2046/recent-activity/all/",
     "slug": "linkedin.com_in_andrea2046_recent_activity_all",
     "finalScore": 50,
@@ -220,40 +312,40 @@
     "analysis": {
       "hasOpportunity": false,
       "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
+      "reason": "Texto vacío o inválido"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 745
+      "textLength": 0
     },
     "summary": "📝 Cambio: 745 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:46:48.806Z",
+    "timestamp": "2026-12-07T14:49:09.526Z",
     "url": "https://mastercardfdn.org/",
     "slug": "mastercardfdn.org",
-    "finalScore": 36,
-    "reason": "📝 Cambio: 172 chars (2.0%) | Change Score: 50/100 | (4 keywords total) | Final Score: 36/100 | 📌 Posiblemente relevante",
+    "finalScore": 87,
+    "reason": "📝 Cambio: 11283 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 87/100 | 🔥 MUY RELEVANTE",
     "scores": {
-      "changeScore": 50,
-      "relevanceScore": 22,
-      "finalScore": 36
+      "changeScore": 100,
+      "relevanceScore": 37,
+      "finalScore": 87
     },
     "analysis": {
       "hasOpportunity": false,
-      "relevanceScore": 22,
-      "reason": "Relevancia parcial: 4 keyword(s) de interés temático; 7 fecha(s) futura(s) detectada(s)"
+      "relevanceScore": 37,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s); 4 keyword(s) de interés temático; 8 fecha(s) futura(s) detectada(s)"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.020088764307404812,
-      "textLength": 8562
+      "changeRatio": 1,
+      "textLength": 8969
     },
-    "summary": "📝 Cambio: 172 chars (2.0%) | Change Score: 50/100 | (4 keywords total) | Final Score: 36/100 | 📌 Posiblemente relevante"
+    "summary": "📝 Cambio: 11283 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 87/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:46:13.484Z",
+    "timestamp": "2026-12-07T14:48:33.448Z",
     "url": "https://rosaluxna.org/calls/",
     "slug": "rosaluxna.org_calls",
     "finalScore": 25,
@@ -276,38 +368,61 @@
     "summary": "Sin cambios | (11 keywords total) | Final Score: 25/100"
   },
   {
-    "timestamp": "2026-11-30T14:45:49.942Z",
+    "timestamp": "2026-12-07T14:48:20.404Z",
+    "url": "https://www.nyic.org/about-us/careers/",
+    "slug": "nyic.org_about_us_careers",
+    "finalScore": 70,
+    "reason": "📝 Cambio: 2899 chars (67.7%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 36,
+      "finalScore": 70
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 36,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 2 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.6774947417620939,
+      "textLength": 4279
+    },
+    "summary": "📝 Cambio: 2899 chars (67.7%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:48:08.234Z",
     "url": "https://plan-international.org/calls-tender/",
     "slug": "plan-international.org_calls_tender",
-    "finalScore": 23,
-    "reason": "Sin cambios | (6 keywords total) | Final Score: 23/100",
+    "finalScore": 95,
+    "reason": "📝 Cambio: 2775 chars (45.1%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE",
     "scores": {
-      "changeScore": 0,
+      "changeScore": 100,
       "relevanceScore": 76,
-      "finalScore": 23
+      "finalScore": 95
     },
     "analysis": {
       "hasOpportunity": true,
       "relevanceScore": 76,
-      "reason": "OPORTUNIDAD DETECTADA: 4 RFP keyword(s) encontrado(s); 2 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
+      "reason": "OPORTUNIDAD DETECTADA: 4 RFP keyword(s) encontrado(s); 2 keyword(s) de interés temático; 3 fecha(s) futura(s) detectada(s)"
     },
     "change": {
-      "hasChanged": false,
-      "changeRatio": 0,
-      "textLength": 3377
+      "hasChanged": true,
+      "changeRatio": 0.45107282184655395,
+      "textLength": 6152
     },
-    "summary": "Sin cambios | (6 keywords total) | Final Score: 23/100"
+    "summary": "📝 Cambio: 2775 chars (45.1%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:45:25.891Z",
+    "timestamp": "2026-12-07T14:47:42.940Z",
     "url": "https://www.clintonhealthaccess.org/resource-center/?_sft_category=rfp&sort_order=date+desc",
     "slug": "clintonhealthaccess.org_resource_center",
-    "finalScore": 58,
-    "reason": "📝 Cambio: 3265 chars (81.7%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 58/100 | ⚠️ RELEVANTE",
+    "finalScore": 90,
+    "reason": "📝 Cambio: 3288 chars (73.3%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 51,
-      "finalScore": 58
+      "finalScore": 90
     },
     "analysis": {
       "hasOpportunity": true,
@@ -316,132 +431,17 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.8172715894868585,
-      "textLength": 3995
+      "changeRatio": 0.7334374302922151,
+      "textLength": 4483
     },
-    "summary": "📝 Cambio: 3265 chars (81.7%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 58/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 3288 chars (73.3%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:45:01.651Z",
-    "url": "https://jobs.crisisgroup.org/",
-    "slug": "jobs.crisisgroup.org",
-    "finalScore": 45,
-    "reason": "📝 Cambio: 73 chars (1.3%) | Change Score: 50/100 | (6 keywords total) | Final Score: 45/100 | 📌 Posiblemente relevante",
-    "scores": {
-      "changeScore": 50,
-      "relevanceScore": 39,
-      "finalScore": 45
-    },
-    "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 39,
-      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 3 keyword(s) de interés temático"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 0.012991635522334935,
-      "textLength": 5619
-    },
-    "summary": "📝 Cambio: 73 chars (1.3%) | Change Score: 50/100 | (6 keywords total) | Final Score: 45/100 | 📌 Posiblemente relevante"
-  },
-  {
-    "timestamp": "2026-11-30T14:44:49.585Z",
-    "url": "https://www.iwmi.org/about/tenders/",
-    "slug": "iwmi.org_about_tenders",
-    "finalScore": 26,
-    "reason": "Sin cambios | (14 keywords total) | Final Score: 26/100",
-    "scores": {
-      "changeScore": 0,
-      "relevanceScore": 87,
-      "finalScore": 26
-    },
-    "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 87,
-      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 9 keyword(s) de interés temático"
-    },
-    "change": {
-      "hasChanged": false,
-      "changeRatio": 0,
-      "textLength": 10903
-    },
-    "summary": "Sin cambios | (14 keywords total) | Final Score: 26/100"
-  },
-  {
-    "timestamp": "2026-11-30T14:43:02.894Z",
-    "url": "https://www.fawcettsociety.org.uk/work-with-us",
-    "slug": "fawcettsociety.org.uk_work_with_us",
-    "finalScore": 69,
-    "reason": "📝 Cambio: 965 chars (13.1%) | Change Score: 70/100 | (9 keywords total) | Final Score: 69/100 | ⚠️ RELEVANTE",
-    "scores": {
-      "changeScore": 70,
-      "relevanceScore": 67,
-      "finalScore": 69
-    },
-    "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 67,
-      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 4 keyword(s) de interés temático; 1 fecha(s) futura(s) detectada(s)"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 0.1310785112741103,
-      "textLength": 6397
-    },
-    "summary": "📝 Cambio: 965 chars (13.1%) | Change Score: 70/100 | (9 keywords total) | Final Score: 69/100 | ⚠️ RELEVANTE"
-  },
-  {
-    "timestamp": "2026-11-30T14:42:51.011Z",
-    "url": "https://procurement.iucn.org/",
-    "slug": "procurement.iucn.org",
-    "finalScore": 80,
-    "reason": "📝 Cambio: 2424 chars (100.0%) | Change Score: 100/100 | (4 keywords total) | Final Score: 80/100 | 🔥 MUY RELEVANTE",
-    "scores": {
-      "changeScore": 100,
-      "relevanceScore": 60,
-      "finalScore": 80
-    },
-    "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 60,
-      "reason": "OPORTUNIDAD DETECTADA: 4 RFP keyword(s) encontrado(s)"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 1,
-      "textLength": 1502
-    },
-    "summary": "📝 Cambio: 2424 chars (100.0%) | Change Score: 100/100 | (4 keywords total) | Final Score: 80/100 | 🔥 MUY RELEVANTE"
-  },
-  {
-    "timestamp": "2026-11-30T14:41:45.463Z",
-    "url": "https://icleiusa.org/about/job-opportunities/",
-    "slug": "icleiusa.org_about_job_opportunities",
-    "finalScore": 52,
-    "reason": "📝 Cambio: 573 chars (42.8%) | Change Score: 100/100 | (1 keywords total) | Final Score: 52/100 | ⚠️ RELEVANTE",
-    "scores": {
-      "changeScore": 100,
-      "relevanceScore": 3,
-      "finalScore": 52
-    },
-    "analysis": {
-      "hasOpportunity": false,
-      "relevanceScore": 3,
-      "reason": "Relevancia parcial: 1 keyword(s) de interés temático"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 0.4282511210762332,
-      "textLength": 939
-    },
-    "summary": "📝 Cambio: 573 chars (42.8%) | Change Score: 100/100 | (1 keywords total) | Final Score: 52/100 | ⚠️ RELEVANTE"
-  },
-  {
-    "timestamp": "2026-11-30T14:41:33.060Z",
-    "url": "https://smartafrica.org/jobs-tenders/",
-    "slug": "smartafrica.org_jobs_tenders",
+    "timestamp": "2026-12-07T14:47:30.939Z",
+    "url": "https://issafrica.org/about-us/careers-and-opportunities",
+    "slug": "issafrica.org_about_us_careers_and_opportunities",
     "finalScore": 50,
-    "reason": "📝 Cambio: 931 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "reason": "📝 Cambio: 157 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 0,
@@ -455,16 +455,223 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 431
+      "textLength": 135
     },
-    "summary": "📝 Cambio: 931 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 157 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:40:43.983Z",
+    "timestamp": "2026-12-07T14:47:06.956Z",
+    "url": "https://www.iwmi.org/about/tenders/",
+    "slug": "iwmi.org_about_tenders",
+    "finalScore": 96,
+    "reason": "📝 Cambio: 22582 chars (100.0%) | Change Score: 100/100 | 🎯 12 keyword(s) EN CAMBIOS | Final Score: 96/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 81,
+      "finalScore": 96
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 81,
+      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 7 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 11679
+    },
+    "summary": "📝 Cambio: 22582 chars (100.0%) | Change Score: 100/100 | 🎯 12 keyword(s) EN CAMBIOS | Final Score: 96/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:46:54.853Z",
+    "url": "https://openai.com/index/people-first-ai-fund/",
+    "slug": "openai.com_index_people_first_ai_fund",
+    "finalScore": 50,
+    "reason": "📝 Cambio: 426 chars (6.1%) | Change Score: 70/100 | (2 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 30,
+      "finalScore": 50
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 30,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.061206896551724135,
+      "textLength": 6932
+    },
+    "summary": "📝 Cambio: 426 chars (6.1%) | Change Score: 70/100 | (2 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:45:31.626Z",
+    "url": "https://www.oxfamintermon.org/es/licitaciones",
+    "slug": "oxfamintermon.org_es_licitaciones",
+    "finalScore": 50,
+    "reason": "📝 Cambio: 613 chars (1.4%) | Change Score: 50/100 | 🎯 1 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 50,
+      "relevanceScore": 70,
+      "finalScore": 50
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 70,
+      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 1 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.014170134073046695,
+      "textLength": 43260
+    },
+    "summary": "📝 Cambio: 613 chars (1.4%) | Change Score: 50/100 | 🎯 1 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:45:18.438Z",
+    "url": "https://www.fawcettsociety.org.uk/work-with-us",
+    "slug": "fawcettsociety.org.uk_work_with_us",
+    "finalScore": 70,
+    "reason": "📝 Cambio: 650 chars (10.1%) | Change Score: 70/100 | 🎯 2 keyword(s) EN CAMBIOS | (9 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 67,
+      "finalScore": 70
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 67,
+      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 4 keyword(s) de interés temático; 1 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.10110437081972314,
+      "textLength": 6429
+    },
+    "summary": "📝 Cambio: 650 chars (10.1%) | Change Score: 70/100 | 🎯 2 keyword(s) EN CAMBIOS | (9 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:45:06.501Z",
+    "url": "https://procurement.iucn.org/",
+    "slug": "procurement.iucn.org",
+    "finalScore": 61,
+    "reason": "📝 Cambio: 2777 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 61/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 63,
+      "finalScore": 61
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 63,
+      "reason": "OPORTUNIDAD DETECTADA: 4 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 1523
+    },
+    "summary": "📝 Cambio: 2777 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 61/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:44:25.696Z",
+    "url": "https://chanzuckerberg.com/careers/career-opportunities/?",
+    "slug": "chanzuckerberg.com_careers_career_opportunities",
+    "finalScore": 43,
+    "reason": "📝 Cambio: 549 chars (8.3%) | Change Score: 70/100 | (1 keywords total) | Final Score: 43/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 15,
+      "finalScore": 43
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 15,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.08286792452830188,
+      "textLength": 6158
+    },
+    "summary": "📝 Cambio: 549 chars (8.3%) | Change Score: 70/100 | (1 keywords total) | Final Score: 43/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:44:12.656Z",
+    "url": "https://recruiting.paylocity.com/Recruiting/Jobs/All/a3ae206d-912c-4e52-84fe-af37e02f929e/Population-Council",
+    "slug": "recruiting.paylocity.com_Recruiting_Jobs_All_a3ae206d_912c_4e52_84fe_af37e02f929e_Population_Council",
+    "finalScore": 25,
+    "reason": "📝 Cambio: 239 chars (2.2%) | Change Score: 50/100 | Final Score: 25/100",
+    "scores": {
+      "changeScore": 50,
+      "relevanceScore": 0,
+      "finalScore": 25
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 0,
+      "reason": "No se detectaron keywords relevantes"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.022180974477958238,
+      "textLength": 10775
+    },
+    "summary": "📝 Cambio: 239 chars (2.2%) | Change Score: 50/100 | Final Score: 25/100"
+  },
+  {
+    "timestamp": "2026-12-07T14:44:00.508Z",
+    "url": "https://icleiusa.org/about/job-opportunities/",
+    "slug": "icleiusa.org_about_job_opportunities",
+    "finalScore": 52,
+    "reason": "📝 Cambio: 275 chars (29.3%) | Change Score: 100/100 | (1 keywords total) | Final Score: 52/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 3,
+      "finalScore": 52
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 3,
+      "reason": "Relevancia parcial: 1 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.2928647497337593,
+      "textLength": 822
+    },
+    "summary": "📝 Cambio: 275 chars (29.3%) | Change Score: 100/100 | (1 keywords total) | Final Score: 52/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:43:48.403Z",
+    "url": "https://smartafrica.org/jobs-tenders/",
+    "slug": "smartafrica.org_jobs_tenders",
+    "finalScore": 50,
+    "reason": "📝 Cambio: 2930 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 0,
+      "finalScore": 50
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 0,
+      "reason": "No se detectaron keywords relevantes"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 2545
+    },
+    "summary": "📝 Cambio: 2930 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:43:29.002Z",
     "url": "https://buy.tns.org/public-opportunity-portal",
     "slug": "buy.tns.org_public_opportunity_portal",
     "finalScore": 70,
-    "reason": "📝 Cambio: 2701 chars (100.0%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 4836 chars (100.0%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 18,
@@ -478,20 +685,20 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 2701
+      "textLength": 3859
     },
-    "summary": "📝 Cambio: 2701 chars (100.0%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 4836 chars (100.0%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:40:30.985Z",
+    "timestamp": "2026-12-07T14:43:15.843Z",
     "url": "https://www.cgiar.org/how-we-work/vacancies/",
     "slug": "cgiar.org_how_we_work_vacancies",
-    "finalScore": 70,
-    "reason": "📝 Cambio: 1157 chars (24.6%) | Change Score: 100/100 | (6 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "finalScore": 88,
+    "reason": "📝 Cambio: 7608 chars (100.0%) | Change Score: 100/100 | 🎯 6 keyword(s) EN CAMBIOS | Final Score: 88/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 40,
-      "finalScore": 70
+      "finalScore": 88
     },
     "analysis": {
       "hasOpportunity": false,
@@ -500,13 +707,36 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.24617021276595744,
-      "textLength": 3613
+      "changeRatio": 1,
+      "textLength": 4669
     },
-    "summary": "📝 Cambio: 1157 chars (24.6%) | Change Score: 100/100 | (6 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 7608 chars (100.0%) | Change Score: 100/100 | 🎯 6 keyword(s) EN CAMBIOS | Final Score: 88/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:39:41.417Z",
+    "timestamp": "2026-12-07T14:42:46.575Z",
+    "url": "https://berghof-foundation.org/about/opportunities/tenders",
+    "slug": "berghof-foundation.org_about_opportunities_tenders",
+    "finalScore": 92,
+    "reason": "📝 Cambio: 1055 chars (47.3%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 92/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 61,
+      "finalScore": 92
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 61,
+      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 2 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.4730941704035874,
+      "textLength": 2230
+    },
+    "summary": "📝 Cambio: 1055 chars (47.3%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 92/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:42:33.048Z",
     "url": "https://wellcome.org/what-we-do/our-work/contract-opportunities",
     "slug": "wellcome.org_what_we_do_our_work_contract_opportunities",
     "finalScore": 27,
@@ -529,13 +759,13 @@
     "summary": "Sin cambios | (23 keywords total) | Final Score: 27/100"
   },
   {
-    "timestamp": "2026-11-30T14:39:29.734Z",
+    "timestamp": "2026-12-07T14:42:21.298Z",
     "url": "https://www.theacbf.org/work-us/procurement-and-consultancies",
     "slug": "theacbf.org_work_us_procurement_and_consultancies",
     "finalScore": 70,
-    "reason": "📝 Cambio: 1092 chars (14.3%) | Change Score: 70/100 | 🎯 2 keyword(s) EN CAMBIOS | (8 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 375 chars (4.7%) | Change Score: 50/100 | 🎯 2 keyword(s) EN CAMBIOS | (8 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
     "scores": {
-      "changeScore": 70,
+      "changeScore": 50,
       "relevanceScore": 48,
       "finalScore": 70
     },
@@ -546,17 +776,17 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.14315679077084426,
-      "textLength": 7628
+      "changeRatio": 0.046857428464325876,
+      "textLength": 8003
     },
-    "summary": "📝 Cambio: 1092 chars (14.3%) | Change Score: 70/100 | 🎯 2 keyword(s) EN CAMBIOS | (8 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 375 chars (4.7%) | Change Score: 50/100 | 🎯 2 keyword(s) EN CAMBIOS | (8 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:39:16.373Z",
+    "timestamp": "2026-12-07T14:42:07.010Z",
     "url": "https://www.oas.org/dhrs/consultancy.htm",
     "slug": "oas.org_dhrs_consultancy_htm",
     "finalScore": 88,
-    "reason": "📝 Cambio: 2292 chars (100.0%) | Change Score: 100/100 | 🎯 5 keyword(s) EN CAMBIOS | Final Score: 88/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 1381 chars (46.6%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 88/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 39,
@@ -569,44 +799,44 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 1,
-      "textLength": 1981
+      "changeRatio": 0.4659244264507422,
+      "textLength": 2964
     },
-    "summary": "📝 Cambio: 2292 chars (100.0%) | Change Score: 100/100 | 🎯 5 keyword(s) EN CAMBIOS | Final Score: 88/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 1381 chars (46.6%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 88/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:38:29.115Z",
+    "timestamp": "2026-12-07T14:41:18.537Z",
     "url": "https://www.afdb.org/en/about-us/careers/current-vacancies/consultants",
     "slug": "afdb.org_en_about_us_careers_current_vacancies_consultants",
-    "finalScore": 89,
-    "reason": "📝 Cambio: 3548 chars (100.0%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 89/100 | 🔥 MUY RELEVANTE",
+    "finalScore": 91,
+    "reason": "📝 Cambio: 5523 chars (100.0%) | Change Score: 100/100 | 🎯 11 keyword(s) EN CAMBIOS | Final Score: 91/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 45,
-      "finalScore": 89
+      "relevanceScore": 57,
+      "finalScore": 91
     },
     "analysis": {
       "hasOpportunity": true,
-      "relevanceScore": 45,
-      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 5 keyword(s) de interés temático"
+      "relevanceScore": 57,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 9 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 3235
+      "textLength": 3190
     },
-    "summary": "📝 Cambio: 3548 chars (100.0%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 89/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 5523 chars (100.0%) | Change Score: 100/100 | 🎯 11 keyword(s) EN CAMBIOS | Final Score: 91/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:38:17.154Z",
+    "timestamp": "2026-12-07T14:41:06.546Z",
     "url": "https://reliefweb.int/jobs",
     "slug": "reliefweb.int_jobs",
-    "finalScore": 24,
-    "reason": "📝 Cambio: 4 chars (0.2%) | Change Score: 30/100 | (2 keywords total) | Final Score: 24/100",
+    "finalScore": 59,
+    "reason": "📝 Cambio: 1554 chars (61.3%) | Change Score: 100/100 | (2 keywords total) | Final Score: 59/100 | ⚠️ RELEVANTE",
     "scores": {
-      "changeScore": 30,
+      "changeScore": 100,
       "relevanceScore": 18,
-      "finalScore": 24
+      "finalScore": 59
     },
     "analysis": {
       "hasOpportunity": false,
@@ -615,21 +845,21 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.0015779092702169625,
-      "textLength": 2535
+      "changeRatio": 0.6130177514792899,
+      "textLength": 2517
     },
-    "summary": "📝 Cambio: 4 chars (0.2%) | Change Score: 30/100 | (2 keywords total) | Final Score: 24/100"
+    "summary": "📝 Cambio: 1554 chars (61.3%) | Change Score: 100/100 | (2 keywords total) | Final Score: 59/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:37:06.705Z",
+    "timestamp": "2026-12-07T14:39:52.390Z",
     "url": "https://www.wri.org/about/procurement-opportunities",
     "slug": "wri.org_about_procurement_opportunities",
-    "finalScore": 20,
-    "reason": "Sin cambios | (7 keywords total) | Final Score: 20/100",
+    "finalScore": 93,
+    "reason": "📝 Cambio: 10839 chars (100.0%) | Change Score: 100/100 | 🎯 6 keyword(s) EN CAMBIOS | (7 keywords total) | Final Score: 93/100 | 🔥 MUY RELEVANTE",
     "scores": {
-      "changeScore": 0,
+      "changeScore": 100,
       "relevanceScore": 67,
-      "finalScore": 20
+      "finalScore": 93
     },
     "analysis": {
       "hasOpportunity": true,
@@ -637,133 +867,225 @@
       "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 4 keyword(s) de interés temático; 1 fecha(s) futura(s) detectada(s)"
     },
     "change": {
-      "hasChanged": false,
-      "changeRatio": 0,
-      "textLength": 5812
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 5847
     },
-    "summary": "Sin cambios | (7 keywords total) | Final Score: 20/100"
+    "summary": "📝 Cambio: 10839 chars (100.0%) | Change Score: 100/100 | 🎯 6 keyword(s) EN CAMBIOS | (7 keywords total) | Final Score: 93/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:36:54.791Z",
+    "timestamp": "2026-12-07T14:39:39.405Z",
     "url": "https://projects.worldbank.org/en/projects-operations/opportunities?srce=both",
     "slug": "projects.worldbank.org_en_projects_operations_opportunities",
     "finalScore": 97,
-    "reason": "📝 Cambio: 29222 chars (100.0%) | Change Score: 100/100 | 🎯 15 keyword(s) EN CAMBIOS | Final Score: 97/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 29060 chars (100.0%) | Change Score: 100/100 | 🎯 14 keyword(s) EN CAMBIOS | Final Score: 97/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 87,
+      "relevanceScore": 84,
       "finalScore": 97
     },
     "analysis": {
       "hasOpportunity": true,
-      "relevanceScore": 87,
-      "reason": "OPORTUNIDAD DETECTADA: 6 RFP keyword(s) encontrado(s); 9 keyword(s) de interés temático"
+      "relevanceScore": 84,
+      "reason": "OPORTUNIDAD DETECTADA: 6 RFP keyword(s) encontrado(s); 8 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 15192
+      "textLength": 15292
     },
-    "summary": "📝 Cambio: 29222 chars (100.0%) | Change Score: 100/100 | 🎯 15 keyword(s) EN CAMBIOS | Final Score: 97/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 29060 chars (100.0%) | Change Score: 100/100 | 🎯 14 keyword(s) EN CAMBIOS | Final Score: 97/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:35:51.393Z",
-    "url": "https://www.walmart.org/how-we-give/request-for-proposal-rfp",
-    "slug": "walmart.org_how_we_give_request_for_proposal_rfp",
-    "finalScore": 25,
-    "reason": "📝 Cambio: 18 chars (3.6%) | Change Score: 50/100 | Final Score: 25/100",
+    "timestamp": "2026-12-07T14:39:26.464Z",
+    "url": "https://www.womensworldbanking.org/about-us/careers/rfps-and-consultancies/",
+    "slug": "womensworldbanking.org_about_us_careers_rfps_and_consultancies",
+    "finalScore": 39,
+    "reason": "📝 Cambio: 25 chars (1.1%) | Change Score: 50/100 | (5 keywords total) | Final Score: 39/100 | 📌 Posiblemente relevante",
     "scores": {
       "changeScore": 50,
-      "relevanceScore": 0,
-      "finalScore": 25
+      "relevanceScore": 27,
+      "finalScore": 39
     },
     "analysis": {
       "hasOpportunity": false,
-      "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
+      "relevanceScore": 27,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s); 4 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.03571428571428571,
-      "textLength": 504
+      "changeRatio": 0.010860121633362294,
+      "textLength": 2277
     },
-    "summary": "📝 Cambio: 18 chars (3.6%) | Change Score: 50/100 | Final Score: 25/100"
+    "summary": "📝 Cambio: 25 chars (1.1%) | Change Score: 50/100 | (5 keywords total) | Final Score: 39/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:34:36.679Z",
-    "url": "https://convocatorias-publicas.unsam.edu.ar/",
-    "slug": "convocatorias-publicas.unsam.edu.ar",
-    "finalScore": 63,
-    "reason": "📝 Cambio: 370 chars (12.5%) | Change Score: 70/100 | (3 keywords total) | Final Score: 63/100 | ⚠️ RELEVANTE",
-    "scores": {
-      "changeScore": 70,
-      "relevanceScore": 55,
-      "finalScore": 63
-    },
-    "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 55,
-      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 2 fecha(s) futura(s) detectada(s)"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 0.12462108454024924,
-      "textLength": 2599
-    },
-    "summary": "📝 Cambio: 370 chars (12.5%) | Change Score: 70/100 | (3 keywords total) | Final Score: 63/100 | ⚠️ RELEVANTE"
-  },
-  {
-    "timestamp": "2026-11-30T14:34:09.694Z",
-    "url": "https://www.unido.org/get-involved/procurement/procurement-opportunities",
-    "slug": "unido.org_get_involved_procurement_procurement_opportunities",
-    "finalScore": 35,
-    "reason": "📝 Cambio: 28 chars (8.9%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante",
-    "scores": {
-      "changeScore": 70,
-      "relevanceScore": 0,
-      "finalScore": 35
-    },
-    "analysis": {
-      "hasOpportunity": false,
-      "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 0.08888888888888889,
-      "textLength": 315
-    },
-    "summary": "📝 Cambio: 28 chars (8.9%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
-  },
-  {
-    "timestamp": "2026-11-30T14:33:54.678Z",
-    "url": "https://procurement-notices.undp.org/",
-    "slug": "procurement-notices.undp.org",
-    "finalScore": 98,
-    "reason": "📝 Cambio: 220618 chars (100.0%) | Change Score: 100/100 | 🎯 24 keyword(s) EN CAMBIOS | (26 keywords total) | Final Score: 98/100 | 🔥 MUY RELEVANTE",
+    "timestamp": "2026-12-07T14:38:48.539Z",
+    "url": "https://portal.waterrf.org/outbound-grants",
+    "slug": "portal.waterrf.org_outbound_grants",
+    "finalScore": 50,
+    "reason": "📝 Cambio: 165 chars (89.2%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 90,
-      "finalScore": 98
+      "relevanceScore": 0,
+      "finalScore": 50
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 0,
+      "reason": "No se detectaron keywords relevantes"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.8918918918918919,
+      "textLength": 185
+    },
+    "summary": "📝 Cambio: 165 chars (89.2%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:38:25.480Z",
+    "url": "https://www.walmart.org/how-we-give/request-for-proposal-rfp",
+    "slug": "walmart.org_how_we_give_request_for_proposal_rfp",
+    "finalScore": 95,
+    "reason": "📝 Cambio: 6195 chars (97.8%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 95/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 73,
+      "finalScore": 95
     },
     "analysis": {
       "hasOpportunity": true,
-      "relevanceScore": 90,
-      "reason": "OPORTUNIDAD DETECTADA: 9 RFP keyword(s) encontrado(s); 14 keyword(s) de interés temático"
+      "relevanceScore": 73,
+      "reason": "OPORTUNIDAD DETECTADA: 6 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.9779005524861878,
+      "textLength": 6335
+    },
+    "summary": "📝 Cambio: 6195 chars (97.8%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 95/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:38:13.682Z",
+    "url": "https://wallacefoundation.org/requests-proposals",
+    "slug": "wallacefoundation.org_requests_proposals",
+    "finalScore": 33,
+    "reason": "📝 Cambio: 8 chars (2.3%) | Change Score: 50/100 | (1 keywords total) | Final Score: 33/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 50,
+      "relevanceScore": 15,
+      "finalScore": 33
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 15,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.022598870056497175,
+      "textLength": 354
+    },
+    "summary": "📝 Cambio: 8 chars (2.3%) | Change Score: 50/100 | (1 keywords total) | Final Score: 33/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:37:24.909Z",
+    "url": "http://compras.unvm.edu.ar/diaguita/aplicacion.php?ah=st67ae41bfdca0f3.90422205&ai=diaguita%7C%7C110000003&filtro=vigentes_proximas",
+    "slug": "compras.unvm.edu.ar_diaguita_aplicacion_php",
+    "finalScore": 51,
+    "reason": "📝 Cambio: 139 chars (6.9%) | Change Score: 70/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 51/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 55,
+      "finalScore": 51
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 55,
+      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 1 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.06854043392504931,
+      "textLength": 2028
+    },
+    "summary": "📝 Cambio: 139 chars (6.9%) | Change Score: 70/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 51/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:37:07.544Z",
+    "url": "https://convocatorias-publicas.unsam.edu.ar/",
+    "slug": "convocatorias-publicas.unsam.edu.ar",
+    "finalScore": 70,
+    "reason": "📝 Cambio: 1658 chars (55.9%) | Change Score: 100/100 | (2 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 40,
+      "finalScore": 70
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 40,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 4 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.5591905564924115,
+      "textLength": 2965
+    },
+    "summary": "📝 Cambio: 1658 chars (55.9%) | Change Score: 100/100 | (2 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:36:41.241Z",
+    "url": "https://www.unido.org/get-involved/procurement/procurement-opportunities",
+    "slug": "unido.org_get_involved_procurement_procurement_opportunities",
+    "finalScore": 97,
+    "reason": "📝 Cambio: 10427 chars (100.0%) | Change Score: 100/100 | 🎯 12 keyword(s) EN CAMBIOS | Final Score: 97/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 84,
+      "finalScore": 97
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 84,
+      "reason": "OPORTUNIDAD DETECTADA: 4 RFP keyword(s) encontrado(s); 8 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 110279
+      "textLength": 10112
     },
-    "summary": "📝 Cambio: 220618 chars (100.0%) | Change Score: 100/100 | 🎯 24 keyword(s) EN CAMBIOS | (26 keywords total) | Final Score: 98/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 10427 chars (100.0%) | Change Score: 100/100 | 🎯 12 keyword(s) EN CAMBIOS | Final Score: 97/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:33:27.840Z",
+    "timestamp": "2026-12-07T14:36:29.249Z",
+    "url": "https://procurement-notices.undp.org/",
+    "slug": "procurement-notices.undp.org",
+    "finalScore": 100,
+    "reason": "📝 Cambio: 218965 chars (100.0%) | Change Score: 100/100 | 🎯 27 keyword(s) EN CAMBIOS | (28 keywords total) | Final Score: 100/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 100,
+      "finalScore": 100
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 100,
+      "reason": "OPORTUNIDAD DETECTADA: 10 RFP keyword(s) encontrado(s); 16 keyword(s) de interés temático; 1 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 114054
+    },
+    "summary": "📝 Cambio: 218965 chars (100.0%) | Change Score: 100/100 | 🎯 27 keyword(s) EN CAMBIOS | (28 keywords total) | Final Score: 100/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:35:55.012Z",
     "url": "https://thousanddays.org/?s=RFP",
     "slug": "thousanddays.org",
     "finalScore": 35,
-    "reason": "📝 Cambio: 107 chars (14.7%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante",
+    "reason": "📝 Cambio: 109 chars (15.0%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante",
     "scores": {
       "changeScore": 70,
       "relevanceScore": 0,
@@ -776,13 +1098,13 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.14738292011019283,
-      "textLength": 725
+      "changeRatio": 0.15013774104683195,
+      "textLength": 726
     },
-    "summary": "📝 Cambio: 107 chars (14.7%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
+    "summary": "📝 Cambio: 109 chars (15.0%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:33:16.550Z",
+    "timestamp": "2026-12-07T14:35:43.894Z",
     "url": "https://www.rockefellerfoundation.org/rfps/",
     "slug": "rockefellerfoundation.org_rfps",
     "finalScore": 23,
@@ -805,38 +1127,38 @@
     "summary": "Sin cambios | (7 keywords total) | Final Score: 23/100"
   },
   {
-    "timestamp": "2026-11-30T14:32:02.282Z",
-    "url": "https://www.savethechildren.net/tenders",
-    "slug": "savethechildren.net_tenders",
-    "finalScore": 45,
-    "reason": "📝 Cambio: 303 chars (3.0%) | Change Score: 50/100 | (2 keywords total) | Final Score: 45/100 | 📌 Posiblemente relevante",
+    "timestamp": "2026-12-07T14:35:31.927Z",
+    "url": "https://fa-enmo-saasfaprod1.fa.ocs.oraclecloud.com/fscmUI/faces/NegotiationAbstracts?prcBuId=300000003071579&_adf.ctrl-state=wef2j7muh_1&_afrLoop=25982557049699933&_afrWindowMode=0&_afrWindowId=null&_afrFS=16&_afrMT=screen&_afrMFW=1366&_afrMFH=599&_afrMFDW=1366&_afrMFDH=768&_afrMFC=8&_afrMFCI=0&_afrMFM=0&_afrMFR=96&_afrMFG=0&_afrMFS=0&_afrMFO=0",
+    "slug": "fa-enmo-saasfaprod1.fa.ocs.oraclecloud.com_fscmUI_faces_NegotiationAbstracts",
+    "finalScore": 70,
+    "reason": "📝 Cambio: 5327 chars (100.0%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE",
     "scores": {
-      "changeScore": 50,
-      "relevanceScore": 40,
-      "finalScore": 45
+      "changeScore": 100,
+      "relevanceScore": 6,
+      "finalScore": 70
     },
     "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 40,
-      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 3 fecha(s) futura(s) detectada(s)"
+      "hasOpportunity": false,
+      "relevanceScore": 6,
+      "reason": "Relevancia parcial: 2 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.030309092727818347,
-      "textLength": 9997
+      "changeRatio": 1,
+      "textLength": 3380
     },
-    "summary": "📝 Cambio: 303 chars (3.0%) | Change Score: 50/100 | (2 keywords total) | Final Score: 45/100 | 📌 Posiblemente relevante"
+    "summary": "📝 Cambio: 5327 chars (100.0%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:31:49.962Z",
-    "url": "https://r4d.org/business-opportunities/",
-    "slug": "r4d.org_business_opportunities",
-    "finalScore": 50,
-    "reason": "📝 Cambio: 506 chars (11.7%) | Change Score: 70/100 | (2 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "timestamp": "2026-12-07T14:35:19.020Z",
+    "url": "http://splcenter.org/about/open-rfps/",
+    "slug": "splcenter.org_about_open_rfps",
+    "finalScore": 65,
+    "reason": "📝 Cambio: 737 chars (99.7%) | Change Score: 100/100 | (2 keywords total) | Final Score: 65/100 | ⚠️ RELEVANTE",
     "scores": {
-      "changeScore": 70,
+      "changeScore": 100,
       "relevanceScore": 30,
-      "finalScore": 50
+      "finalScore": 65
     },
     "analysis": {
       "hasOpportunity": true,
@@ -845,36 +1167,128 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.11737415912781257,
-      "textLength": 3805
+      "changeRatio": 0.9972936400541272,
+      "textLength": 264
     },
-    "summary": "📝 Cambio: 506 chars (11.7%) | Change Score: 70/100 | (2 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 737 chars (99.7%) | Change Score: 100/100 | (2 keywords total) | Final Score: 65/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:31:35.378Z",
-    "url": "https://workforcenow.adp.com/mascsr/default/mdf/recruitment/recruitment.html?cid=672697df-5c45-42d2-9198-e958445cada6&ccId=19000101_000001&type=JS&lang=en_US&selectedMenuKey=CurrentOpenings",
-    "slug": "workforcenow.adp.com_mascsr_default_mdf_recruitment_recruitment_html",
-    "finalScore": 50,
-    "reason": "📝 Cambio: 682 chars (33.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "timestamp": "2026-12-07T14:34:52.396Z",
+    "url": "https://www.segib.org/contrataciones/",
+    "slug": "segib.org_contrataciones",
+    "finalScore": 32,
+    "reason": "📝 Cambio: 12 chars (0.0%) | Change Score: 30/100 | (4 keywords total) | Final Score: 32/100 | 📌 Posiblemente relevante",
     "scores": {
-      "changeScore": 100,
-      "relevanceScore": 0,
-      "finalScore": 50
+      "changeScore": 30,
+      "relevanceScore": 33,
+      "finalScore": 32
     },
     "analysis": {
-      "hasOpportunity": false,
-      "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
+      "hasOpportunity": true,
+      "relevanceScore": 33,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.33010648596321396,
-      "textLength": 1902
+      "changeRatio": 0.0001731876632654534,
+      "textLength": 69289
     },
-    "summary": "📝 Cambio: 682 chars (33.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 12 chars (0.0%) | Change Score: 30/100 | (4 keywords total) | Final Score: 32/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:30:20.010Z",
+    "timestamp": "2026-12-07T14:34:38.869Z",
+    "url": "https://www.seforall.org/get-involved/jobs-procurements",
+    "slug": "seforall.org_get_involved_jobs_procurements",
+    "finalScore": 43,
+    "reason": "📝 Cambio: 192 chars (13.5%) | Change Score: 70/100 | (1 keywords total) | Final Score: 43/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 15,
+      "finalScore": 43
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 15,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.1352112676056338,
+      "textLength": 1420
+    },
+    "summary": "📝 Cambio: 192 chars (13.5%) | Change Score: 70/100 | (1 keywords total) | Final Score: 43/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:34:27.748Z",
+    "url": "https://www.savethechildren.net/tenders",
+    "slug": "savethechildren.net_tenders",
+    "finalScore": 55,
+    "reason": "📝 Cambio: 4011 chars (40.1%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (2 keywords total) | Final Score: 55/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 40,
+      "finalScore": 55
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 40,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 2 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.40122036610983297,
+      "textLength": 9492
+    },
+    "summary": "📝 Cambio: 4011 chars (40.1%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (2 keywords total) | Final Score: 55/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:34:14.712Z",
+    "url": "https://r4d.org/business-opportunities/",
+    "slug": "r4d.org_business_opportunities",
+    "finalScore": 58,
+    "reason": "📝 Cambio: 935 chars (24.6%) | Change Score: 100/100 | (1 keywords total) | Final Score: 58/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 15,
+      "finalScore": 58
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 15,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.2457293035479632,
+      "textLength": 2956
+    },
+    "summary": "📝 Cambio: 935 chars (24.6%) | Change Score: 100/100 | (1 keywords total) | Final Score: 58/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:33:33.529Z",
+    "url": "https://razomwestand.com/work-with-us/",
+    "slug": "razomwestand.com_work_with_us",
+    "finalScore": 42,
+    "reason": "📝 Cambio: 331 chars (5.4%) | Change Score: 70/100 | (3 keywords total) | Final Score: 42/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 70,
+      "relevanceScore": 13,
+      "finalScore": 42
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 13,
+      "reason": "Relevancia parcial: 1 keyword(s) de interés temático; 3 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.05375994802663635,
+      "textLength": 6142
+    },
+    "summary": "📝 Cambio: 331 chars (5.4%) | Change Score: 70/100 | (3 keywords total) | Final Score: 42/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:32:40.639Z",
     "url": "https://procurement.upenn.edu/supplier-resources/become-a-penn-supplier",
     "slug": "procurement.upenn.edu_supplier_resources_become_a_penn_supplier",
     "finalScore": 50,
@@ -892,16 +1306,16 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 2919
+      "textLength": 331
     },
     "summary": "📝 Cambio: 3250 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:29:06.779Z",
+    "timestamp": "2026-12-07T14:31:23.859Z",
     "url": "https://procurement.osce.org/tenders",
     "slug": "procurement.osce.org_tenders",
     "finalScore": 95,
-    "reason": "📝 Cambio: 5671 chars (100.0%) | Change Score: 100/100 | 🎯 6 keyword(s) EN CAMBIOS | Final Score: 95/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 5801 chars (100.0%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 95/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 73,
@@ -910,21 +1324,21 @@
     "analysis": {
       "hasOpportunity": true,
       "relevanceScore": 73,
-      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
+      "reason": "OPORTUNIDAD DETECTADA: 6 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 3127
+      "textLength": 3300
     },
-    "summary": "📝 Cambio: 5671 chars (100.0%) | Change Score: 100/100 | 🎯 6 keyword(s) EN CAMBIOS | Final Score: 95/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 5801 chars (100.0%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 95/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:28:17.585Z",
+    "timestamp": "2026-12-07T14:30:34.049Z",
     "url": "https://oei.int/licitaciones-y-convocatorias/",
     "slug": "oei.int_licitaciones_y_convocatorias",
     "finalScore": 50,
-    "reason": "📝 Cambio: 6521 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "reason": "📝 Cambio: 11066 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 15,
@@ -938,12 +1352,12 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 5799
+      "textLength": 5951
     },
-    "summary": "📝 Cambio: 6521 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 11066 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:28:02.676Z",
+    "timestamp": "2026-12-07T14:30:18.743Z",
     "url": "https://www.oecd.org/en/about/calls-for-tenders.html#opportunities",
     "slug": "oecd.org_en_about_calls_for_tenders_html",
     "finalScore": 35,
@@ -966,15 +1380,38 @@
     "summary": "📝 Cambio: 28 chars (8.9%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:27:00.050Z",
+    "timestamp": "2026-12-07T14:30:03.378Z",
+    "url": "https://www.obama.org/vendor-information/",
+    "slug": "obama.org_vendor_information",
+    "finalScore": 40,
+    "reason": "📝 Cambio: 227 chars (3.6%) | Change Score: 50/100 | (2 keywords total) | Final Score: 40/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 50,
+      "relevanceScore": 30,
+      "finalScore": 40
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 30,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.03628516624040921,
+      "textLength": 6029
+    },
+    "summary": "📝 Cambio: 227 chars (3.6%) | Change Score: 50/100 | (2 keywords total) | Final Score: 40/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:29:11.634Z",
     "url": "https://www.nasscomfoundation.org/requestproposal",
     "slug": "nasscomfoundation.org_requestproposal",
-    "finalScore": 21,
-    "reason": "Sin cambios | (11 keywords total) | Final Score: 21/100",
+    "finalScore": 60,
+    "reason": "📝 Cambio: 99 chars (1.7%) | Change Score: 50/100 | (11 keywords total) | Final Score: 60/100 | ⚠️ RELEVANTE",
     "scores": {
-      "changeScore": 0,
+      "changeScore": 50,
       "relevanceScore": 69,
-      "finalScore": 21
+      "finalScore": 60
     },
     "analysis": {
       "hasOpportunity": true,
@@ -982,87 +1419,87 @@
       "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 8 keyword(s) de interés temático"
     },
     "change": {
-      "hasChanged": false,
-      "changeRatio": 0,
-      "textLength": 5559
+      "hasChanged": true,
+      "changeRatio": 0.017497348886532343,
+      "textLength": 5658
     },
-    "summary": "Sin cambios | (11 keywords total) | Final Score: 21/100"
+    "summary": "📝 Cambio: 99 chars (1.7%) | Change Score: 50/100 | (11 keywords total) | Final Score: 60/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:26:45.210Z",
+    "timestamp": "2026-12-07T14:28:59.175Z",
     "url": "https://www.un.org/Depts/ptd/tender",
     "slug": "un.org_Depts_ptd_tender",
     "finalScore": 95,
-    "reason": "📝 Cambio: 11555 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (7 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 11395 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 76,
+      "relevanceScore": 73,
       "finalScore": 95
     },
     "analysis": {
       "hasOpportunity": true,
-      "relevanceScore": 76,
-      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 2 keyword(s) de interés temático; 3 fecha(s) futura(s) detectada(s)"
+      "relevanceScore": 73,
+      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático; 3 fecha(s) futura(s) detectada(s)"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 8885
+      "textLength": 8594
     },
-    "summary": "📝 Cambio: 11555 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (7 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 11395 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:26:33.753Z",
+    "timestamp": "2026-12-07T14:28:47.125Z",
     "url": "https://www.metropolis.org/tenders/",
     "slug": "metropolis.org_tenders",
-    "finalScore": 30,
-    "reason": "Sin cambios | (16 keywords total) | Final Score: 30/100 | 📌 Posiblemente relevante",
-    "scores": {
-      "changeScore": 0,
-      "relevanceScore": 100,
-      "finalScore": 30
-    },
-    "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 100,
-      "reason": "OPORTUNIDAD DETECTADA: 4 RFP keyword(s) encontrado(s); 11 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
-    },
-    "change": {
-      "hasChanged": false,
-      "changeRatio": 0,
-      "textLength": 11828
-    },
-    "summary": "Sin cambios | (16 keywords total) | Final Score: 30/100 | 📌 Posiblemente relevante"
-  },
-  {
-    "timestamp": "2026-11-30T14:25:21.005Z",
-    "url": "https://www.rescue.org/procurement-policies-and-bid-opportunities",
-    "slug": "rescue.org_procurement_policies_and_bid_opportunities",
-    "finalScore": 70,
-    "reason": "📝 Cambio: 1090 chars (22.3%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "finalScore": 55,
+    "reason": "📝 Cambio: 11522 chars (97.4%) | Change Score: 100/100 | (3 keywords total) | Final Score: 55/100 | ⚠️ RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 33,
-      "finalScore": 70
+      "relevanceScore": 9,
+      "finalScore": 55
     },
     "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 33,
-      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático"
+      "hasOpportunity": false,
+      "relevanceScore": 9,
+      "reason": "Relevancia parcial: 3 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.2226762002042901,
-      "textLength": 4895
+      "changeRatio": 0.9741291849847818,
+      "textLength": 306
     },
-    "summary": "📝 Cambio: 1090 chars (22.3%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 11522 chars (97.4%) | Change Score: 100/100 | (3 keywords total) | Final Score: 55/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:25:07.380Z",
+    "timestamp": "2026-12-07T14:27:25.853Z",
+    "url": "https://www.mckinsey.com/careers/search-jobs",
+    "slug": "mckinsey.com_careers_search_jobs",
+    "finalScore": 50,
+    "reason": "📝 Cambio: 9430 chars (98.9%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 0,
+      "finalScore": 50
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 0,
+      "reason": "No se detectaron keywords relevantes"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.989195426413511,
+      "textLength": 103
+    },
+    "summary": "📝 Cambio: 9430 chars (98.9%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:25:26.070Z",
     "url": "https://internationalmidwives.org/who-we-are/work-with-us/",
     "slug": "internationalmidwives.org_who_we_are_work_with_us",
     "finalScore": 35,
-    "reason": "📝 Cambio: 26 chars (7.7%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante",
+    "reason": "📝 Cambio: 28 chars (8.3%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante",
     "scores": {
       "changeScore": 70,
       "relevanceScore": 0,
@@ -1075,36 +1512,13 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.07669616519174041,
+      "changeRatio": 0.08259587020648967,
       "textLength": 339
     },
-    "summary": "📝 Cambio: 26 chars (7.7%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
+    "summary": "📝 Cambio: 28 chars (8.3%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:24:53.366Z",
-    "url": "https://www.independentdiplomat.org/about-us/employment",
-    "slug": "independentdiplomat.org_about_us_employment",
-    "finalScore": 71,
-    "reason": "📝 Cambio: 16894 chars (73.0%) | Change Score: 100/100 | (6 keywords total) | Final Score: 71/100 | 🔥 MUY RELEVANTE",
-    "scores": {
-      "changeScore": 100,
-      "relevanceScore": 42,
-      "finalScore": 71
-    },
-    "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 42,
-      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 4 keyword(s) de interés temático"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 0.7304881739957625,
-      "textLength": 6233
-    },
-    "summary": "📝 Cambio: 16894 chars (73.0%) | Change Score: 100/100 | (6 keywords total) | Final Score: 71/100 | 🔥 MUY RELEVANTE"
-  },
-  {
-    "timestamp": "2026-11-30T14:24:42.324Z",
+    "timestamp": "2026-12-07T14:24:59.616Z",
     "url": "https://www.imf.org/en/About/Procurement",
     "slug": "imf.org_en_About_Procurement",
     "finalScore": 50,
@@ -1122,16 +1536,16 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 0.8341232227488151,
-      "textLength": 209
+      "textLength": 211
     },
     "summary": "📝 Cambio: 176 chars (83.4%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:24:31.337Z",
+    "timestamp": "2026-12-07T14:24:48.429Z",
     "url": "https://webapps.ilo.org/webcommon/php/ungm-rss.php",
     "slug": "webapps.ilo.org_webcommon_php_ungm_rss_php",
     "finalScore": 100,
-    "reason": "📝 Cambio: 67377 chars (100.0%) | Change Score: 100/100 | 🎯 21 keyword(s) EN CAMBIOS | Final Score: 100/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 56963 chars (100.0%) | Change Score: 100/100 | 🎯 17 keyword(s) EN CAMBIOS | Final Score: 100/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 100,
@@ -1140,159 +1554,182 @@
     "analysis": {
       "hasOpportunity": true,
       "relevanceScore": 100,
-      "reason": "OPORTUNIDAD DETECTADA: 7 RFP keyword(s) encontrado(s); 12 keyword(s) de interés temático; 8 fecha(s) futura(s) detectada(s)"
+      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 11 keyword(s) de interés temático; 7 fecha(s) futura(s) detectada(s)"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 31380
+      "textLength": 26067
     },
-    "summary": "📝 Cambio: 67377 chars (100.0%) | Change Score: 100/100 | 🎯 21 keyword(s) EN CAMBIOS | Final Score: 100/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 56963 chars (100.0%) | Change Score: 100/100 | 🎯 17 keyword(s) EN CAMBIOS | Final Score: 100/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:23:44.410Z",
+    "timestamp": "2026-12-07T14:24:36.478Z",
+    "url": "https://idrc-crdi.ca/",
+    "slug": "idrc-crdi.ca",
+    "finalScore": 70,
+    "reason": "📝 Cambio: 875 chars (55.9%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 6,
+      "finalScore": 70
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 6,
+      "reason": "Relevancia parcial: 2 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.5591054313099042,
+      "textLength": 1565
+    },
+    "summary": "📝 Cambio: 875 chars (55.9%) | Change Score: 100/100 | 🎯 2 keyword(s) EN CAMBIOS | Final Score: 70/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:24:25.068Z",
+    "url": "http://idrc-crdi.ca/en/funding",
+    "slug": "idrc-crdi.ca_en_funding",
+    "finalScore": 53,
+    "reason": "📝 Cambio: 905 chars (33.5%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 53/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 33,
+      "finalScore": 53
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 33,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.3351851851851852,
+      "textLength": 2700
+    },
+    "summary": "📝 Cambio: 905 chars (33.5%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 53/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:24:00.286Z",
     "url": "https://www.idea.int/procurement-and-tenders",
     "slug": "idea.int_procurement_and_tenders",
-    "finalScore": 26,
-    "reason": "Sin cambios | (14 keywords total) | Final Score: 26/100",
+    "finalScore": 79,
+    "reason": "📝 Cambio: 802 chars (9.1%) | Change Score: 70/100 | (14 keywords total) | Final Score: 79/100 | 🔥 MUY RELEVANTE",
     "scores": {
-      "changeScore": 0,
+      "changeScore": 70,
       "relevanceScore": 88,
-      "finalScore": 26
+      "finalScore": 79
     },
     "analysis": {
       "hasOpportunity": true,
       "relevanceScore": 88,
-      "reason": "OPORTUNIDAD DETECTADA: 8 RFP keyword(s) encontrado(s); 6 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
+      "reason": "OPORTUNIDAD DETECTADA: 8 RFP keyword(s) encontrado(s); 6 keyword(s) de interés temático; 1 fecha(s) futura(s) detectada(s)"
     },
     "change": {
-      "hasChanged": false,
-      "changeRatio": 0,
-      "textLength": 8826
+      "hasChanged": true,
+      "changeRatio": 0.0908678903240426,
+      "textLength": 8024
     },
-    "summary": "Sin cambios | (14 keywords total) | Final Score: 26/100"
+    "summary": "📝 Cambio: 802 chars (9.1%) | Change Score: 70/100 | (14 keywords total) | Final Score: 79/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:23:32.294Z",
+    "timestamp": "2026-12-07T14:23:48.068Z",
     "url": "https://www.ungm.org/Public/Notice",
     "slug": "ungm.org_Public_Notice",
     "finalScore": 93,
-    "reason": "📝 Cambio: 10212 chars (96.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 93/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 12163 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (7 keywords total) | Final Score: 93/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
-      "relevanceScore": 63,
+      "relevanceScore": 66,
       "finalScore": 93
     },
     "analysis": {
       "hasOpportunity": true,
-      "relevanceScore": 63,
-      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático"
+      "relevanceScore": 66,
+      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 2 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.9598646489331704,
-      "textLength": 10639
+      "changeRatio": 1,
+      "textLength": 10440
     },
-    "summary": "📝 Cambio: 10212 chars (96.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (6 keywords total) | Final Score: 93/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 12163 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (7 keywords total) | Final Score: 93/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:22:19.239Z",
-    "url": "https://www.gainhealth.org/requests-for-proposals",
-    "slug": "gainhealth.org_requests_for_proposals",
-    "finalScore": 82,
-    "reason": "📝 Cambio: 1734 chars (16.5%) | Change Score: 70/100 | (15 keywords total) | Final Score: 82/100 | 🔥 MUY RELEVANTE",
+    "timestamp": "2026-12-07T14:23:36.218Z",
+    "url": "https://www.hotosm.org/rfps/",
+    "slug": "hotosm.org_rfps",
+    "finalScore": 46,
+    "reason": "📝 Cambio: 182 chars (11.6%) | Change Score: 70/100 | (3 keywords total) | Final Score: 46/100 | 📌 Posiblemente relevante",
     "scores": {
       "changeScore": 70,
-      "relevanceScore": 94,
-      "finalScore": 82
+      "relevanceScore": 21,
+      "finalScore": 46
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 21,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s); 2 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.11614550095724314,
+      "textLength": 1567
+    },
+    "summary": "📝 Cambio: 182 chars (11.6%) | Change Score: 70/100 | (3 keywords total) | Final Score: 46/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:23:23.352Z",
+    "url": "https://iaayou.fa.ocs.oraclecloud.com/fscmUI/faces/NegotiationAbstracts?prcBuId=300000003621906&_afrLoop=22282797400833752&_afrWindowMode=0&_afrWindowId=null&_adf.ctrl-state=5lbt0reoo_1&_afrFS=16&_afrMT=screen&_afrMFW=1280&_afrMFH=665&_afrMFDW=1280&_afrMFDH=800&_afrMFC=8&_afrMFCI=0&_afrMFM=0&_afrMFR=144&_afrMFG=0&_afrMFS=0&_afrMFO=0",
+    "slug": "iaayou.fa.ocs.oraclecloud.com_fscmUI_faces_NegotiationAbstracts",
+    "finalScore": 53,
+    "reason": "📝 Cambio: 5393 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 53/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 33,
+      "finalScore": 53
     },
     "analysis": {
       "hasOpportunity": true,
-      "relevanceScore": 94,
-      "reason": "OPORTUNIDAD DETECTADA: 7 RFP keyword(s) encontrado(s); 8 keyword(s) de interés temático; 3 fecha(s) futura(s) detectada(s)"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 0.16542644533485976,
-      "textLength": 8748
-    },
-    "summary": "📝 Cambio: 1734 chars (16.5%) | Change Score: 70/100 | (15 keywords total) | Final Score: 82/100 | 🔥 MUY RELEVANTE"
-  },
-  {
-    "timestamp": "2026-11-30T14:21:42.208Z",
-    "url": "https://huesped.org.ar/",
-    "slug": "huesped.org.ar",
-    "finalScore": 50,
-    "reason": "📝 Cambio: 3555 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
-    "scores": {
-      "changeScore": 100,
-      "relevanceScore": 0,
-      "finalScore": 50
-    },
-    "analysis": {
-      "hasOpportunity": false,
-      "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
+      "relevanceScore": 33,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático"
     },
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 2375
+      "textLength": 4414
     },
-    "summary": "📝 Cambio: 3555 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 5393 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | (3 keywords total) | Final Score: 53/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:21:29.659Z",
-    "url": "https://www.femsa.com/es",
-    "slug": "femsa.com_es",
-    "finalScore": 50,
-    "reason": "📝 Cambio: 5570 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "timestamp": "2026-12-07T14:22:57.726Z",
+    "url": "https://www.gavi.org/our-alliance/work-us/rfps-eois-and-consulting-opportunities",
+    "slug": "gavi.org_our_alliance_work_us_rfps_eois_and_consulting_opportunities",
+    "finalScore": 44,
+    "reason": "📝 Cambio: 3 chars (0.1%) | Change Score: 30/100 | (4 keywords total) | Final Score: 44/100 | 📌 Posiblemente relevante",
     "scores": {
-      "changeScore": 100,
-      "relevanceScore": 0,
-      "finalScore": 50
+      "changeScore": 30,
+      "relevanceScore": 58,
+      "finalScore": 44
     },
     "analysis": {
-      "hasOpportunity": false,
-      "relevanceScore": 0,
-      "reason": "No se detectaron keywords relevantes"
+      "hasOpportunity": true,
+      "relevanceScore": 58,
+      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 1,
-      "textLength": 3057
+      "changeRatio": 0.000998003992015968,
+      "textLength": 3006
     },
-    "summary": "📝 Cambio: 5570 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 3 chars (0.1%) | Change Score: 30/100 | (4 keywords total) | Final Score: 44/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:21:17.999Z",
-    "url": "https://fosfeminista.org/careers/",
-    "slug": "fosfeminista.org_careers",
-    "finalScore": 82,
-    "reason": "📝 Cambio: 10509 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | Final Score: 82/100 | 🔥 MUY RELEVANTE",
-    "scores": {
-      "changeScore": 100,
-      "relevanceScore": 12,
-      "finalScore": 82
-    },
-    "analysis": {
-      "hasOpportunity": false,
-      "relevanceScore": 12,
-      "reason": "Relevancia parcial: 4 keyword(s) de interés temático"
-    },
-    "change": {
-      "hasChanged": true,
-      "changeRatio": 1,
-      "textLength": 4878
-    },
-    "summary": "📝 Cambio: 10509 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | Final Score: 82/100 | 🔥 MUY RELEVANTE"
-  },
-  {
-    "timestamp": "2026-11-30T14:21:04.139Z",
-    "url": "https://eiti.org/call-tenders",
-    "slug": "eiti.org_call_tenders",
+    "timestamp": "2026-12-07T14:22:31.773Z",
+    "url": "https://www.gainhealth.org/requests-for-proposals",
+    "slug": "gainhealth.org_requests_for_proposals",
     "finalScore": 98,
-    "reason": "📝 Cambio: 8702 chars (100.0%) | Change Score: 100/100 | 🎯 10 keyword(s) EN CAMBIOS | (12 keywords total) | Final Score: 98/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 6084 chars (69.5%) | Change Score: 100/100 | 🎯 5 keyword(s) EN CAMBIOS | (12 keywords total) | Final Score: 98/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 91,
@@ -1301,63 +1738,270 @@
     "analysis": {
       "hasOpportunity": true,
       "relevanceScore": 91,
-      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 7 keyword(s) de interés temático; 8 fecha(s) futura(s) detectada(s)"
+      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 7 keyword(s) de interés temático; 2 fecha(s) futura(s) detectada(s)"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 1,
-      "textLength": 5733
+      "changeRatio": 0.6954732510288066,
+      "textLength": 7304
     },
-    "summary": "📝 Cambio: 8702 chars (100.0%) | Change Score: 100/100 | 🎯 10 keyword(s) EN CAMBIOS | (12 keywords total) | Final Score: 98/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 6084 chars (69.5%) | Change Score: 100/100 | 🎯 5 keyword(s) EN CAMBIOS | (12 keywords total) | Final Score: 98/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:20:52.006Z",
-    "url": "https://www.eiturbanmobility.eu/join-us/request-for-proposals/",
-    "slug": "eiturbanmobility.eu_join_us_request_for_proposals",
-    "finalScore": 90,
-    "reason": "📝 Cambio: 10778 chars (100.0%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 90/100 | 🔥 MUY RELEVANTE",
+    "timestamp": "2026-12-07T14:22:07.199Z",
+    "url": "https://www.fundaciononce.es/es/contrataciones/contrataciones-programas-operativos-fse-y-otras-contrataciones",
+    "slug": "fundaciononce.es_es_contrataciones_contrataciones_programas_operativos_fse_y_otras_contrataciones",
+    "finalScore": 30,
+    "reason": "📝 Cambio: 63 chars (0.1%) | Change Score: 30/100 | (3 keywords total) | Final Score: 30/100 | 📌 Posiblemente relevante",
     "scores": {
-      "changeScore": 100,
-      "relevanceScore": 52,
-      "finalScore": 90
+      "changeScore": 30,
+      "relevanceScore": 30,
+      "finalScore": 30
     },
     "analysis": {
       "hasOpportunity": true,
-      "relevanceScore": 52,
-      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 4 keyword(s) de interés temático; 6 fecha(s) futura(s) detectada(s)"
+      "relevanceScore": 30,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s)"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 1,
-      "textLength": 5872
+      "changeRatio": 0.0006792819019893256,
+      "textLength": 92682
     },
-    "summary": "📝 Cambio: 10778 chars (100.0%) | Change Score: 100/100 | 🎯 7 keyword(s) EN CAMBIOS | Final Score: 90/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 63 chars (0.1%) | Change Score: 30/100 | (3 keywords total) | Final Score: 30/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:20:11.492Z",
-    "url": "https://www.crdfglobal.org/rfp/",
-    "slug": "crdfglobal.org_rfp",
+    "timestamp": "2026-12-07T14:21:54.224Z",
+    "url": "https://huesped.org.ar/",
+    "slug": "huesped.org.ar",
     "finalScore": 50,
-    "reason": "📝 Cambio: 446 chars (7.2%) | Change Score: 70/100 | 🎯 1 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "reason": "📝 Cambio: 3759 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE",
     "scores": {
-      "changeScore": 70,
-      "relevanceScore": 39,
+      "changeScore": 100,
+      "relevanceScore": 0,
       "finalScore": 50
     },
     "analysis": {
-      "hasOpportunity": true,
-      "relevanceScore": 39,
-      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 3 keyword(s) de interés temático"
+      "hasOpportunity": false,
+      "relevanceScore": 0,
+      "reason": "No se detectaron keywords relevantes"
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.0723790976955534,
-      "textLength": 6162
+      "changeRatio": 1,
+      "textLength": 2440
     },
-    "summary": "📝 Cambio: 446 chars (7.2%) | Change Score: 70/100 | 🎯 1 keyword(s) EN CAMBIOS | (5 keywords total) | Final Score: 50/100 | ⚠️ RELEVANTE"
+    "summary": "📝 Cambio: 3759 chars (100.0%) | Change Score: 100/100 | 🎯 1 keyword(s) EN CAMBIOS | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:17:11.433Z",
+    "timestamp": "2026-12-07T14:21:40.764Z",
+    "url": "https://www.femsa.com/es",
+    "slug": "femsa.com_es",
+    "finalScore": 50,
+    "reason": "📝 Cambio: 5664 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 0,
+      "finalScore": 50
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 0,
+      "reason": "No se detectaron keywords relevantes"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 3053
+    },
+    "summary": "📝 Cambio: 5664 chars (100.0%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:21:28.806Z",
+    "url": "https://fosfeminista.org/careers/",
+    "slug": "fosfeminista.org_careers",
+    "finalScore": 31,
+    "reason": "📝 Cambio: 118 chars (2.4%) | Change Score: 50/100 | (4 keywords total) | Final Score: 31/100 | 📌 Posiblemente relevante",
+    "scores": {
+      "changeScore": 50,
+      "relevanceScore": 12,
+      "finalScore": 31
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 12,
+      "reason": "Relevancia parcial: 4 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.024190241902419023,
+      "textLength": 4760
+    },
+    "summary": "📝 Cambio: 118 chars (2.4%) | Change Score: 50/100 | (4 keywords total) | Final Score: 31/100 | 📌 Posiblemente relevante"
+  },
+  {
+    "timestamp": "2026-12-07T14:21:13.758Z",
+    "url": "https://eiti.org/call-tenders",
+    "slug": "eiti.org_call_tenders",
+    "finalScore": 27,
+    "reason": "Sin cambios | (12 keywords total) | Final Score: 27/100",
+    "scores": {
+      "changeScore": 0,
+      "relevanceScore": 91,
+      "finalScore": 27
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 91,
+      "reason": "OPORTUNIDAD DETECTADA: 5 RFP keyword(s) encontrado(s); 7 keyword(s) de interés temático; 8 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": false,
+      "changeRatio": 0,
+      "textLength": 5733
+    },
+    "summary": "Sin cambios | (12 keywords total) | Final Score: 27/100"
+  },
+  {
+    "timestamp": "2026-12-07T14:20:57.684Z",
+    "url": "https://www.eiturbanmobility.eu/join-us/request-for-proposals/",
+    "slug": "eiturbanmobility.eu_join_us_request_for_proposals",
+    "finalScore": 92,
+    "reason": "📝 Cambio: 10659 chars (100.0%) | Change Score: 100/100 | 🎯 8 keyword(s) EN CAMBIOS | Final Score: 92/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 58,
+      "finalScore": 92
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 58,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 6 keyword(s) de interés temático; 5 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 5811
+    },
+    "summary": "📝 Cambio: 10659 chars (100.0%) | Change Score: 100/100 | 🎯 8 keyword(s) EN CAMBIOS | Final Score: 92/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:20:04.388Z",
+    "url": "https://www.conservation.org/procurement-opportunities",
+    "slug": "conservation.org_procurement_opportunities",
+    "finalScore": 87,
+    "reason": "📝 Cambio: 21441 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (4 keywords total) | Final Score: 87/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 33,
+      "finalScore": 87
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 33,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 1 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 11892
+    },
+    "summary": "📝 Cambio: 21441 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (4 keywords total) | Final Score: 87/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:19:39.492Z",
+    "url": "https://www.clasp.ngo/careers/",
+    "slug": "clasp.ngo_careers",
+    "finalScore": 90,
+    "reason": "📝 Cambio: 1976442 chars (100.0%) | Change Score: 100/100 | 🎯 9 keyword(s) EN CAMBIOS | (10 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 49,
+      "finalScore": 90
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 49,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s); 8 keyword(s) de interés temático; 1 fecha(s) futura(s) detectada(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 989625
+    },
+    "summary": "📝 Cambio: 1976442 chars (100.0%) | Change Score: 100/100 | 🎯 9 keyword(s) EN CAMBIOS | (10 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:18:47.449Z",
+    "url": "https://www.care.org/about-us/contact-us/request-for-proposals/",
+    "slug": "care.org_about_us_contact_us_request_for_proposals",
+    "finalScore": 65,
+    "reason": "📝 Cambio: 570 chars (40.1%) | Change Score: 100/100 | (2 keywords total) | Final Score: 65/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 30,
+      "finalScore": 65
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 30,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.40112596762843067,
+      "textLength": 1421
+    },
+    "summary": "📝 Cambio: 570 chars (40.1%) | Change Score: 100/100 | (2 keywords total) | Final Score: 65/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:18:32.565Z",
+    "url": "https://www.caf.com/en/work-with-us/calls/",
+    "slug": "caf.com_en_work_with_us_calls",
+    "finalScore": 73,
+    "reason": "📝 Cambio: 458 chars (21.3%) | Change Score: 100/100 | (7 keywords total) | Final Score: 73/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 45,
+      "finalScore": 73
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 45,
+      "reason": "OPORTUNIDAD DETECTADA: 2 RFP keyword(s) encontrado(s); 5 keyword(s) de interés temático"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.21292422129242214,
+      "textLength": 2151
+    },
+    "summary": "📝 Cambio: 458 chars (21.3%) | Change Score: 100/100 | (7 keywords total) | Final Score: 73/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:18:21.139Z",
+    "url": "https://www.caf.com/es/trabaja-con-nosotros/convocatorias/",
+    "slug": "caf.com_es_trabaja_con_nosotros_convocatorias",
+    "finalScore": 89,
+    "reason": "📝 Cambio: 3989 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | Final Score: 89/100 | 🔥 MUY RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 45,
+      "finalScore": 89
+    },
+    "analysis": {
+      "hasOpportunity": true,
+      "relevanceScore": 45,
+      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 1,
+      "textLength": 2442
+    },
+    "summary": "📝 Cambio: 3989 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | Final Score: 89/100 | 🔥 MUY RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:17:10.507Z",
     "url": "https://www.c40.org/work-with-c40/",
     "slug": "c40.org_work_with_c40",
     "finalScore": 35,
@@ -1380,11 +2024,11 @@
     "summary": "📝 Cambio: 28 chars (9.0%) | Change Score: 70/100 | Final Score: 35/100 | 📌 Posiblemente relevante"
   },
   {
-    "timestamp": "2026-11-30T14:16:43.567Z",
+    "timestamp": "2026-12-07T14:16:40.271Z",
     "url": "https://beo-procurement.iadb.org/home",
     "slug": "beo-procurement.iadb.org_home",
     "finalScore": 90,
-    "reason": "📝 Cambio: 10458 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (9 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE",
+    "reason": "📝 Cambio: 11525 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (9 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 51,
@@ -1398,12 +2042,35 @@
     "change": {
       "hasChanged": true,
       "changeRatio": 1,
-      "textLength": 7463
+      "textLength": 6758
     },
-    "summary": "📝 Cambio: 10458 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | (9 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 11525 chars (100.0%) | Change Score: 100/100 | 🎯 4 keyword(s) EN CAMBIOS | (9 keywords total) | Final Score: 90/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:16:00.991Z",
+    "timestamp": "2026-12-07T14:16:28.308Z",
+    "url": "https://avina.bamboohr.com/careers",
+    "slug": "avina.bamboohr.com_careers",
+    "finalScore": 58,
+    "reason": "📝 Cambio: 204 chars (32.6%) | Change Score: 100/100 | (1 keywords total) | Final Score: 58/100 | ⚠️ RELEVANTE",
+    "scores": {
+      "changeScore": 100,
+      "relevanceScore": 15,
+      "finalScore": 58
+    },
+    "analysis": {
+      "hasOpportunity": false,
+      "relevanceScore": 15,
+      "reason": "Relevancia parcial: 1 RFP keyword(s) encontrado(s)"
+    },
+    "change": {
+      "hasChanged": true,
+      "changeRatio": 0.3264,
+      "textLength": 421
+    },
+    "summary": "📝 Cambio: 204 chars (32.6%) | Change Score: 100/100 | (1 keywords total) | Final Score: 58/100 | ⚠️ RELEVANTE"
+  },
+  {
+    "timestamp": "2026-12-07T14:15:55.735Z",
     "url": "https://acpet.ashoka.edu.in/rfp/",
     "slug": "acpet.ashoka.edu.in_rfp",
     "finalScore": 26,
@@ -1426,30 +2093,30 @@
     "summary": "Sin cambios | (12 keywords total) | Final Score: 26/100"
   },
   {
-    "timestamp": "2026-11-30T14:15:49.832Z",
+    "timestamp": "2026-12-07T14:15:44.714Z",
     "url": "https://www.amnesty.org.uk/jobs/consultancies",
     "slug": "amnesty.org.uk_jobs_consultancies",
-    "finalScore": 23,
-    "reason": "Sin cambios | (12 keywords total) | Final Score: 23/100",
+    "finalScore": 95,
+    "reason": "📝 Cambio: 8632 chars (100.0%) | Change Score: 100/100 | 🎯 11 keyword(s) EN CAMBIOS | (12 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE",
     "scores": {
-      "changeScore": 0,
+      "changeScore": 100,
       "relevanceScore": 76,
-      "finalScore": 23
+      "finalScore": 95
     },
     "analysis": {
       "hasOpportunity": true,
       "relevanceScore": 76,
-      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 7 keyword(s) de interés temático; 3 fecha(s) futura(s) detectada(s)"
+      "reason": "OPORTUNIDAD DETECTADA: 3 RFP keyword(s) encontrado(s); 7 keyword(s) de interés temático; 4 fecha(s) futura(s) detectada(s)"
     },
     "change": {
-      "hasChanged": false,
-      "changeRatio": 0,
+      "hasChanged": true,
+      "changeRatio": 1,
       "textLength": 8429
     },
-    "summary": "Sin cambios | (12 keywords total) | Final Score: 23/100"
+    "summary": "📝 Cambio: 8632 chars (100.0%) | Change Score: 100/100 | 🎯 11 keyword(s) EN CAMBIOS | (12 keywords total) | Final Score: 95/100 | 🔥 MUY RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:15:37.352Z",
+    "timestamp": "2026-12-07T14:15:31.470Z",
     "url": "https://careers.amnesty.org/jobs/vacancy/find/results/",
     "slug": "careers.amnesty.org_jobs_vacancy_find_results",
     "finalScore": 50,
@@ -1472,15 +2139,15 @@
     "summary": "📝 Cambio: 108 chars (21.1%) | Change Score: 100/100 | Final Score: 50/100 | ⚠️ RELEVANTE"
   },
   {
-    "timestamp": "2026-11-30T14:15:26.455Z",
+    "timestamp": "2026-12-07T14:15:20.178Z",
     "url": "https://www.afi-global.org/contact-us/procurement/",
     "slug": "afi-global.org_contact_us_procurement",
-    "finalScore": 73,
-    "reason": "📝 Cambio: 528 chars (78.3%) | Change Score: 100/100 | (3 keywords total) | Final Score: 73/100 | 🔥 MUY RELEVANTE",
+    "finalScore": 89,
+    "reason": "📝 Cambio: 707 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | Final Score: 89/100 | 🔥 MUY RELEVANTE",
     "scores": {
       "changeScore": 100,
       "relevanceScore": 45,
-      "finalScore": 73
+      "finalScore": 89
     },
     "analysis": {
       "hasOpportunity": true,
@@ -1489,9 +2156,9 @@
     },
     "change": {
       "hasChanged": true,
-      "changeRatio": 0.7833827893175074,
-      "textLength": 146
+      "changeRatio": 1,
+      "textLength": 639
     },
-    "summary": "📝 Cambio: 528 chars (78.3%) | Change Score: 100/100 | (3 keywords total) | Final Score: 73/100 | 🔥 MUY RELEVANTE"
+    "summary": "📝 Cambio: 707 chars (100.0%) | Change Score: 100/100 | 🎯 3 keyword(s) EN CAMBIOS | Final Score: 89/100 | 🔥 MUY RELEVANTE"
   }
 ]

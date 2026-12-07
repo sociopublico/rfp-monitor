@@ -3,7 +3,7 @@
   "events": [
     {
       "url": "https://americas.britishcouncil.org/work-with-us/jobs/opportunities-suppliers",
-      "timestamp": "2026-11-30T14:54:11.415Z",
+      "timestamp": "2026-12-07T14:57:40.964Z",
       "status": "success",
       "textHash": "e6360bb1e7f35db64f98e66bb046d9589f95c61876983a4136c4a6a11e246f18",
       "textLength": 7272,
@@ -18,7 +18,7 @@
     },
     {
       "url": "https://www.governance.ai/opportunities",
-      "timestamp": "2026-11-30T14:53:59.828Z",
+      "timestamp": "2026-12-07T14:57:29.325Z",
       "status": "success",
       "textHash": "1a7267c4a8b54b6b099aaa360637d06f21478187afd3331f3c9759a4e4655e78",
       "textLength": 114,
@@ -33,7 +33,7 @@
     },
     {
       "url": "https://adquisiciones.anii.org.uy/vigentes/",
-      "timestamp": "2026-11-30T14:53:48.516Z",
+      "timestamp": "2026-12-07T14:57:18.184Z",
       "status": "success",
       "textHash": "b51ffc90615b523db093c0aee97c91b43a7c921ea74063ef58e44d07886e2206",
       "textLength": 562,
@@ -50,39 +50,39 @@
     },
     {
       "url": "https://ikeafoundation.org/vacancies/",
-      "timestamp": "2026-11-30T14:53:35.926Z",
+      "timestamp": "2026-12-07T14:57:05.626Z",
       "status": "success",
-      "textHash": "ca37bdd4f1ef6aeca866d243262bd90397cef11f6ff54b4b5dd9929aeaf62206",
+      "textHash": "452b9cbc5b1abc7b136c62b5c6b600a907983aa688694cd4744af2a0a3514b9f",
       "textLength": 6915,
-      "hasChanged": false,
+      "hasChanged": true,
       "isFirstRun": false,
-      "changeRatio": 0,
-      "changedChars": 0,
+      "changeRatio": 0.0014461315979754157,
+      "changedChars": 10,
       "keywordHits": 1,
       "foundKeywords": [
         "apply"
       ],
       "keywordsInChanges": [],
-      "finalScore": 5
+      "finalScore": 23
     },
     {
       "url": "https://savethechildren.mx/jobs/",
-      "timestamp": "2026-11-30T14:53:22.052Z",
+      "timestamp": "2026-12-07T14:56:50.673Z",
       "status": "success",
-      "textHash": "7b5d0920c86b72bf9286c7d7ffa5793abcba7d899d60b9efff0945374deba3b4",
-      "textLength": 1848,
-      "hasChanged": false,
+      "textHash": "e499fa80df411c75e0cc652466cfd2af4448c48e1bb48c19b84e893dd71e73a6",
+      "textLength": 1459,
+      "hasChanged": true,
       "isFirstRun": false,
-      "changeRatio": 0,
-      "changedChars": 0,
+      "changeRatio": 1,
+      "changedChars": 3235,
       "keywordHits": 0,
       "foundKeywords": [],
       "keywordsInChanges": [],
-      "finalScore": 0
+      "finalScore": 50
     },
     {
       "url": "https://www.newamerica.org/careers/",
-      "timestamp": "2026-11-30T14:53:09.361Z",
+      "timestamp": "2026-12-07T14:56:38.896Z",
       "status": "success",
       "textHash": "9092c87a8bc6c68e815896bf907a8d64b91ae9cfe73dad2c16c02da6db646e81",
       "textLength": 1868,
@@ -101,25 +101,32 @@
     },
     {
       "url": "https://www.linkedin.com/in/alfonsinapenaloza/recent-activity/all/",
-      "timestamp": "2026-11-30T14:52:57.652Z",
+      "timestamp": "2026-12-07T14:56:26.336Z",
       "status": "success",
       "textHash": "029f87f7daf45c39db7e66f0f26ff60dccd1e997b0531361a288bca30f2d4cb7",
       "textLength": 745,
-      "hasChanged": true,
+      "hasChanged": false,
       "isFirstRun": false,
-      "changeRatio": 1,
-      "changedChars": 38841,
+      "changeRatio": 0,
+      "changedChars": 0,
       "keywordHits": 0,
       "foundKeywords": [],
       "keywordsInChanges": [],
-      "finalScore": 50
+      "finalScore": 0
+    },
+    {
+      "url": "https://www.linkedin.com/in/alfonsinapenaloza/recent-activity/all/",
+      "timestamp": "2026-12-07T14:56:01.317Z",
+      "status": "error",
+      "errorType": "frame_detached",
+      "errorMessage": "Error al obtener HTML de https://www.linkedin.com/in/alfonsinapenaloza/recent-activity/all/: Execution context was destroyed, most likely because of a navigation."
     },
     {
       "url": "https://skoll.org/about/staff/#skolljobs",
-      "timestamp": "2026-11-30T14:52:45.126Z",
+      "timestamp": "2026-12-07T14:55:48.182Z",
       "status": "success",
-      "textHash": "e48883f0bf2dbb632f7ebd7d4428552458f6331a577fc6ccd9d85388d980e38c",
-      "textLength": 2265,
+      "textHash": "0b3245113b0a4bda83a8dd453811cc6d2642440d65ddc08249f7b1d7c2617667",
+      "textLength": 2117,
       "hasChanged": true,
       "isFirstRun": false,
       "changeRatio": 0.06534216335540839,
@@ -131,25 +138,33 @@
     },
     {
       "url": "https://allsurvivorsproject.org/careers/",
-      "timestamp": "2026-11-30T14:52:30.918Z",
+      "timestamp": "2026-12-07T14:55:33.156Z",
       "status": "success",
-      "textHash": "450e1556973609efe9dcee29247cd07f9ed314fb72fe1afa7522645f5a93b1e8",
-      "textLength": 1009,
-      "hasChanged": false,
+      "textHash": "4316ff940c0654861c06a6019baa4f99ffd577cafb928d249d11a386ad9ddd14",
+      "textLength": 1707,
+      "hasChanged": true,
       "isFirstRun": false,
-      "changeRatio": 0,
-      "changedChars": 0,
-      "keywordHits": 2,
+      "changeRatio": 0.434680726420621,
+      "changedChars": 742,
+      "keywordHits": 5,
       "foundKeywords": [
+        "research",
         "gender",
-        "apply"
+        "human rights",
+        "apply",
+        "advocacy"
       ],
-      "keywordsInChanges": [],
-      "finalScore": 5
+      "keywordsInChanges": [
+        "research",
+        "human rights",
+        "apply",
+        "advocacy"
+      ],
+      "finalScore": 85
     },
     {
       "url": "https://www.linkedin.com/in/pierre-coupeau-b20b6964/recent-activity/all/",
-      "timestamp": "2026-11-30T14:52:19.130Z",
+      "timestamp": "2026-12-07T14:55:20.330Z",
       "status": "success",
       "textHash": "029f87f7daf45c39db7e66f0f26ff60dccd1e997b0531361a288bca30f2d4cb7",
       "textLength": 745,
@@ -164,7 +179,7 @@
     },
     {
       "url": "https://europeanclimatefoundation.occupop-careers.com/",
-      "timestamp": "2026-11-30T14:52:07.404Z",
+      "timestamp": "2026-12-07T14:55:08.301Z",
       "status": "success",
       "textHash": "a045572bebed99d62bbc447c672bb847ef0d4a1d0793736c0ff36b028d9f957e",
       "textLength": 34,
@@ -179,41 +194,43 @@
     },
     {
       "url": "https://apply.workable.com/world-central-kitchen/",
-      "timestamp": "2026-11-30T14:51:56.188Z",
+      "timestamp": "2026-12-07T14:54:56.699Z",
       "status": "success",
-      "textHash": "02f21b7ff5cfe7b031cf82bd5ca392e48425aab5024df9a449409517982a777d",
-      "textLength": 749,
+      "textHash": "2b48dd4931f0917547b13e5836e902fe72ae1551b2be278023791edac67304c2",
+      "textLength": 750,
       "hasChanged": true,
       "isFirstRun": false,
-      "changeRatio": 0.5116504854368932,
-      "changedChars": 527,
+      "changeRatio": 0.004,
+      "changedChars": 3,
       "keywordHits": 0,
       "foundKeywords": [],
       "keywordsInChanges": [],
-      "finalScore": 50
+      "finalScore": 15
     },
     {
       "url": "https://www.thetrevorproject.org/careers/",
-      "timestamp": "2026-11-30T14:51:42.102Z",
+      "timestamp": "2026-12-07T14:54:37.260Z",
       "status": "success",
-      "textHash": "bafd59f5c4654944b10b93eebf37013d9b51ca75e63eb9e3ab158086be9ed741",
-      "textLength": 7230,
+      "textHash": "c189efe572ec671fdf0fe99413beb3f3cac01b6cb4037c087a1a64d9178d7df9",
+      "textLength": 7358,
       "hasChanged": true,
       "isFirstRun": false,
-      "changeRatio": 0.04107883817427386,
-      "changedChars": 297,
+      "changeRatio": 0.3264474041859201,
+      "changedChars": 2402,
       "keywordHits": 3,
       "foundKeywords": [
         "research",
         "gender",
         "apply"
       ],
-      "keywordsInChanges": [],
-      "finalScore": 36
+      "keywordsInChanges": [
+        "apply"
+      ],
+      "finalScore": 50
     },
     {
       "url": "https://southerncoalition.org/careers-internships/",
-      "timestamp": "2026-11-30T14:51:29.703Z",
+      "timestamp": "2026-12-07T14:54:24.333Z",
       "status": "success",
       "textHash": "25c653393f0c1cf3cca56eebfa64e90cb28338f0bc096958ae5ef8e6df2ddb66",
       "textLength": 989,
@@ -231,22 +248,26 @@
     },
     {
       "url": "https://www.possefoundation.org/jobs",
-      "timestamp": "2026-11-30T14:51:18.349Z",
+      "timestamp": "2026-12-07T14:54:13.202Z",
       "status": "success",
-      "textHash": "35d9c6deebcc243b2dfd79f62b33d1ba80582c5cdf26e67496e4330bfeca7414",
-      "textLength": 342,
+      "textHash": "d6b72828f5b22e0cb5d87365a4ce03c28b8d07880110eed3f7161b23bee980e5",
+      "textLength": 1736,
       "hasChanged": true,
       "isFirstRun": false,
       "changeRatio": 1,
-      "changedChars": 2368,
-      "keywordHits": 0,
-      "foundKeywords": [],
-      "keywordsInChanges": [],
+      "changedChars": 2078,
+      "keywordHits": 1,
+      "foundKeywords": [
+        "apply"
+      ],
+      "keywordsInChanges": [
+        "apply"
+      ],
       "finalScore": 50
     },
     {
       "url": "https://nwlc.org/jobs-at-nwlc/staff-positions/",
-      "timestamp": "2026-11-30T14:50:07.798Z",
+      "timestamp": "2026-12-07T14:53:02.592Z",
       "status": "success",
       "textHash": "d8ca51adb9a8d672cc491608423405696835095c7bc830e2b2917c09e4888f20",
       "textLength": 5431,
@@ -267,7 +288,7 @@
     },
     {
       "url": "https://www.domesticworkers.org/about-ndwa/working-at-ndwa/open-positions-at-ndwa/",
-      "timestamp": "2026-11-30T14:49:54.575Z",
+      "timestamp": "2026-12-07T14:52:49.578Z",
       "status": "success",
       "textHash": "64dfa2df89fa01bb131c18566af60bc4ec568c0e9239334ab8b0008fc5f19eaa",
       "textLength": 2095,
@@ -285,59 +306,35 @@
     },
     {
       "url": "https://es.nclrights.org/about-us/jobs-opportunities/",
-      "timestamp": "2026-11-30T14:49:42.000Z",
+      "timestamp": "2026-12-07T14:52:36.885Z",
       "status": "success",
-      "textHash": "21ec735f481f43123e2565be821c43157b5ea7c3e4b945b6d396457156e40ba2",
-      "textLength": 7870,
-      "hasChanged": false,
+      "textHash": "e01f86270521ea5cb532de92946c39bac26a3d58bf5506ecc4f9cfc5c021ead9",
+      "textLength": 8985,
+      "hasChanged": true,
       "isFirstRun": false,
-      "changeRatio": 0,
-      "changedChars": 0,
+      "changeRatio": 0.12409571508069003,
+      "changedChars": 1115,
       "keywordHits": 1,
       "foundKeywords": [
         "gender"
       ],
       "keywordsInChanges": [],
-      "finalScore": 1
+      "finalScore": 37
     },
     {
       "url": "https://www.naacpldf.org/about-us/careers/",
-      "timestamp": "2026-11-30T14:49:29.972Z",
+      "timestamp": "2026-12-07T14:52:24.572Z",
       "status": "success",
-      "textHash": "e34b41589a6f3cce5a48d8ae2a52ecaa4bec228e941e7a2ec9511917d316572e",
-      "textLength": 1260,
-      "hasChanged": false,
+      "textHash": "e389f5f858b0517f08b8138bf7e968e49b4154d04bcc6b99dc7acb2b7802a2e7",
+      "textLength": 1151,
+      "hasChanged": true,
       "isFirstRun": false,
-      "changeRatio": 0,
-      "changedChars": 0,
+      "changeRatio": 0.0865079365079365,
+      "changedChars": 109,
       "keywordHits": 0,
       "foundKeywords": [],
       "keywordsInChanges": [],
-      "finalScore": 3
-    },
-    {
-      "url": "https://futurecaucus.org/careers/",
-      "timestamp": "2026-11-30T14:49:18.386Z",
-      "status": "success",
-      "textHash": "4c84e840e6912d507123cc20b8a396dd59851bc58a78b7cea627d83d46fed455",
-      "textLength": 19893,
-      "hasChanged": false,
-      "isFirstRun": false,
-      "changeRatio": 0,
-      "changedChars": 0,
-      "keywordHits": 8,
-      "foundKeywords": [
-        "public policy",
-        "accountability",
-        "research",
-        "evaluation",
-        "democracy",
-        "apply",
-        "application",
-        "submission"
-      ],
-      "keywordsInChanges": [],
-      "finalScore": 21
+      "finalScore": 40
     }
   ]
 }
