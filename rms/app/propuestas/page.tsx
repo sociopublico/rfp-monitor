@@ -25,8 +25,8 @@ const PAGE = 25;
 
 function institutionName(row: Row) {
   const value = row.rms_institutions;
-  if (!value) return "Sin institución";
-  return Array.isArray(value) ? value[0]?.name ?? "Sin institución" : value.name;
+  if (!value) return "No institution";
+  return Array.isArray(value) ? value[0]?.name ?? "No institution" : value.name;
 }
 
 export default function ProposalsPage() {
@@ -70,25 +70,25 @@ export default function ProposalsPage() {
 
   return (
     <div>
-      <PageHeader title="Propuestas" action={access === "write" ? { href: "/propuestas/nueva/", label: "Nueva" } : undefined} />
+      <PageHeader title="Proposals" action={access === "write" ? { href: "/propuestas/nueva/", label: "New" } : undefined} />
       {error ? <Notice>{error}</Notice> : null}
       <div className="mb-4 grid gap-2 md:grid-cols-5">
         <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
-          <option value="">Estado</option>
+          <option value="">Status</option>
           {PROPOSAL_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
-          <option value="">Institución</option>
+          <option value="">Institution</option>
           {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
         <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
-          <option value="">Responsable</option>
+          <option value="">Owner</option>
           {members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
         </select>
         <input className={controlClass} type="date" value={from} onChange={(event) => { setPage(0); setFrom(event.target.value); }} />
         <input className={controlClass} type="date" value={to} onChange={(event) => { setPage(0); setTo(event.target.value); }} />
       </div>
-      {rows.length === 0 ? <Empty>No hay propuestas con ese filtro.</Empty> : null}
+      {rows.length === 0 ? <Empty>No proposals match that filter.</Empty> : null}
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
         {rows.map((row) => (
           <li key={row.id}>

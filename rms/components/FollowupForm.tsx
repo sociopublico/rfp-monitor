@@ -30,7 +30,7 @@ export function FollowupForm({
   async function save() {
     setError(null);
     if (!title.trim()) {
-      setError("Falta el título.");
+      setError("Title is required.");
       return;
     }
     const result = await getSupabase().from("rms_followups").insert({
@@ -61,10 +61,10 @@ export function FollowupForm({
           <Notice>{error}</Notice>
         </div>
       ) : null}
-      <Field label="Título">
+      <Field label="Title">
         <input className={controlClass} value={title} onChange={(event) => setTitle(event.target.value)} />
       </Field>
-      <Field label="Tipo">
+      <Field label="Type">
         <select className={controlClass} value={taskType} onChange={(event) => setTaskType(event.target.value)}>
           {FOLLOWUP_TYPES.map(([key, label]) => (
             <option key={key} value={key}>
@@ -73,10 +73,10 @@ export function FollowupForm({
           ))}
         </select>
       </Field>
-      <Field label="Vencimiento">
+      <Field label="Due date">
         <input className={controlClass} type="date" value={due} onChange={(event) => setDue(event.target.value)} />
       </Field>
-      <Field label="Prioridad">
+      <Field label="Priority">
         <select className={controlClass} value={priority} onChange={(event) => setPriority(event.target.value)}>
           {PRIORITIES.map(([key, label]) => (
             <option key={key} value={key}>
@@ -85,12 +85,12 @@ export function FollowupForm({
           ))}
         </select>
       </Field>
-      <UserSelect label="Responsable" value={assignedTo} onChange={setAssignedTo} />
-      <Field label="Descripción">
+      <UserSelect label="Owner" value={assignedTo} onChange={setAssignedTo} />
+      <Field label="Description">
         <input className={controlClass} value={description} onChange={(event) => setDescription(event.target.value)} />
       </Field>
       <div className="md:col-span-2">
-        <Button onClick={save}>Crear seguimiento</Button>
+        <Button onClick={save}>Create follow-up</Button>
       </div>
     </div>
   );

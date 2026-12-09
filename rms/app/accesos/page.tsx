@@ -58,18 +58,18 @@ export default function AccessPage() {
       else next[userId] = value as "read" | "write";
       return next;
     });
-    setOk("Acceso actualizado.");
+    setOk("Access updated.");
   }
 
   if (!session.isAdmin) {
-    return <Notice>Solo un admin puede administrar accesos.</Notice>;
+    return <Notice>Only an admin can manage access.</Notice>;
   }
 
   return (
     <div>
-      <PageHeader title="Accesos" />
+      <PageHeader title="Access" />
       <p className="mb-4 text-sm text-muted">
-        Admin entra siempre. El resto necesita lectura o escritura en este módulo. No cambia el rol del SMS.
+        Admins always have access. Everyone else needs read or write access to this module. This does not change the SMS role.
       </p>
       {error ? <Notice>{error}</Notice> : null}
       {ok ? <Notice tone="ok">{ok}</Notice> : null}
@@ -77,8 +77,8 @@ export default function AccessPage() {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-muted">
             <tr>
-              <th className="px-3 py-2 font-medium">Persona</th>
-              <th className="px-3 py-2 font-medium">Rol SMS</th>
+              <th className="px-3 py-2 font-medium">Person</th>
+              <th className="px-3 py-2 font-medium">SMS role</th>
               <th className="px-3 py-2 font-medium">RMS</th>
             </tr>
           </thead>
@@ -89,16 +89,16 @@ export default function AccessPage() {
                 <td className="px-3 py-2">{profile.app_role}</td>
                 <td className="px-3 py-2">
                   {profile.app_role === "admin" ? (
-                    <span>Acceso total</span>
+                    <span>Full access</span>
                   ) : (
                     <select
                       className={controlClass}
                       value={grants[profile.id] ?? "none"}
                       onChange={(event) => change(profile.id, event.target.value)}
                     >
-                      <option value="none">Sin acceso</option>
-                      <option value="read">Lectura</option>
-                      <option value="write">Escritura</option>
+                      <option value="none">No access</option>
+                      <option value="read">Read</option>
+                      <option value="write">Write</option>
                     </select>
                   )}
                 </td>

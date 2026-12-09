@@ -135,14 +135,14 @@ export function Pager({
   return (
     <div className="mt-3 flex items-center justify-between text-sm text-muted">
       <span>
-        {page * pageSize + 1}–{Math.min(count, (page + 1) * pageSize)} de {count}
+        {page * pageSize + 1}–{Math.min(count, (page + 1) * pageSize)} of {count}
       </span>
       <div className="flex gap-2">
         <Button variant="ghost" disabled={page === 0} onClick={() => onPage(page - 1)}>
-          Anterior
+          Previous
         </Button>
         <Button variant="ghost" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)}>
-          Siguiente
+          Next
         </Button>
       </div>
     </div>

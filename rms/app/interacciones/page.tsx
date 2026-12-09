@@ -48,7 +48,7 @@ function EditRow({ row, onDone }: { row: Row; onDone: () => void }) {
       <input className={controlClass} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
       <input className={controlClass} value={title} onChange={(event) => setTitle(event.target.value)} />
       <input className={controlClass} value={description} onChange={(event) => setDescription(event.target.value)} />
-      <Button onClick={save}>Guardar</Button>
+      <Button onClick={save}>Save</Button>
     </div>
   );
 }
@@ -77,14 +77,14 @@ export default function InteractionsPage() {
 
   return (
     <div>
-      <PageHeader title="Interacciones" />
+      <PageHeader title="Interactions" />
       {error ? <Notice>{error}</Notice> : null}
       {access === "write" ? (
         <div className="mb-6">
           <InteractionForm onSaved={() => setTick((value) => value + 1)} />
         </div>
       ) : null}
-      {rows.length === 0 ? <Empty>Todavía no hay interacciones.</Empty> : null}
+      {rows.length === 0 ? <Empty>No interactions yet.</Empty> : null}
       <ol className="space-y-3 border-l border-line pl-4">
         {rows.map((row) => {
           const institution = Array.isArray(row.rms_institutions) ? row.rms_institutions[0]?.name : row.rms_institutions?.name;
@@ -94,22 +94,22 @@ export default function InteractionsPage() {
               <p className="text-sm font-medium text-ink">{row.title}</p>
               {row.description ? <p className="text-sm text-navy">{row.description}</p> : null}
               <details className="mt-2">
-                <summary className="cursor-pointer text-xs text-cyan">Documentos</summary>
+                <summary className="cursor-pointer text-xs text-cyan">Documents</summary>
                 <DocumentsSection interactionId={row.id} />
               </details>
               {access === "write" ? (
                 <div className="mt-2 flex gap-2">
-                  <Button variant="ghost" onClick={() => setEditing(editing === row.id ? null : row.id)}>Editar</Button>
+                  <Button variant="ghost" onClick={() => setEditing(editing === row.id ? null : row.id)}>Edit</Button>
                   <Button
                     variant="danger"
                     onClick={async () => {
-                      if (!window.confirm("¿Eliminar esta interacción?")) return;
+                      if (!window.confirm("Delete this interaction?")) return;
                       const result = await getSupabase().from("rms_interactions").delete().eq("id", row.id);
                       if (result.error) setError(result.error.message);
                       else setTick((value) => value + 1);
                     }}
                   >
-                    Eliminar
+                    Delete
                   </Button>
                 </div>
               ) : null}

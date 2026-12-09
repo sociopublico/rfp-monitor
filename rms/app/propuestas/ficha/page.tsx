@@ -9,7 +9,7 @@ import { ContactChecks } from "@/components/pickers";
 import { ProposalForm, type ProposalValues } from "@/components/ProposalForm";
 import { useSession } from "@/components/session";
 import { Button, Notice } from "@/components/ui";
-import { PROPOSAL_ORIGIN, PROPOSAL_STATUS, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
+import { FOLLOWUP_STATUS, PROPOSAL_ORIGIN, PROPOSAL_STATUS, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
 import { formatDate, memberLabel, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -114,7 +114,7 @@ function Ficha() {
   }
 
   async function removeFollowup(followupId: string) {
-    if (!window.confirm("¿Eliminar este seguimiento?")) return;
+    if (!window.confirm("Delete this follow-up?")) return;
     const result = await getSupabase().from("rms_followups").delete().eq("id", followupId);
     if (result.error) {
       setError(result.error.message);
@@ -133,9 +133,9 @@ function Ficha() {
     router.push("/propuestas/");
   }
 
-  if (!id) return <Notice>Falta el id de la propuesta.</Notice>;
+  if (!id) return <Notice>Missing proposal id.</Notice>;
   if (error) return <Notice>{error}</Notice>;
-  if (!proposal) return <p className="text-sm text-muted">Cargando…</p>;
+  if (!proposal) return <p className="text-sm text-muted">Loading…</p>;
   const institution = institutionOf(proposal);
 
   if (editing) {
@@ -159,19 +159,19 @@ function Ficha() {
     };
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Volver a la ficha</button>
+        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Back to details</button>
         <ProposalForm initial={initial} />
         <section className="mt-10 border-t border-line pt-6">
           {confirmingDelete ? (
             <div>
-              <p className="text-sm text-muted">Se elimina esta propuesta y no se puede deshacer.</p>
+              <p className="text-sm text-muted">This deletes this proposal. This cannot be undone.</p>
               <div className="mt-3 flex gap-2">
-                <Button variant="danger" onClick={remove}>Sí, eliminar</Button>
-                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancelar</Button>
+                <Button variant="danger" onClick={remove}>Yes, delete</Button>
+                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
               </div>
             </div>
           ) : (
-            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Eliminar propuesta</Button>
+            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Delete proposal</Button>
           )}
         </section>
       </div>
@@ -190,8 +190,8 @@ function Ficha() {
         {canWrite ? (
           <button
             type="button"
-            aria-label="Editar"
-            title="Editar"
+            aria-label="Edit"
+            title="Edit"
             onClick={() => setEditing(true)}
             className="shrink-0 rounded-lg p-2 text-muted hover:bg-canvas hover:text-navy"
           >
@@ -203,27 +203,27 @@ function Ficha() {
         ) : null}
       </div>
       <div className="grid gap-2 text-sm md:grid-cols-2">
-        <p>Institución: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
-        <p>Fecha: {formatDate(proposal.proposal_date)}</p>
-        <p>Monto: {money(proposal.amount, proposal.currency)}</p>
-        <p>Origen: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
-        <p>Competitiva: {yesNoLabel(proposal.competitiva)}</p>
-        <p>Presentamos: {yesNoLabel(proposal.presentamos)}</p>
-        <p>Próximo seguimiento: {formatDate(proposal.next_follow_up_at)}</p>
-        <p>Servicios: {proposal.services || "—"}</p>
+        <p>Institution: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
+        <p>Date: {formatDate(proposal.proposal_date)}</p>
+        <p>Amount: {money(proposal.amount, proposal.currency)}</p>
+        <p>Origin: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
+        <p>Competitive: {yesNoLabel(proposal.competitiva)}</p>
+        <p>Submitted: {yesNoLabel(proposal.presentamos)}</p>
+        <p>Next follow-up: {formatDate(proposal.next_follow_up_at)}</p>
+        <p>Services: {proposal.services || "—"}</p>
       </div>
       {proposal.description ? <p className="mt-3 text-sm">{proposal.description}</p> : null}
       {proposal.notes ? <p className="mt-2 text-sm text-muted">{proposal.notes}</p> : null}
       <section className="mt-6">
         <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Contactos</h2>
+          <h2 className="text-lg font-medium">Contacts</h2>
           {canWrite ? (
             <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingContacts((open) => !open)}>
-              Agregar contactos
+              Add contacts
             </button>
           ) : null}
         </div>
-        {contacts.length === 0 ? <p className="text-sm text-muted">No hay contactos de momento.</p> : null}
+        {contacts.length === 0 ? <p className="text-sm text-muted">No contacts yet.</p> : null}
         <ul>
           {contacts.map((contact) => (
             <li key={contact.id}>
@@ -239,28 +239,28 @@ function Ficha() {
               onChange={setPickedContacts}
             />
             <div className="mt-3">
-              <Button onClick={linkContacts} disabled={pickedContacts.length === 0}>Vincular</Button>
+              <Button onClick={linkContacts} disabled={pickedContacts.length === 0}>Link</Button>
             </div>
           </div>
         ) : null}
       </section>
       <section className="mt-8">
         <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Seguimientos</h2>
+          <h2 className="text-lg font-medium">Follow-ups</h2>
           {canWrite ? (
             <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFollowup((open) => !open)}>
-              Agregar seguimiento
+              Add follow-up
             </button>
           ) : null}
         </div>
-        {followups.length === 0 ? <p className="text-sm text-muted">No hay seguimientos de momento.</p> : null}
+        {followups.length === 0 ? <p className="text-sm text-muted">No follow-ups yet.</p> : null}
         <ul className="text-sm">
           {followups.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-3 py-1">
-              <span>{item.title} · {item.status} · {formatDate(item.due_at)}</span>
+              <span>{item.title} · {labelOf(FOLLOWUP_STATUS, item.status)} · {formatDate(item.due_at)}</span>
               {canWrite ? (
                 <button type="button" className="shrink-0 text-xs text-danger" onClick={() => removeFollowup(item.id)}>
-                  Eliminar
+                  Delete
                 </button>
               ) : null}
             </li>
@@ -286,7 +286,7 @@ function Ficha() {
 
 export default function ProposalFichaPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
       <Ficha />
     </Suspense>
   );

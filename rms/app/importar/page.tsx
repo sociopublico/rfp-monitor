@@ -42,7 +42,7 @@ export default function ImportPage() {
     file.text().then((text) => {
       const parsed = parseCsv(text);
       if (parsed.headers.length === 0) {
-        setError("El CSV está vacío.");
+        setError("The CSV is empty.");
         return;
       }
       const next: Record<number, ImportField | ""> = {};
@@ -114,7 +114,7 @@ export default function ImportPage() {
           sector: item.payload.sector,
           notes: item.payload.notes,
         }).select("id,name").single();
-        if (result.error || !result.data) notes.push(`Institución ${item.label}: ${result.error?.message ?? "error"}`);
+        if (result.error || !result.data) notes.push(`Institution ${item.label}: ${result.error?.message ?? "error"}`);
         else ids.set(normalizeName(result.data.name), result.data.id);
       }
     }
@@ -123,7 +123,7 @@ export default function ImportPage() {
       if (!item.create || item.kind === "institution") continue;
       const institutionId = ids.get(normalizeName(String(item.payload.institution_name ?? "")));
       if (!institutionId && item.payload.institution_name) {
-        notes.push(`${item.label}: no encontré la institución.`);
+        notes.push(`${item.label}: could not find the institution.`);
         continue;
       }
       if (item.kind === "source") {
@@ -132,7 +132,7 @@ export default function ImportPage() {
           url: item.payload.url,
           watch_status: item.payload.watch_status || "si",
         });
-        if (result.error) notes.push(`Sitio ${item.label}: ${result.error.message}`);
+        if (result.error) notes.push(`Site ${item.label}: ${result.error.message}`);
       }
       if (item.kind === "contact") {
         const result = await supabase.from("rms_contacts").insert({
@@ -143,7 +143,7 @@ export default function ImportPage() {
           job_title: item.payload.job_title,
           institution_id: institutionId ?? null,
         });
-        if (result.error) notes.push(`Contacto ${item.label}: ${result.error.message}`);
+        if (result.error) notes.push(`Contact ${item.label}: ${result.error.message}`);
       }
       if (item.kind === "proposal") {
         const result = await supabase.from("rms_proposals").insert({
@@ -154,20 +154,20 @@ export default function ImportPage() {
           proposal_date: item.payload.proposal_date,
           notes: item.payload.notes,
         });
-        if (result.error) notes.push(`Propuesta ${item.label}: ${result.error.message}`);
+        if (result.error) notes.push(`Proposal ${item.label}: ${result.error.message}`);
       }
     }
 
     setRunning(false);
-    setLog(notes.length ? notes : ["Listo. Solo se crearon filas nuevas."]);
+    setLog(notes.length ? notes : ["Done. Only new rows were created."]);
   }
 
-  if (access !== "write") return <Notice>Hace falta acceso de escritura para importar.</Notice>;
+  if (access !== "write") return <Notice>Write access is required to import.</Notice>;
 
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-medium text-ink">Importar CSV</h1>
-      <p className="mb-4 text-sm text-muted">No borra ni modifica lo que ya está. Las filas repetidas se saltean.</p>
+      <h1 className="mb-2 text-2xl font-medium text-ink">Import CSV</h1>
+      <p className="mb-4 text-sm text-muted">It does not delete or change what is already there. Duplicate rows are skipped.</p>
       <input
         type="file"
         accept=".csv,text/csv"
@@ -181,13 +181,13 @@ export default function ImportPage() {
               <tr>
                 {headers.map((header, index) => (
                   <th key={`${header}-${index}`} className="min-w-40 px-2 py-1 align-top">
-                    <span className="mb-1 block text-muted">{header || `Columna ${index + 1}`}</span>
+                    <span className="mb-1 block text-muted">{header || `Column ${index + 1}`}</span>
                     <select
                       className={controlClass}
                       value={mapping[index] ?? ""}
                       onChange={(event) => setMapping((current) => ({ ...current, [index]: event.target.value as ImportField | "" }))}
                     >
-                      <option value="">Ignorar</option>
+                      <option value="">Skip</option>
                       {IMPORT_FIELDS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
                     </select>
                   </th>
@@ -202,25 +202,25 @@ export default function ImportPage() {
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-muted">{rows.length} filas. Se muestran las primeras 5.</p>
+          <p className="mt-2 text-xs text-muted">{rows.length} rows. Showing the first 5.</p>
           <div className="mt-3">
-            <Button onClick={review}>Revisar</Button>
+            <Button onClick={review}>Review</Button>
           </div>
         </div>
       ) : null}
       {plan ? (
         <div className="mt-6">
-          <p className="mb-2 text-sm">{counts.create} para crear · {counts.skip} omitidas</p>
+          <p className="mb-2 text-sm">{counts.create} to create · {counts.skip} skipped</p>
           <ul className="max-h-80 space-y-1 overflow-auto text-sm">
             {plan.map((item, index) => (
               <li key={`${item.kind}-${item.rowNumber}-${index}`} className={item.create ? "text-navy" : "text-muted"}>
-                Fila {item.rowNumber}: {item.kind} · {item.label} · {item.reason}
+                Row {item.rowNumber}: {item.kind} · {item.label} · {item.reason}
               </li>
             ))}
           </ul>
           <div className="mt-3">
             <Button disabled={running || counts.create === 0} onClick={confirm}>
-              {running ? "Importando…" : "Confirmar importación"}
+              {running ? "Importing…" : "Confirm import"}
             </Button>
           </div>
         </div>

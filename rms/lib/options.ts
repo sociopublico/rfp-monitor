@@ -1,62 +1,62 @@
 export const INSTITUTION_STATUS = [
-  ["active", "Activa"],
-  ["paused", "Pausada"],
-  ["archived", "Archivada"],
+  ["active", "Active"],
+  ["paused", "Paused"],
+  ["archived", "Archived"],
 ] as const;
 
 export const WATCH_STATUS = [
-  ["si", "Sí"],
-  ["otro", "Otro"],
+  ["si", "Yes"],
+  ["otro", "Other"],
   ["no", "No"],
 ] as const;
 
 export const FINDING_STATUS = [
-  ["new", "Nuevo"],
-  ["reviewing", "En revisión"],
-  ["pursuing", "En curso"],
-  ["dismissed", "Descartado"],
+  ["new", "New"],
+  ["reviewing", "In review"],
+  ["pursuing", "In progress"],
+  ["dismissed", "Dismissed"],
 ] as const;
 
 export const RELATIONSHIP_STATUS = [
-  ["prospect", "Prospecto"],
-  ["active", "Activo"],
-  ["warm", "Tibio"],
-  ["cold", "Frío"],
-  ["inactive", "Inactivo"],
+  ["prospect", "Prospect"],
+  ["active", "Active"],
+  ["warm", "Warm"],
+  ["cold", "Cold"],
+  ["inactive", "Inactive"],
 ] as const;
 
 export const INTERACTION_TYPES = [
-  ["email_sent", "Email enviado"],
-  ["email_received", "Email recibido"],
-  ["meeting", "Reunión"],
-  ["call", "Llamada"],
+  ["email_sent", "Email sent"],
+  ["email_received", "Email received"],
+  ["meeting", "Meeting"],
+  ["call", "Call"],
   ["linkedin", "LinkedIn"],
-  ["event", "Evento"],
-  ["referral", "Introducción / referido"],
-  ["informal", "Conversación informal"],
-  ["other", "Otro"],
+  ["event", "Event"],
+  ["referral", "Introduction / referral"],
+  ["informal", "Informal conversation"],
+  ["other", "Other"],
 ] as const;
 
 export const PROPOSAL_STATUS = [
-  ["draft", "Borrador"],
-  ["sent", "Enviada"],
-  ["in_discussion", "En conversación"],
-  ["under_review", "En revisión"],
-  ["won", "Ganada"],
-  ["lost", "Perdida"],
-  ["paused", "Pausada"],
-  ["cancelled", "Cancelada"],
+  ["draft", "Draft"],
+  ["sent", "Sent"],
+  ["in_discussion", "In discussion"],
+  ["under_review", "In review"],
+  ["won", "Won"],
+  ["lost", "Lost"],
+  ["paused", "Paused"],
+  ["cancelled", "Canceled"],
 ] as const;
 
 export const YES_NO = [
-  ["si", "Sí"],
+  ["si", "Yes"],
   ["no", "No"],
 ] as const;
 
 export const PROPOSAL_ORIGIN = [
-  ["activada_por_sp", "Activada por SP"],
+  ["activada_por_sp", "Activated by SP"],
   ["rfp", "RFP"],
-  ["pedida_por_cliente", "Pedida por el cliente"],
+  ["pedida_por_cliente", "Requested by the client"],
 ] as const;
 
 export function yesNoKey(value: boolean | null | undefined) {
@@ -72,39 +72,39 @@ export function yesNoValue(value: string): boolean | null {
 }
 
 export function yesNoLabel(value: boolean | null | undefined) {
-  if (value === true) return "Sí";
+  if (value === true) return "Yes";
   if (value === false) return "No";
   return "—";
 }
 
 export const FOLLOWUP_TYPES = [
   ["follow_up", "Follow-up"],
-  ["send_proposal", "Enviar propuesta"],
-  ["prep_meeting", "Preparar reunión"],
-  ["contact", "Contactar"],
-  ["review_document", "Revisar documento"],
-  ["other", "Otro"],
+  ["send_proposal", "Send proposal"],
+  ["prep_meeting", "Prepare meeting"],
+  ["contact", "Reach out"],
+  ["review_document", "Review document"],
+  ["other", "Other"],
 ] as const;
 
 export const FOLLOWUP_STATUS = [
-  ["pending", "Pendiente"],
-  ["in_progress", "En curso"],
-  ["completed", "Completada"],
-  ["cancelled", "Cancelada"],
+  ["pending", "Pending"],
+  ["in_progress", "In progress"],
+  ["completed", "Completed"],
+  ["cancelled", "Canceled"],
 ] as const;
 
 export const PRIORITIES = [
-  ["low", "Baja"],
-  ["medium", "Media"],
-  ["high", "Alta"],
+  ["low", "Low"],
+  ["medium", "Medium"],
+  ["high", "High"],
 ] as const;
 
 export const DOCUMENT_TYPES = [
-  ["propuesta", "Propuesta"],
+  ["propuesta", "Proposal"],
   ["portfolio", "Portfolio"],
-  ["minuta", "Minuta"],
+  ["minuta", "Minutes"],
   ["brief", "Brief"],
-  ["otro", "Otro"],
+  ["otro", "Other"],
 ] as const;
 
 export const CURRENCIES = ["USD", "EUR", "ARS", "UYU"] as const;

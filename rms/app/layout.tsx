@@ -11,12 +11,12 @@ const workSans = Work_Sans({
 
 export const metadata: Metadata = {
   title: "RFP Socio Monitor",
-  description: "Instituciones, contactos y propuestas de sociopúblico",
+  description: "Institutions, contacts, and proposals for sociopúblico",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${workSans.variable} h-full antialiased`}>
+    <html lang="en" className={`${workSans.variable} h-full antialiased`}>
       <body className="min-h-full bg-canvas font-sans text-navy">
         <Providers>{children}</Providers>
       </body>

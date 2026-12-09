@@ -156,9 +156,9 @@ function Ficha() {
     router.push("/contactos/");
   }
 
-  if (!id) return <Notice>Falta el id del contacto.</Notice>;
+  if (!id) return <Notice>Missing contact id.</Notice>;
   if (error) return <Notice>{error}</Notice>;
-  if (!contact) return <p className="text-sm text-muted">Cargando…</p>;
+  if (!contact) return <p className="text-sm text-muted">Loading…</p>;
   const institution = institutionOf(contact);
   const openFollowups = followups
     .filter((item) => item.status === "pending" || item.status === "in_progress")
@@ -169,7 +169,7 @@ function Ficha() {
   if (editing) {
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Volver a la ficha</button>
+        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Back to details</button>
         <ContactForm
           initial={{
             id: contact.id,
@@ -193,14 +193,14 @@ function Ficha() {
         <section className="mt-10 border-t border-line pt-6">
           {confirmingDelete ? (
             <div>
-              <p className="text-sm text-muted">Se elimina este contacto y no se puede deshacer.</p>
+              <p className="text-sm text-muted">This deletes this contact. This cannot be undone.</p>
               <div className="mt-3 flex gap-2">
-                <Button variant="danger" onClick={remove}>Sí, eliminar</Button>
-                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancelar</Button>
+                <Button variant="danger" onClick={remove}>Yes, delete</Button>
+                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
               </div>
             </div>
           ) : (
-            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Eliminar contacto</Button>
+            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Delete contact</Button>
           )}
         </section>
       </div>
@@ -213,7 +213,7 @@ function Ficha() {
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-medium text-ink">{contact.full_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-            {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "Sin institución"}
+            {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "No institution"}
             {contact.relationship_status ? <RelationshipChip status={contact.relationship_status} /> : null}
             {contact.contact_owner_user_id ? <span>{memberLabel(members, contact.contact_owner_user_id)}</span> : null}
           </p>
@@ -237,8 +237,8 @@ function Ficha() {
           {canWrite ? (
             <button
               type="button"
-              aria-label="Editar"
-              title="Editar"
+              aria-label="Edit"
+              title="Edit"
               onClick={() => setEditing(true)}
               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-canvas hover:text-navy"
             >
@@ -251,30 +251,30 @@ function Ficha() {
         </div>
       </div>
       <section className="rounded-xl border border-line bg-paper p-4">
-        <h2 className="mb-3 text-sm font-medium text-ink">Datos del contacto</h2>
+        <h2 className="mb-3 text-sm font-medium text-ink">Contact details</h2>
         <dl className="grid gap-3 text-sm md:grid-cols-2">
           <div>
-            <dt className="text-xs text-muted">Cargo</dt>
+            <dt className="text-xs text-muted">Job title</dt>
             <dd className="text-ink">{contact.job_title || "—"}</dd>
           </div>
           {contact.phone ? (
             <div>
-              <dt className="text-xs text-muted">Teléfono</dt>
+              <dt className="text-xs text-muted">Phone</dt>
               <dd>
                 <a className="text-cyan" href={`tel:${contact.phone}`}>{contact.phone}</a>
               </dd>
             </div>
           ) : null}
           <div>
-            <dt className="text-xs text-muted">Última interacción</dt>
+            <dt className="text-xs text-muted">Last interaction</dt>
             <dd className="text-ink">{formatDate(contact.last_contact_at)}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Lugar</dt>
+            <dt className="text-xs text-muted">Location</dt>
             <dd className="text-ink">{[contact.city, contact.country].filter(Boolean).join(", ") || "—"}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted">Idioma</dt>
+            <dt className="text-xs text-muted">Language</dt>
             <dd className="text-ink">{contact.idioma || "—"}</dd>
           </div>
         </dl>
@@ -283,26 +283,26 @@ function Ficha() {
       </section>
 
       <section className="mt-8 border-t border-line pt-6">
-        <h2 className="mb-4 text-lg font-medium text-ink">Seguimiento y actividad</h2>
+        <h2 className="mb-4 text-lg font-medium text-ink">Follow-up and activity</h2>
         <section className={`mb-6 max-w-md rounded-xl border bg-paper p-4 ${nextTone === "overdue" ? "border-danger" : "border-line"}`}>
-          <h3 className="text-sm font-medium text-ink">Próximo seguimiento</h3>
+          <h3 className="text-sm font-medium text-ink">Next follow-up</h3>
           {nextFollowup ? (
             <div className="mt-2">
               <p className="text-sm text-ink">{nextFollowup.title}</p>
               <p className={`mt-1 text-sm ${dueTextClass(nextTone)}`}>{relativeDue(nextFollowup.due_at)}</p>
               {canWrite ? (
                 <div className="mt-3 flex flex-wrap gap-2">
-                  <Button onClick={() => act(completeFollowup(nextFollowup.id))}>Completar</Button>
-                  <Button variant="ghost" onClick={() => act(postponeFollowup(nextFollowup.id, nextFollowup.due_at))}>Posponer</Button>
+                  <Button onClick={() => act(completeFollowup(nextFollowup.id))}>Complete</Button>
+                  <Button variant="ghost" onClick={() => act(postponeFollowup(nextFollowup.id, nextFollowup.due_at))}>Postpone</Button>
                 </div>
               ) : null}
             </div>
           ) : (
             <Empty compact>
-              <p>Sin próximo seguimiento.</p>
+              <p>No upcoming follow-up.</p>
               {canWrite ? (
                 <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => { setTab("actividad"); setAddingFollowup(true); }}>
-                  Nuevo seguimiento
+                  New follow-up
                 </button>
               ) : null}
             </Empty>
@@ -312,9 +312,9 @@ function Ficha() {
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: "actividad", label: "Actividad", count: interactions.length },
-            { id: "propuestas", label: "Propuestas", count: proposals.length },
-            { id: "documentos", label: "Documentos" },
+            { id: "actividad", label: "Activity", count: interactions.length },
+            { id: "propuestas", label: "Proposals", count: proposals.length },
+            { id: "documentos", label: "Documents" },
           ]}
         />
         {tab === "actividad" ? (
@@ -337,19 +337,19 @@ function Ficha() {
             />
             <section>
               <div className="mb-2 flex flex-wrap items-center gap-3">
-                <h2 className="text-lg font-medium">Seguimientos</h2>
+                <h2 className="text-lg font-medium">Follow-ups</h2>
                 {canWrite && followups.length > 0 ? (
                   <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingFollowup((open) => !open)}>
-                    Nuevo seguimiento
+                    New follow-up
                   </button>
                 ) : null}
               </div>
               {followups.length === 0 ? (
                 <Empty>
-                  <p>No hay seguimientos.</p>
+                  <p>No follow-ups.</p>
                   {canWrite ? (
                     <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFollowup(true)}>
-                      Nuevo seguimiento
+                      New follow-up
                     </button>
                   ) : null}
                 </Empty>
@@ -383,10 +383,10 @@ function Ficha() {
           <section>
             {proposals.length === 0 ? (
               <Empty>
-                <p>No hay propuestas.</p>
+                <p>No proposals.</p>
                 {canWrite ? (
                   <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingProposal(true)}>
-                    Agregar propuesta
+                    Add proposal
                   </button>
                 ) : null}
               </Empty>
@@ -394,7 +394,7 @@ function Ficha() {
               <div className="mb-3">
                 {canWrite ? (
                   <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingProposal((open) => !open)}>
-                    Agregar propuesta
+                    Add proposal
                   </button>
                 ) : null}
               </div>
@@ -410,7 +410,7 @@ function Ficha() {
             {canWrite && addingProposal ? (
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <select className={`${controlClass} max-w-md`} value={pickedProposal} onChange={(event) => setPickedProposal(event.target.value)}>
-                  <option value="">Elegí una propuesta</option>
+                  <option value="">Choose a proposal</option>
                   {proposalChoices
                     .filter((item) => !proposals.some((linked) => linked.id === item.id))
                     .filter((item) => !contact.institution_id || !item.institution_id || item.institution_id === contact.institution_id)
@@ -420,7 +420,7 @@ function Ficha() {
                       </option>
                     ))}
                 </select>
-                <Button onClick={linkProposal} disabled={!pickedProposal}>Vincular</Button>
+                <Button onClick={linkProposal} disabled={!pickedProposal}>Link</Button>
               </div>
             ) : null}
           </section>
@@ -435,7 +435,7 @@ function Ficha() {
 
 export default function ContactFichaPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
       <Ficha />
     </Suspense>
   );

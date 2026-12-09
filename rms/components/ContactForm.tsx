@@ -68,7 +68,7 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
   async function save() {
     setError(null);
     if (!values.first_name.trim()) {
-      setError("Falta el nombre.");
+      setError("Name is required.");
       return;
     }
     setSaving(true);
@@ -96,7 +96,7 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       : await getSupabase().from("rms_contacts").insert(payload).select("id").single();
     setSaving(false);
     if (result.error || !result.data) {
-      setError(result.error?.message ?? "No se pudo guardar.");
+      setError(result.error?.message ?? "Could not save.");
       return;
     }
     router.push(`/contactos/ficha/?id=${result.data.id}`);
@@ -109,30 +109,30 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
           <Notice>{error}</Notice>
         </div>
       ) : null}
-      <Field label="Nombre">
+      <Field label="First name">
         <input className={controlClass} value={values.first_name} onChange={(event) => set("first_name", event.target.value)} />
       </Field>
-      <Field label="Apellido">
+      <Field label="Last name">
         <input className={controlClass} value={values.last_name} onChange={(event) => set("last_name", event.target.value)} />
       </Field>
       <Field label="Email">
         <input className={controlClass} value={values.email} onChange={(event) => set("email", event.target.value)} />
       </Field>
-      <Field label="Email secundario">
+      <Field label="Secondary email">
         <input className={controlClass} value={values.secondary_email} onChange={(event) => set("secondary_email", event.target.value)} />
       </Field>
-      <Field label="Teléfono">
+      <Field label="Phone">
         <input className={controlClass} value={values.phone} onChange={(event) => set("phone", event.target.value)} />
       </Field>
-      <Field label="Cargo">
+      <Field label="Job title">
         <input className={controlClass} value={values.job_title} onChange={(event) => set("job_title", event.target.value)} />
       </Field>
       <Field label="LinkedIn">
         <input className={controlClass} value={values.linkedin_url} onChange={(event) => set("linkedin_url", event.target.value)} />
       </Field>
-      <Field label="Institución">
+      <Field label="Institution">
         <select className={controlClass} value={values.institution_id} onChange={(event) => set("institution_id", event.target.value)}>
-          <option value="">Sin institución</option>
+          <option value="">No institution</option>
           {institutions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -140,16 +140,16 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
           ))}
         </select>
       </Field>
-      <Field label="País">
+      <Field label="Country">
         <input className={controlClass} value={values.country} onChange={(event) => set("country", event.target.value)} />
       </Field>
-      <Field label="Ciudad">
+      <Field label="City">
         <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
       </Field>
-      <Field label="Idioma">
+      <Field label="Language">
         <input className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)} />
       </Field>
-      <Field label="Relación">
+      <Field label="Relationship">
         <select className={controlClass} value={values.relationship_status} onChange={(event) => set("relationship_status", event.target.value)}>
           {RELATIONSHIP_STATUS.map(([key, label]) => (
             <option key={key} value={key}>
@@ -158,18 +158,18 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Origen">
+      <Field label="Origin">
         <input className={controlClass} value={values.relationship_origin} onChange={(event) => set("relationship_origin", event.target.value)} />
       </Field>
-      <UserSelect label="Responsable" value={values.contact_owner_user_id} onChange={(value) => set("contact_owner_user_id", value)} />
+      <UserSelect label="Owner" value={values.contact_owner_user_id} onChange={(value) => set("contact_owner_user_id", value)} />
       <div className="md:col-span-2">
-        <Field label="Notas">
+        <Field label="Notes">
           <textarea className={controlClass} rows={3} value={values.notes} onChange={(event) => set("notes", event.target.value)} />
         </Field>
       </div>
       <div>
         <Button onClick={save} disabled={saving}>
-          {saving ? "Guardando…" : "Guardar"}
+          {saving ? "Saving…" : "Save"}
         </Button>
       </div>
     </div>

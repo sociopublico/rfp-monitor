@@ -47,7 +47,7 @@ export function InteractionForm({
     setError(null);
     setOk(false);
     if (!title.trim()) {
-      setError("Falta el título.");
+      setError("Title is required.");
       return;
     }
     const created = await getSupabase()
@@ -62,7 +62,7 @@ export function InteractionForm({
       .select("id")
       .single();
     if (created.error || !created.data) {
-      setError(created.error?.message ?? "No se pudo guardar.");
+      setError(created.error?.message ?? "Could not save.");
       return;
     }
     if (selected.length > 0) {
@@ -89,10 +89,10 @@ export function InteractionForm({
       ) : null}
       {ok ? (
         <div className="md:col-span-2">
-          <Notice tone="ok">Interacción registrada.</Notice>
+          <Notice tone="ok">Interaction logged.</Notice>
         </div>
       ) : null}
-      <Field label="Tipo">
+      <Field label="Type">
         <select className={controlClass} value={type} onChange={(event) => setType(event.target.value)}>
           {INTERACTION_TYPES.map(([key, label]) => (
             <option key={key} value={key}>
@@ -101,15 +101,15 @@ export function InteractionForm({
           ))}
         </select>
       </Field>
-      <Field label="Fecha">
+      <Field label="Date">
         <input className={controlClass} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
       </Field>
-      <Field label="Título">
+      <Field label="Title">
         <input className={controlClass} value={title} onChange={(event) => setTitle(event.target.value)} />
       </Field>
-      <Field label="Institución">
+      <Field label="Institution">
         <select className={controlClass} value={institution} onChange={(event) => setInstitution(event.target.value)}>
-          <option value="">Sin institución</option>
+          <option value="">No institution</option>
           {institutions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -118,16 +118,16 @@ export function InteractionForm({
         </select>
       </Field>
       <div className="md:col-span-2">
-        <Field label="Descripción">
+        <Field label="Description">
           <textarea className={controlClass} rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
         </Field>
       </div>
       <div className="md:col-span-2">
-        <p className="mb-1 text-sm text-muted">Contactos</p>
+        <p className="mb-1 text-sm text-muted">Contacts</p>
         <ContactChecks contacts={contacts} selected={selected} onChange={setSelected} />
       </div>
       <div>
-        <Button onClick={save}>Registrar</Button>
+        <Button onClick={save}>Log</Button>
       </div>
     </div>
   );

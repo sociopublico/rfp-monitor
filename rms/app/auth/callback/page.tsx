@@ -19,7 +19,7 @@ export default function CallbackPage() {
     }
     const code = params.get("code");
     if (!code) {
-      setError("No llegó el código de acceso.");
+      setError("The access code did not arrive.");
       return;
     }
     getSupabase()
@@ -35,7 +35,7 @@ export default function CallbackPage() {
 
   return (
     <div className="p-8">
-      {error ? <Notice>{error}</Notice> : <p className="text-sm text-muted">Entrando…</p>}
+      {error ? <Notice>{error}</Notice> : <p className="text-sm text-muted">Signing in…</p>}
     </div>
   );
 }

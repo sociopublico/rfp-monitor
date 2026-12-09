@@ -13,8 +13,8 @@ function Form() {
 export default function NewProposalPage() {
   return (
     <div>
-      <PageHeader title="Nueva propuesta" />
-      <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+      <PageHeader title="New proposal" />
+      <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
         <Form />
       </Suspense>
     </div>

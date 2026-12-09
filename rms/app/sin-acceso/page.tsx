@@ -7,13 +7,13 @@ export default function NoAccessPage() {
   const session = useSession();
   return (
     <div className="mx-auto max-w-lg px-6 py-16">
-      <h1 className="text-2xl font-medium text-ink">Sin acceso</h1>
+      <h1 className="text-2xl font-medium text-ink">No access</h1>
       <p className="mt-2 text-sm text-muted">
-        {session.email ? `${session.email} no tiene acceso a RFP Socio Monitor.` : "Tu usuario no tiene acceso."} Pedile a un admin que te lo dé.
+        {session.email ? `${session.email} does not have access to RFP Socio Monitor.` : "Your account does not have access."} Ask an admin to grant it.
       </p>
       <div className="mt-6">
         <Button variant="ghost" onClick={() => session.signOut()}>
-          Salir
+          Sign out
         </Button>
       </div>
     </div>

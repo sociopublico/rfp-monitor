@@ -18,7 +18,7 @@ export function UserSelect({
     <label className="block text-sm">
       <span className="mb-1 block text-muted">{label}</span>
       <select className={controlClass} value={value} onChange={(event) => onChange(event.target.value)}>
-        <option value="">Sin asignar</option>
+        <option value="">Unassigned</option>
         {members.map((member) => (
           <option key={member.id} value={member.id}>
             {member.email ?? member.id}
@@ -55,12 +55,12 @@ export function ContactChecks({
     <div>
       <input
         className={controlClass}
-        placeholder="Buscar contacto"
+        placeholder="Search contacts"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
       <div className="mt-2 max-h-40 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2">
-        {visible.length === 0 ? <p className="text-sm text-muted">No hay contactos.</p> : null}
+        {visible.length === 0 ? <p className="text-sm text-muted">No contacts.</p> : null}
         {visible.map((contact) => (
           <label key={contact.id} className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={selected.includes(contact.id)} onChange={() => toggle(contact.id)} />

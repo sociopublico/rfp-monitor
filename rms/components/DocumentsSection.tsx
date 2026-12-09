@@ -69,11 +69,11 @@ export function DocumentsSection({
     setError(null);
     const parsed = parseDriveUrl(url);
     if (!parsed) {
-      setError("La URL tiene que ser de drive.google.com o docs.google.com.");
+      setError("The URL has to be from drive.google.com or docs.google.com.");
       return;
     }
     if (!fileName.trim()) {
-      setError("Falta el nombre del documento.");
+      setError("Document name is required.");
       return;
     }
     const result = await getSupabase().from("rms_documents").insert({
@@ -100,7 +100,7 @@ export function DocumentsSection({
   }
 
   async function remove(id: string) {
-    if (!window.confirm("Se borra el vínculo en el CRM. El archivo en Drive no se toca.")) return;
+    if (!window.confirm("This removes the link in the CRM. The file in Drive is left as is.")) return;
     const result = await getSupabase().from("rms_documents").delete().eq("id", id);
     if (result.error) {
       setError(result.error.message);
@@ -112,15 +112,15 @@ export function DocumentsSection({
   return (
     <section className={embedded ? "" : "mt-8"}>
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        {embedded ? null : <h2 className="text-lg font-medium text-ink">Documentos</h2>}
+        {embedded ? null : <h2 className="text-lg font-medium text-ink">Documents</h2>}
         {canWrite && deferForm ? (
           <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAdding((open) => !open)}>
-            Agregar documentos
+            Add documents
           </button>
         ) : null}
       </div>
       {error ? <Notice>{error}</Notice> : null}
-      {rows.length === 0 ? <Empty>Todavía no hay documentos vinculados.</Empty> : null}
+      {rows.length === 0 ? <Empty>No linked documents yet.</Empty> : null}
       <ul className="space-y-2">
         {rows.map((row) => (
           <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2">
@@ -135,7 +135,7 @@ export function DocumentsSection({
             </div>
             {canWrite ? (
               <Button variant="danger" onClick={() => remove(row.id)}>
-                Quitar vínculo
+                Remove link
               </Button>
             ) : null}
           </li>
@@ -143,13 +143,13 @@ export function DocumentsSection({
       </ul>
       {canWrite && (!deferForm || adding) ? (
         <div className="mt-3 grid gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
-          <Field label="Nombre">
+          <Field label="Name">
             <input className={controlClass} value={fileName} onChange={(event) => setFileName(event.target.value)} />
           </Field>
-          <Field label="Link de Google Drive">
+          <Field label="Google Drive link">
             <input className={controlClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://drive.google.com/..." />
           </Field>
-          <Field label="Tipo">
+          <Field label="Type">
             <select className={controlClass} value={documentType} onChange={(event) => setDocumentType(event.target.value)}>
               {DOCUMENT_TYPES.map(([key, label]) => (
                 <option key={key} value={key}>
@@ -158,11 +158,11 @@ export function DocumentsSection({
               ))}
             </select>
           </Field>
-          <Field label="Descripción">
+          <Field label="Description">
             <input className={controlClass} value={description} onChange={(event) => setDescription(event.target.value)} />
           </Field>
           <div className="md:col-span-2">
-            <Button onClick={link}>Vincular</Button>
+            <Button onClick={link}>Link</Button>
           </div>
         </div>
       ) : null}

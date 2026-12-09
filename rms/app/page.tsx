@@ -23,9 +23,9 @@ const LINK_SELECT =
 function reasonsFor(row: Proposal, oldKey: string) {
   const reasons: string[] = [];
   const old = row.proposal_status === "sent" && Boolean(row.proposal_date) && (row.proposal_date as string) <= oldKey;
-  if (old) reasons.push("Más de 15 días");
-  else if (row.proposal_status === "sent") reasons.push("Sin respuesta");
-  if (!row.next_follow_up_at && row.proposal_status !== "draft") reasons.push("Sin fecha");
+  if (old) reasons.push("Over 15 days");
+  else if (row.proposal_status === "sent") reasons.push("No reply");
+  if (!row.next_follow_up_at && row.proposal_status !== "draft") reasons.push("No date");
   return reasons;
 }
 
@@ -50,7 +50,7 @@ function Queue({
           <span className="ml-2">{rows.length}</span>
         </h2>
         <Link href={href} className="text-xs text-cyan">
-          Ver seguimiento
+          View follow-ups
         </Link>
       </div>
       {rows.length === 0 ? <Empty compact>{empty}</Empty> : null}
@@ -125,7 +125,7 @@ export default function DashboardPage() {
       setTodayRows(open.filter((row) => dated(row) === today));
       setUpcoming(open.filter((row) => dated(row) > today && dated(row) <= weekKey));
       setStale((staleContacts.data ?? []) as Contact[]);
-      const rank = (reasons: string[]) => (reasons.includes("Más de 15 días") ? 0 : reasons.includes("Sin respuesta") ? 1 : 2);
+      const rank = (reasons: string[]) => (reasons.includes("Over 15 days") ? 0 : reasons.includes("No reply") ? 1 : 2);
       const needing = ((proposals.data ?? []) as Proposal[])
         .map((row) => ({ id: row.id, title: row.title, reasons: reasonsFor(row, oldKey) }))
         .filter((row) => row.reasons.length > 0)
@@ -138,26 +138,26 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-medium text-ink">Hoy</h1>
+      <h1 className="text-2xl font-medium text-ink">Today</h1>
       <p className="mb-4 mt-1 text-sm text-muted">
-        Ganadas {won} · Perdidas {lost}
+        Won {won} · Lost {lost}
       </p>
       {error ? <Notice>{error}</Notice> : null}
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          <Queue title="Vencidos" rows={overdue} empty="Nada vencido." href="/seguimiento/?vista=vencidas" alert />
-          <Queue title="Hoy" rows={todayRows} empty="Nada para hoy." href="/seguimiento/?vista=hoy" />
-          <Queue title="Próximos 7 días" rows={upcoming} empty="Nada en la semana." href="/seguimiento/?vista=proximos" />
+          <Queue title="Overdue" rows={overdue} empty="Nothing overdue." href="/seguimiento/?vista=vencidas" alert />
+          <Queue title="Today" rows={todayRows} empty="Nothing due today." href="/seguimiento/?vista=hoy" />
+          <Queue title="Next 7 days" rows={upcoming} empty="Nothing this week." href="/seguimiento/?vista=proximos" />
         </div>
         <div className="space-y-4">
           <section className="rounded-xl border border-line bg-paper p-4">
             <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 className="text-sm font-medium text-ink">Propuestas que piden acción {actions.length}</h2>
+              <h2 className="text-sm font-medium text-ink">Proposals that need action {actions.length}</h2>
               <Link href="/propuestas/" className="text-xs text-cyan">
-                Ver todas
+                View all
               </Link>
             </div>
-            {actions.length === 0 ? <Empty compact>Ninguna propuesta quieta.</Empty> : null}
+            {actions.length === 0 ? <Empty compact>No stalled proposals.</Empty> : null}
             <ul>
               {actions.slice(0, 8).map((row) => (
                 <li key={row.id}>
@@ -165,7 +165,7 @@ export default function DashboardPage() {
                     <span className="block text-sm text-ink">{row.title}</span>
                     <span className="mt-1 flex flex-wrap gap-1">
                       {row.reasons.map((reason) => (
-                        <Chip key={reason} tone={reason === "Más de 15 días" ? "danger" : "orange"}>
+                        <Chip key={reason} tone={reason === "Over 15 days" ? "danger" : "orange"}>
                           {reason}
                         </Chip>
                       ))}
@@ -176,15 +176,15 @@ export default function DashboardPage() {
             </ul>
           </section>
           <section className="rounded-xl border border-line bg-paper p-4">
-            <h2 className="mb-3 text-sm font-medium text-ink">Relaciones frías</h2>
-            {stale.length === 0 ? <Empty compact>Nadie sin contacto reciente.</Empty> : null}
+            <h2 className="mb-3 text-sm font-medium text-ink">Cold relationships</h2>
+            {stale.length === 0 ? <Empty compact>No one without a recent contact.</Empty> : null}
             <ul>
               {stale.map((row) => (
                 <li key={row.id}>
                   <Link href={`/contactos/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
                     <span className="block text-sm text-ink">{row.full_name}</span>
                     <span className="mt-0.5 block text-xs text-muted">
-                      {row.last_contact_at ? `Último ${formatDate(row.last_contact_at)}` : "Sin contacto"}
+                      {row.last_contact_at ? `Last ${formatDate(row.last_contact_at)}` : "No contact"}
                     </span>
                   </Link>
                 </li>

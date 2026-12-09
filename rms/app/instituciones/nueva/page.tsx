@@ -6,7 +6,7 @@ import { PageHeader } from "@/components/ui";
 export default function NewInstitutionPage() {
   return (
     <div>
-      <PageHeader title="Nueva institución" />
+      <PageHeader title="New institution" />
       <InstitutionForm />
     </div>
   );

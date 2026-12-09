@@ -48,7 +48,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     try {
       supabase = getSupabase();
     } catch (error) {
-      setConfigError(error instanceof Error ? error.message : "Falta la configuración de Supabase.");
+      setConfigError(error instanceof Error ? error.message : "Supabase is not configured.");
       setReady(true);
       return;
     }

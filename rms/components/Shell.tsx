@@ -8,15 +8,15 @@ import { todayKey } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
 const NAV = [
-  ["/", "Inicio"],
-  ["/instituciones/", "Instituciones"],
-  ["/contactos/", "Contactos"],
-  ["/interacciones/", "Interacciones"],
-  ["/propuestas/", "Propuestas"],
-  ["/seguimiento/", "Seguimiento"],
-  ["/buscar/", "Buscar"],
-  ["/importar/", "Importar"],
-  ["/etiquetas/", "Etiquetas"],
+  ["/", "Home"],
+  ["/instituciones/", "Institutions"],
+  ["/contactos/", "Contacts"],
+  ["/interacciones/", "Interactions"],
+  ["/propuestas/", "Proposals"],
+  ["/seguimiento/", "Follow-ups"],
+  ["/buscar/", "Search"],
+  ["/importar/", "Import"],
+  ["/etiquetas/", "Tags"],
 ] as const;
 
 function bare(path: string) {
@@ -62,14 +62,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
   }, [session.ready, session.user, session.access, open, path, router]);
 
   if (!session.ready) {
-    return <p className="p-8 text-sm text-muted">Cargando…</p>;
+    return <p className="p-8 text-sm text-muted">Loading…</p>;
   }
   if (session.configError) {
     return <p className="p-8 text-sm text-danger">{session.configError}</p>;
   }
   if (open || path === "/sin-acceso") return <>{children}</>;
   if (!session.user || !session.access) {
-    return <p className="p-8 text-sm text-muted">Cargando…</p>;
+    return <p className="p-8 text-sm text-muted">Loading…</p>;
   }
 
   const current = bare(pathname);
@@ -80,7 +80,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <div className="shrink-0 px-4 py-4">
           <p className="text-sm font-medium text-ink">RFP Socio Monitor</p>
           <a href="/rfp-monitor/" className="text-xs text-cyan">
-            Volver al monitor
+            Back to the monitor
           </a>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:block md:min-h-0 md:flex-1 md:space-y-1 md:overflow-y-auto md:px-2">
@@ -110,17 +110,17 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 current.startsWith("/accesos") ? "bg-canvas font-medium text-cyan" : "text-navy hover:bg-canvas"
               }`}
             >
-              Accesos
+              Access
             </Link>
           ) : null}
         </nav>
         <div className="shrink-0 border-t border-line px-4 py-3 md:mt-auto">
           <p className="truncate text-xs text-muted">
             {session.email}
-            {session.access === "read" ? " · solo lectura" : ""}
+            {session.access === "read" ? " · read-only" : ""}
           </p>
           <button type="button" className="mt-1 text-xs text-cyan" onClick={() => session.signOut()}>
-            Salir
+            Sign out
           </button>
         </div>
       </aside>

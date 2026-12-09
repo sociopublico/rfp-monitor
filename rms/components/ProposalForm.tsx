@@ -86,7 +86,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
   async function save() {
     setError(null);
     if (!values.title.trim()) {
-      setError("Falta el título.");
+      setError("Title is required.");
       return;
     }
     setSaving(true);
@@ -108,7 +108,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
     };
     if (payload.amount !== null && Number.isNaN(payload.amount)) {
       setSaving(false);
-      setError("El monto no es un número.");
+      setError("Amount is not a number.");
       return;
     }
     const result = values.id
@@ -116,7 +116,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       : await getSupabase().from("rms_proposals").insert(payload).select("id").single();
     if (result.error || !result.data) {
       setSaving(false);
-      setError(result.error?.message ?? "No se pudo guardar.");
+      setError(result.error?.message ?? "Could not save.");
       return;
     }
     const linkError = await syncContacts(result.data.id);
@@ -139,12 +139,12 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           <Notice>{error}</Notice>
         </div>
       ) : null}
-      <Field label="Título">
+      <Field label="Title">
         <input className={controlClass} value={values.title} onChange={(event) => set("title", event.target.value)} />
       </Field>
-      <Field label="Institución">
+      <Field label="Institution">
         <select className={controlClass} value={values.institution_id} onChange={(event) => set("institution_id", event.target.value)}>
-          <option value="">Sin institución</option>
+          <option value="">No institution</option>
           {institutions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
@@ -152,10 +152,10 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Fecha">
+      <Field label="Date">
         <input className={controlClass} type="date" value={values.proposal_date} onChange={(event) => set("proposal_date", event.target.value)} />
       </Field>
-      <Field label="Estado">
+      <Field label="Status">
         <select className={controlClass} value={values.proposal_status} onChange={(event) => set("proposal_status", event.target.value)}>
           {PROPOSAL_STATUS.map(([key, label]) => (
             <option key={key} value={key}>
@@ -164,9 +164,9 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Origen">
+      <Field label="Origin">
         <select className={controlClass} value={values.origen} onChange={(event) => set("origen", event.target.value)}>
-          <option value="">Sin origen</option>
+          <option value="">No origin</option>
           {PROPOSAL_ORIGIN.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -174,9 +174,9 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Competitiva">
+      <Field label="Competitive">
         <select className={controlClass} value={values.competitiva} onChange={(event) => set("competitiva", event.target.value)}>
-          <option value="">Sin dato</option>
+          <option value="">Not set</option>
           {YES_NO.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -184,9 +184,9 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Presentamos">
+      <Field label="Submitted">
         <select className={controlClass} value={values.presentamos} onChange={(event) => set("presentamos", event.target.value)}>
-          <option value="">Sin dato</option>
+          <option value="">Not set</option>
           {YES_NO.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -194,10 +194,10 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Monto">
+      <Field label="Amount">
         <input className={controlClass} inputMode="decimal" value={values.amount} onChange={(event) => set("amount", event.target.value)} />
       </Field>
-      <Field label="Moneda">
+      <Field label="Currency">
         <select className={controlClass} value={values.currency} onChange={(event) => set("currency", event.target.value)}>
           {CURRENCIES.map((currency) => (
             <option key={currency} value={currency}>
@@ -206,30 +206,30 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Servicios">
+      <Field label="Services">
         <input className={controlClass} value={values.services} onChange={(event) => set("services", event.target.value)} />
       </Field>
-      <Field label="Próximo seguimiento">
+      <Field label="Next follow-up">
         <input className={controlClass} type="date" value={values.next_follow_up_at} onChange={(event) => set("next_follow_up_at", event.target.value)} />
       </Field>
-      <UserSelect label="Responsable" value={values.owner_user_id} onChange={(value) => set("owner_user_id", value)} />
+      <UserSelect label="Owner" value={values.owner_user_id} onChange={(value) => set("owner_user_id", value)} />
       <div className="md:col-span-2">
-        <Field label="Descripción">
+        <Field label="Description">
           <textarea className={controlClass} rows={3} value={values.description} onChange={(event) => set("description", event.target.value)} />
         </Field>
       </div>
       <div className="md:col-span-2">
-        <Field label="Notas">
+        <Field label="Notes">
           <textarea className={controlClass} rows={2} value={values.notes} onChange={(event) => set("notes", event.target.value)} />
         </Field>
       </div>
       <div className="md:col-span-2">
-        <p className="mb-1 text-sm text-muted">Contactos</p>
+        <p className="mb-1 text-sm text-muted">Contacts</p>
         <ContactChecks contacts={visibleContacts} selected={values.contact_ids} onChange={(ids) => set("contact_ids", ids)} />
       </div>
       <div>
         <Button onClick={save} disabled={saving}>
-          {saving ? "Guardando…" : "Guardar"}
+          {saving ? "Saving…" : "Save"}
         </Button>
       </div>
     </div>

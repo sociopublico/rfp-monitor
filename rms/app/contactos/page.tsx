@@ -25,8 +25,8 @@ const PAGE = 25;
 
 function institutionName(row: Row) {
   const value = row.rms_institutions;
-  if (!value) return "Sin institución";
-  return Array.isArray(value) ? value[0]?.name ?? "Sin institución" : value.name;
+  if (!value) return "No institution";
+  return Array.isArray(value) ? value[0]?.name ?? "No institution" : value.name;
 }
 
 export default function ContactsPage() {
@@ -74,7 +74,7 @@ export default function ContactsPage() {
       }
       let institutionIds: string[] = [];
       if (term) {
-        const found = await getSupabase().from("rms_institutions").select("id").ilike("name", `%${term}%`);
+        const found = await getSupabase().from("rms_institutions").select("id").or(`name.ilike.%${term}%,alias.ilike.%${term}%`);
         institutionIds = (found.data ?? []).map((row) => row.id as string);
       }
       let query = getSupabase()
@@ -125,28 +125,28 @@ export default function ContactsPage() {
 
   return (
     <div>
-      <PageHeader title="Contactos" action={access === "write" ? { href: "/contactos/nueva/", label: "Nuevo" } : undefined} />
+      <PageHeader title="Contacts" action={access === "write" ? { href: "/contactos/nueva/", label: "New" } : undefined} />
       {error ? <Notice>{error}</Notice> : null}
       <div className="mb-4 grid gap-2 md:grid-cols-5">
-        <input className={controlClass} placeholder="Nombre, email o institución" value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
+        <input className={controlClass} placeholder="Name, email, or institution" value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
         <select className={controlClass} value={country} onChange={(event) => { setPage(0); setCountry(event.target.value); }}>
-          <option value="">País</option>
+          <option value="">Country</option>
           {countries.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
         <select className={controlClass} value={tag} onChange={(event) => { setPage(0); setTag(event.target.value); }}>
-          <option value="">Etiqueta</option>
+          <option value="">Tag</option>
           {tags.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
         <select className={controlClass} value={relation} onChange={(event) => { setPage(0); setRelation(event.target.value); }}>
-          <option value="">Relación</option>
+          <option value="">Relationship</option>
           {RELATIONSHIP_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
-          <option value="">Responsable</option>
+          <option value="">Owner</option>
           {members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
         </select>
       </div>
-      {rows.length === 0 ? <Empty>No hay contactos con ese filtro.</Empty> : null}
+      {rows.length === 0 ? <Empty>No contacts match that filter.</Empty> : null}
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
         {rows.map((row) => (
           <li key={row.id}>
@@ -155,7 +155,7 @@ export default function ContactsPage() {
                 <span className="block text-sm font-medium text-ink">{row.full_name}</span>
                 <span className="text-xs text-muted">
                   {institutionName(row)}
-                  {row.last_contact_at ? ` · Último ${formatDate(row.last_contact_at)}` : " · Sin contacto"}
+                  {row.last_contact_at ? ` · Last ${formatDate(row.last_contact_at)}` : " · No contact"}
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2">

@@ -65,19 +65,19 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
   return (
     <section className="mt-8">
       <div className="mb-2 flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-medium text-ink">Etiquetas</h2>
+        <h2 className="text-lg font-medium text-ink">Tags</h2>
         {canWrite ? (
           <button
             type="button"
             className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy"
             onClick={() => setAdding((open) => !open)}
           >
-            Agregar etiqueta
+            Add tag
           </button>
         ) : null}
       </div>
       {error ? <Notice>{error}</Notice> : null}
-      {applied.length === 0 ? <p className="text-sm text-muted">No hay etiquetas de momento.</p> : null}
+      {applied.length === 0 ? <p className="text-sm text-muted">No tags yet.</p> : null}
       <ul className="text-sm">
         {applied.map((tag) => {
           const link = links.find((item) => item.tag_id === tag.id);
@@ -86,7 +86,7 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
               <span>{tag.name}</span>
               {canWrite && link ? (
                 <button type="button" className="shrink-0 text-xs text-danger" onClick={() => remove(link.id)}>
-                  Quitar
+                  Remove
                 </button>
               ) : null}
             </li>
@@ -99,7 +99,7 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
           value=""
           onChange={(event) => add(event.target.value)}
         >
-          <option value="">{available.length === 0 ? "No hay más etiquetas" : "Elegí una etiqueta"}</option>
+          <option value="">{available.length === 0 ? "No more tags" : "Choose a tag"}</option>
           {available.map((tag) => (
             <option key={tag.id} value={tag.id}>
               {tag.name}

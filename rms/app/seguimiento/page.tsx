@@ -24,11 +24,11 @@ type Row = FollowupLink & {
 };
 
 const VIEWS = [
-  ["hoy", "Hoy"],
-  ["proximos", "Próximos"],
-  ["vencidas", "Vencidas"],
-  ["completadas", "Completadas"],
-  ["todas", "Todas"],
+  ["hoy", "Today"],
+  ["proximos", "Upcoming"],
+  ["vencidas", "Overdue"],
+  ["completadas", "Completed"],
+  ["todas", "All"],
 ] as const;
 
 type View = (typeof VIEWS)[number][0];
@@ -101,10 +101,10 @@ function Followups() {
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-medium text-ink">Seguimiento</h1>
+        <h1 className="text-2xl font-medium text-ink">Follow-ups</h1>
         {access === "write" ? (
           <Button variant={creating ? "ghost" : "primary"} onClick={() => setCreating((open) => !open)}>
-            {creating ? "Cerrar" : "Nuevo seguimiento"}
+            {creating ? "Close" : "New follow-up"}
           </Button>
         ) : null}
       </div>
@@ -135,7 +135,7 @@ function Followups() {
           />
         </div>
       ) : null}
-      {visible.length === 0 ? <Empty>No hay seguimientos en esta vista.</Empty> : null}
+      {visible.length === 0 ? <Empty>No follow-ups in this view.</Empty> : null}
       <ul className="space-y-2">
         {visible.map((row) => {
           const target = followupTarget(row);
@@ -147,7 +147,7 @@ function Followups() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink">{row.title}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                    {row.priority === "high" ? <Chip tone="orange">Alta</Chip> : null}
+                    {row.priority === "high" ? <Chip tone="orange">High</Chip> : null}
                     <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
                     <span className="text-muted">
                       {labelOf(FOLLOWUP_TYPES, row.task_type)} · {memberLabel(members, row.assigned_to)}
@@ -162,9 +162,9 @@ function Followups() {
                 </div>
                 {access === "write" ? (
                   <div className="flex flex-wrap items-start gap-2">
-                    {actionable ? <Button onClick={() => run(completeFollowup(row.id))}>Completar</Button> : null}
+                    {actionable ? <Button onClick={() => run(completeFollowup(row.id))}>Complete</Button> : null}
                     <Button variant="ghost" onClick={() => setMenu(menu === row.id ? null : row.id)}>
-                      Más
+                      More
                     </Button>
                   </div>
                 ) : (
@@ -176,7 +176,7 @@ function Followups() {
                   <select
                     className={`${controlClass} max-w-40`}
                     value={row.status}
-                    aria-label="Estado"
+                    aria-label="Status"
                     onChange={(event) => run(setFollowupStatus(row.id, event.target.value))}
                   >
                     {FOLLOWUP_STATUS.map(([key, label]) => (
@@ -186,7 +186,7 @@ function Followups() {
                     ))}
                   </select>
                   <Button variant="ghost" onClick={() => run(postponeFollowup(row.id, row.due_at))}>
-                    Posponer 7 días
+                    Postpone 7 days
                   </Button>
                   <Button
                     variant="ghost"
@@ -200,7 +200,7 @@ function Followups() {
                       setMenu(null);
                     }}
                   >
-                    Editar
+                    Edit
                   </Button>
                 </div>
               ) : null}
@@ -227,7 +227,7 @@ function Followups() {
                       setTick((value) => value + 1);
                     }}
                   >
-                    Guardar
+                    Save
                   </Button>
                 </div>
               ) : null}
@@ -241,7 +241,7 @@ function Followups() {
 
 export default function FollowupsPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
       <Followups />
     </Suspense>
   );

@@ -1,47 +1,49 @@
 export const IMPORT_FIELDS = [
-  ["institution_name", "Institución"],
-  ["website", "Sitio web"],
-  ["country", "País"],
-  ["city", "Ciudad"],
-  ["institution_type", "Tipo"],
+  ["institution_name", "Institution"],
+  ["website", "Website"],
+  ["country", "Country"],
+  ["city", "City"],
+  ["institution_type", "Type"],
   ["sector", "Sector"],
-  ["institution_notes", "Notas"],
-  ["rfp_url", "URL de RFPs"],
-  ["rfp_watch", "Tiene sitio RFPs"],
-  ["contact_first_name", "Nombre"],
-  ["contact_last_name", "Apellido"],
+  ["institution_notes", "Notes"],
+  ["rfp_url", "RFP URL"],
+  ["rfp_watch", "Has an RFP site"],
+  ["contact_first_name", "First name"],
+  ["contact_last_name", "Last name"],
   ["contact_email", "Email"],
-  ["contact_phone", "Teléfono"],
-  ["contact_job", "Cargo"],
-  ["proposal_title", "Propuesta"],
-  ["proposal_amount", "Monto"],
-  ["proposal_currency", "Moneda"],
-  ["proposal_date", "Fecha de propuesta"],
-  ["proposal_notes", "Notas de propuesta"],
+  ["contact_phone", "Phone"],
+  ["contact_job", "Job title"],
+  ["proposal_title", "Proposal"],
+  ["proposal_amount", "Amount"],
+  ["proposal_currency", "Currency"],
+  ["proposal_date", "Proposal date"],
+  ["proposal_notes", "Proposal notes"],
 ] as const;
 
 export type ImportField = (typeof IMPORT_FIELDS)[number][0];
 
 const GUESSES: [RegExp, ImportField][] = [
-  [/tiene sitio/i, "rfp_watch"],
+  [/tiene sitio|has an rfp site|rfp site/i, "rfp_watch"],
   [/^link$/i, "rfp_url"],
-  [/mail|correo/i, "contact_email"],
-  [/apellido/i, "contact_last_name"],
+  [/mail|correo|e-?mail/i, "contact_email"],
+  [/apellido|last name|surname/i, "contact_last_name"],
   [/tel[eé]fono|phone/i, "contact_phone"],
-  [/cargo|puesto/i, "contact_job"],
-  [/propuesta/i, "proposal_title"],
+  [/cargo|puesto|job title|position/i, "contact_job"],
+  [/fecha de propuesta|proposal date/i, "proposal_date"],
+  [/notas de propuesta|proposal notes/i, "proposal_notes"],
+  [/propuesta|proposal/i, "proposal_title"],
   [/monto|amount/i, "proposal_amount"],
   [/moneda|currency/i, "proposal_currency"],
   [/pa[ií]s|country/i, "country"],
   [/ciudad|city/i, "city"],
   [/sector/i, "sector"],
-  [/tipo/i, "institution_type"],
-  [/nota|comentario/i, "institution_notes"],
+  [/tipo|type/i, "institution_type"],
+  [/nota|comentario|notes|comment/i, "institution_notes"],
   [/web|website/i, "website"],
   [/url/i, "rfp_url"],
   [/instituc|organiz|organi/i, "institution_name"],
-  [/^nombre$/i, "institution_name"],
-  [/contacto|persona/i, "contact_first_name"],
+  [/^nombre$|^name$/i, "institution_name"],
+  [/contacto|persona|first name|contact/i, "contact_first_name"],
 ];
 
 export function guessField(header: string): ImportField | "" {
@@ -140,9 +142,9 @@ export function buildImportPlan(
     if (!key && wantsChild) {
       items.push({
         kind: "institution",
-        label: `Fila ${rowNumber}`,
+        label: `Row ${rowNumber}`,
         create: false,
-        reason: "Falta el nombre de la institución.",
+        reason: "Institution name is missing.",
         rowNumber,
         payload: {},
       });
@@ -158,7 +160,7 @@ export function buildImportPlan(
           kind: "institution",
           label: name,
           create: true,
-          reason: "Nueva",
+          reason: "New",
           rowNumber,
           payload: {
             name,
@@ -175,7 +177,7 @@ export function buildImportPlan(
           kind: "institution",
           label: name,
           create: false,
-          reason: "Ya existe. No se modifica.",
+          reason: "Already exists. Left unchanged.",
           rowNumber,
           payload: { name },
         });
@@ -186,20 +188,20 @@ export function buildImportPlan(
     if (url) {
       const watchRaw = (mapped.rfp_watch ?? "").trim();
       const watch = watchRaw ? normalizeWatch(watchRaw) : "si";
-      let reason = "Nuevo sitio";
+      let reason = "New site";
       let create = true;
       if (!/^https?:\/\//i.test(url)) {
         create = false;
-        reason = "La URL tiene que empezar con http:// o https://.";
+        reason = "The URL must start with http:// or https://.";
       } else if (!watch) {
         create = false;
-        reason = "El valor de 'Tiene sitio RFPs' tiene que ser SI, OTRO o NO.";
+        reason = "“Has an RFP site” must be YES, OTHER, or NO.";
       } else if (seenUrls.has(url)) {
         create = false;
-        reason = "Esa URL ya está cargada.";
+        reason = "That URL is already saved.";
       } else if (!key) {
         create = false;
-        reason = "Sin institución no se puede guardar el sitio.";
+        reason = "A site needs an institution.";
       } else {
         seenUrls.add(url);
       }
@@ -220,7 +222,7 @@ export function buildImportPlan(
         kind: "source",
         label: mapped.rfp_watch ?? "",
         create: false,
-        reason: "El valor de 'Tiene sitio RFPs' tiene que ser SI, OTRO o NO.",
+        reason: "“Has an RFP site” must be YES, OTHER, or NO.",
         rowNumber,
         payload: {},
       });
@@ -229,19 +231,19 @@ export function buildImportPlan(
     if (email || first) {
       const contactKey = `${key}|${normalizeName(`${first} ${last}`)}`;
       let create = true;
-      let reason = "Nuevo contacto";
+      let reason = "New contact";
       if (email && !email.includes("@")) {
         create = false;
-        reason = "El email no parece válido.";
+        reason = "That email does not look valid.";
       } else if (email && seenEmails.has(email)) {
         create = false;
-        reason = "Ese email ya existe. No se modifica.";
+        reason = "That email already exists. Left unchanged.";
       } else if (!email && first && seenContacts.has(contactKey)) {
         create = false;
-        reason = "Ya hay un contacto con ese nombre en la institución.";
+        reason = "A contact with that name already exists at the institution.";
       } else if (!key && !email) {
         create = false;
-        reason = "Sin institución ni email no se puede ubicar el contacto.";
+        reason = "A contact needs an institution or an email.";
       } else {
         if (email) seenEmails.add(email);
         if (first) seenContacts.add(contactKey);
@@ -270,19 +272,19 @@ export function buildImportPlan(
         ? amountRaw.replace(/\./g, "").replace(",", ".").replace(/[^\d.]/g, "")
         : amountRaw.replace(/[^\d.]/g, "");
       let create = true;
-      let reason = "Nueva propuesta";
+      let reason = "New proposal";
       if (!key) {
         create = false;
-        reason = "La propuesta necesita una institución.";
+        reason = "A proposal needs an institution.";
       } else if (amount && Number.isNaN(Number(amount))) {
         create = false;
-        reason = "El monto no es un número.";
+        reason = "Amount is not a number.";
       } else if ((mapped.proposal_date ?? "").trim() && !parseLooseDate(mapped.proposal_date ?? "")) {
         create = false;
-        reason = "No pude leer la fecha. Usá AAAA-MM-DD o DD/MM/AAAA.";
+        reason = "Could not read the date. Use YYYY-MM-DD or DD/MM/YYYY.";
       } else if (seenProposals.has(proposalKey)) {
         create = false;
-        reason = "Ya hay una propuesta con ese título para la institución.";
+        reason = "A proposal with that title already exists for the institution.";
       } else {
         seenProposals.add(proposalKey);
       }

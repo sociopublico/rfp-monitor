@@ -10,6 +10,7 @@ import { getSupabase } from "@/lib/supabase";
 export type InstitutionValues = {
   id?: string;
   name: string;
+  alias: string;
   website: string;
   country: string;
   city: string;
@@ -23,6 +24,7 @@ export type InstitutionValues = {
 
 export const emptyInstitution: InstitutionValues = {
   name: "",
+  alias: "",
   website: "",
   country: "",
   city: "",
@@ -47,12 +49,13 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
   async function save() {
     setError(null);
     if (!values.name.trim()) {
-      setError("Falta el nombre.");
+      setError("Name is required.");
       return;
     }
     setSaving(true);
     const payload = {
       name: values.name.trim(),
+      alias: values.alias.trim() || null,
       website: values.website.trim() || null,
       country: values.country.trim() || null,
       city: values.city.trim() || null,
@@ -68,7 +71,7 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
       : await getSupabase().from("rms_institutions").insert(payload).select("id").single();
     setSaving(false);
     if (result.error || !result.data) {
-      setError(result.error?.message ?? "No se pudo guardar.");
+      setError(result.error?.message ?? "Could not save.");
       return;
     }
     router.push(`/instituciones/ficha/?id=${result.data.id}`);
@@ -81,25 +84,28 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
           <Notice>{error}</Notice>
         </div>
       ) : null}
-      <Field label="Nombre">
+      <Field label="Name">
         <input className={controlClass} value={values.name} onChange={(event) => set("name", event.target.value)} />
       </Field>
-      <Field label="Sitio web">
+      <Field label="Alias">
+        <input className={controlClass} value={values.alias} onChange={(event) => set("alias", event.target.value)} placeholder="Acronym or short name" />
+      </Field>
+      <Field label="Website">
         <input className={controlClass} value={values.website} onChange={(event) => set("website", event.target.value)} />
       </Field>
-      <Field label="País">
+      <Field label="Country">
         <input className={controlClass} value={values.country} onChange={(event) => set("country", event.target.value)} />
       </Field>
-      <Field label="Ciudad">
+      <Field label="City">
         <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
       </Field>
-      <Field label="Tipo">
-        <input className={controlClass} value={values.institution_type} onChange={(event) => set("institution_type", event.target.value)} placeholder="Fundación, empresa, organismo…" />
+      <Field label="Type">
+        <input className={controlClass} value={values.institution_type} onChange={(event) => set("institution_type", event.target.value)} placeholder="Foundation, company, agency…" />
       </Field>
       <Field label="Sector">
         <input className={controlClass} value={values.sector} onChange={(event) => set("sector", event.target.value)} />
       </Field>
-      <Field label="Estado">
+      <Field label="Status">
         <select className={controlClass} value={values.status} onChange={(event) => set("status", event.target.value)}>
           {INSTITUTION_STATUS.map(([key, label]) => (
             <option key={key} value={key}>
@@ -108,20 +114,20 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
           ))}
         </select>
       </Field>
-      <UserSelect label="Responsable" value={values.owner_user_id} onChange={(value) => set("owner_user_id", value)} />
+      <UserSelect label="Owner" value={values.owner_user_id} onChange={(value) => set("owner_user_id", value)} />
       <div className="md:col-span-2">
-        <Field label="Descripción">
+        <Field label="Description">
           <textarea className={controlClass} rows={3} value={values.description} onChange={(event) => set("description", event.target.value)} />
         </Field>
       </div>
       <div className="md:col-span-2">
-        <Field label="Notas">
+        <Field label="Notes">
           <textarea className={controlClass} rows={3} value={values.notes} onChange={(event) => set("notes", event.target.value)} />
         </Field>
       </div>
       <div>
         <Button onClick={save} disabled={saving}>
-          {saving ? "Guardando…" : "Guardar"}
+          {saving ? "Saving…" : "Save"}
         </Button>
       </div>
     </div>

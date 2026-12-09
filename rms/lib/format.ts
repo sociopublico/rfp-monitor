@@ -2,7 +2,7 @@ export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
   const date = value.length <= 10 ? new Date(`${value}T12:00:00`) : new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+  return date.toLocaleDateString("en-US", { timeZone: "America/Argentina/Buenos_Aires" });
 }
 
 export function todayKey() {
@@ -38,14 +38,14 @@ export function dueTextClass(tone: DueTone) {
 }
 
 export function relativeDue(value: string | null | undefined, today = todayKey()) {
-  if (!value) return "Sin fecha";
+  if (!value) return "No date";
   const key = dateKey(value);
   const days = Math.round((Date.parse(`${key}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000);
-  if (days === 0) return "Hoy";
-  if (days === 1) return "Mañana";
-  if (days === -1) return "Vencido ayer";
-  if (days < 0) return `Vencido hace ${-days} días`;
-  return `En ${days} días`;
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Overdue yesterday";
+  if (days < 0) return `${-days} days overdue`;
+  return `In ${days} days`;
 }
 
 export function plusDays(iso: string | null, days: number) {
@@ -56,14 +56,14 @@ export function plusDays(iso: string | null, days: number) {
 
 export function memberLabel(members: { id: string; email: string | null }[], id: string | null | undefined) {
   if (!id) return "—";
-  return members.find((member) => member.id === id)?.email ?? "alguien del equipo";
+  return members.find((member) => member.id === id)?.email ?? "someone on the team";
 }
 
 export function money(amount: number | string | null | undefined, currency: string | null | undefined) {
   if (amount === null || amount === undefined || amount === "") return "—";
   const number = typeof amount === "number" ? amount : Number(amount);
   if (Number.isNaN(number)) return "—";
-  return `${currency ?? ""} ${number.toLocaleString("es-AR")}`.trim();
+  return `${currency ?? ""} ${number.toLocaleString("en-US")}`.trim();
 }
 
 export function likeTerm(raw: string) {

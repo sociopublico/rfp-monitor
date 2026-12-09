@@ -17,10 +17,10 @@ export const FOLLOWUP_LINK_SELECT =
 
 export function followupTarget(row: FollowupLink): { href: string; label: string } | null {
   const contact = one(row.rms_contacts)?.full_name;
-  if (row.contact_id) return { href: `/contactos/ficha/?id=${row.contact_id}`, label: contact || "Contacto" };
+  if (row.contact_id) return { href: `/contactos/ficha/?id=${row.contact_id}`, label: contact || "Contact" };
   const proposal = one(row.rms_proposals)?.title;
-  if (row.proposal_id) return { href: `/propuestas/ficha/?id=${row.proposal_id}`, label: proposal || "Propuesta" };
+  if (row.proposal_id) return { href: `/propuestas/ficha/?id=${row.proposal_id}`, label: proposal || "Proposal" };
   const institution = one(row.rms_institutions)?.name;
-  if (row.institution_id) return { href: `/instituciones/ficha/?id=${row.institution_id}`, label: institution || "Institución" };
+  if (row.institution_id) return { href: `/instituciones/ficha/?id=${row.institution_id}`, label: institution || "Institution" };
   return null;
 }

@@ -160,18 +160,19 @@ function Ficha() {
     router.push("/instituciones/");
   }
 
-  if (!id) return <Notice>Falta el id de la institución.</Notice>;
+  if (!id) return <Notice>Missing institution id.</Notice>;
   if (error) return <Notice>{error}</Notice>;
-  if (!institution) return <p className="text-sm text-muted">Cargando…</p>;
+  if (!institution) return <p className="text-sm text-muted">Loading…</p>;
 
   if (editing) {
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Volver a la ficha</button>
+        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Back to details</button>
         <InstitutionForm
           initial={{
             id: institution.id,
             name: institution.name,
+            alias: institution.alias ?? "",
             website: institution.website ?? "",
             country: institution.country ?? "",
             city: institution.city ?? "",
@@ -186,14 +187,14 @@ function Ficha() {
         <section className="mt-10 border-t border-line pt-6">
           {confirmingDelete ? (
             <div>
-              <p className="text-sm text-muted">Se elimina esta institución y sus sitios de RFP. No se puede deshacer.</p>
+              <p className="text-sm text-muted">This deletes this institution and its RFP sites. This cannot be undone.</p>
               <div className="mt-3 flex gap-2">
-                <Button variant="danger" onClick={remove}>Sí, eliminar</Button>
-                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancelar</Button>
+                <Button variant="danger" onClick={remove}>Yes, delete</Button>
+                <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
               </div>
             </div>
           ) : (
-            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Eliminar institución</Button>
+            <Button variant="danger" onClick={() => setConfirmingDelete(true)}>Delete institution</Button>
           )}
         </section>
       </div>
@@ -205,6 +206,7 @@ function Ficha() {
       <div className="mb-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-medium text-ink">{institution.name}</h1>
+          {institution.alias ? <p className="mt-1 text-sm text-muted">{institution.alias}</p> : null}
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
             <InstitutionChip status={institution.status} />
             <span>{memberLabel(members, institution.owner_user_id)}</span>
@@ -213,8 +215,8 @@ function Ficha() {
         {canWrite ? (
           <button
             type="button"
-            aria-label="Editar"
-            title="Editar"
+            aria-label="Edit"
+            title="Edit"
             onClick={() => setEditing(true)}
             className="shrink-0 rounded-lg p-2 text-muted hover:bg-canvas hover:text-navy"
           >
@@ -226,9 +228,9 @@ function Ficha() {
         ) : null}
       </div>
       <div className="grid gap-2 text-sm text-navy md:grid-cols-2">
-        <p>Web: {institution.website ? <a className="text-cyan" href={institution.website}>{institution.website}</a> : "—"}</p>
-        <p>Lugar: {[institution.city, institution.country].filter(Boolean).join(", ") || "—"}</p>
-        <p>Tipo: {institution.institution_type || "—"}</p>
+        <p>Website: {institution.website ? <a className="text-cyan" href={institution.website}>{institution.website}</a> : "—"}</p>
+        <p>Location: {[institution.city, institution.country].filter(Boolean).join(", ") || "—"}</p>
+        <p>Type: {institution.institution_type || "—"}</p>
         <p>Sector: {institution.sector || "—"}</p>
       </div>
       {institution.description ? <p className="mt-3 text-sm">{institution.description}</p> : null}
@@ -236,13 +238,13 @@ function Ficha() {
       <TagsSection institutionId={id} />
 
       <section className="mt-8">
-        <h2 className="mb-3 text-lg font-medium text-ink">Personas</h2>
+        <h2 className="mb-3 text-lg font-medium text-ink">People</h2>
         {contacts.length === 0 ? (
           <Empty>
-            <p>No hay personas en esta institución.</p>
+            <p>No people at this institution.</p>
             {canWrite ? (
               <Link href={`/contactos/nueva/?institucion=${id}`} className="mt-2 inline-block text-sm font-medium text-cyan">
-                Nuevo contacto
+                New contact
               </Link>
             ) : null}
           </Empty>
@@ -257,13 +259,13 @@ function Ficha() {
                     <span>
                       <span className="block text-sm font-medium text-ink">{contact.full_name}</span>
                       <span className="text-xs text-muted">
-                        {contact.job_title || "Sin cargo"}
-                        {contact.last_contact_at ? ` · Último ${formatDate(contact.last_contact_at)}` : " · Sin contacto"}
+                        {contact.job_title || "No job title"}
+                        {contact.last_contact_at ? ` · Last ${formatDate(contact.last_contact_at)}` : " · No contact"}
                       </span>
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
                       {contact.relationship_status ? <RelationshipChip status={contact.relationship_status} /> : null}
-                      <span className={`text-xs ${dueTextClass(tone)}`}>{next ? relativeDue(next.due_at) : "Sin seguimiento"}</span>
+                      <span className={`text-xs ${dueTextClass(tone)}`}>{next ? relativeDue(next.due_at) : "No follow-up"}</span>
                     </span>
                   </Link>
                 </li>
@@ -278,10 +280,10 @@ function Ficha() {
           value={tab}
           onChange={setTab}
           tabs={[
-            { id: "actividad", label: "Actividad", count: interactions.length },
-            { id: "propuestas", label: "Propuestas", count: proposals.length },
-            { id: "monitoreo", label: "Monitoreo", count: sources.length + findings.length },
-            { id: "documentos", label: "Documentos" },
+            { id: "actividad", label: "Activity", count: interactions.length },
+            { id: "propuestas", label: "Proposals", count: proposals.length },
+            { id: "monitoreo", label: "Monitoring", count: sources.length + findings.length },
+            { id: "documentos", label: "Documents" },
           ]}
         />
         {tab === "actividad" ? (
@@ -303,19 +305,19 @@ function Ficha() {
             />
             <section>
               <div className="mb-2 flex flex-wrap items-center gap-3">
-                <h2 className="text-lg font-medium">Seguimientos</h2>
+                <h2 className="text-lg font-medium">Follow-ups</h2>
                 {canWrite && followups.length > 0 ? (
                   <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingFollowup((open) => !open)}>
-                    Nuevo seguimiento
+                    New follow-up
                   </button>
                 ) : null}
               </div>
               {followups.length === 0 ? (
                 <Empty>
-                  <p>No hay seguimientos.</p>
+                  <p>No follow-ups.</p>
                   {canWrite ? (
                     <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFollowup(true)}>
-                      Nuevo seguimiento
+                      New follow-up
                     </button>
                   ) : null}
                 </Empty>
@@ -348,10 +350,10 @@ function Ficha() {
           <section>
             {proposals.length === 0 ? (
               <Empty>
-                <p>No hay propuestas.</p>
+                <p>No proposals.</p>
                 {canWrite ? (
                   <Link href={`/propuestas/nueva/?institucion=${id}`} className="mt-2 inline-block text-sm font-medium text-cyan">
-                    Agregar propuesta
+                    Add proposal
                   </Link>
                 ) : null}
               </Empty>
@@ -359,7 +361,7 @@ function Ficha() {
               <div className="mb-3">
                 {canWrite ? (
                   <Link href={`/propuestas/nueva/?institucion=${id}`} className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy">
-                    Agregar propuesta
+                    Add proposal
                   </Link>
                 ) : null}
               </div>
@@ -378,19 +380,19 @@ function Ficha() {
           <div className="space-y-8">
       <section>
         <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Sitios de RFPs</h2>
+          <h2 className="text-lg font-medium">RFP sites</h2>
           {canWrite && sources.length > 0 ? (
             <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingSource((open) => !open)}>
-              Agregar sitio
+              Add site
             </button>
           ) : null}
         </div>
         {sources.length === 0 ? (
           <Empty>
-            <p>No hay sitios.</p>
+            <p>No sites.</p>
             {canWrite ? (
               <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingSource(true)}>
-                Agregar sitio
+                Add site
               </button>
             ) : null}
           </Empty>
@@ -412,31 +414,31 @@ function Ficha() {
         {canWrite && addingSource ? (
           <div className="mt-3 flex flex-wrap items-end gap-2">
             <input className={`${controlClass} max-w-lg`} placeholder="https://..." value={url} onChange={(event) => setUrl(event.target.value)} />
-            <Field label="Tiene sitio RFPs">
+            <Field label="Has an RFP site">
               <select className={controlClass} value={watch} onChange={(event) => setWatch(event.target.value)}>
                 {WATCH_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select>
             </Field>
-            <Button onClick={addSource}>Guardar sitio</Button>
+            <Button onClick={addSource}>Save site</Button>
           </div>
         ) : null}
       </section>
 
       <section className="mt-8">
         <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Posibles RFPs</h2>
+          <h2 className="text-lg font-medium">Possible RFPs</h2>
           {canWrite && findings.length > 0 ? (
             <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFinding((open) => !open)}>
-              Agregar hallazgo
+              Add finding
             </button>
           ) : null}
         </div>
         {findings.length === 0 ? (
           <Empty>
-            <p>No hay hallazgos.</p>
+            <p>No findings.</p>
             {canWrite ? (
               <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFinding(true)}>
-                Agregar hallazgo
+                Add finding
               </button>
             ) : null}
           </Empty>
@@ -445,20 +447,20 @@ function Ficha() {
           {findings.map((finding) => (
             <li key={finding.id} className="text-sm">
               {finding.title} · {labelOf(FINDING_STATUS, finding.finding_status)}
-              {finding.url ? <a className="ml-2 text-cyan" href={finding.url}>abrir</a> : null}
+              {finding.url ? <a className="ml-2 text-cyan" href={finding.url}>open</a> : null}
             </li>
           ))}
         </ul>
         {canWrite && addingFinding ? (
           <div className="mt-3 flex flex-wrap items-end gap-2">
-            <input className={`${controlClass} max-w-sm`} placeholder="Título" value={findingTitle} onChange={(event) => setFindingTitle(event.target.value)} />
-            <Field label="Sitio">
+            <input className={`${controlClass} max-w-sm`} placeholder="Title" value={findingTitle} onChange={(event) => setFindingTitle(event.target.value)} />
+            <Field label="Site">
               <select className={controlClass} value={findingSource} onChange={(event) => setFindingSource(event.target.value)}>
-                <option value="">Sin sitio</option>
+                <option value="">No site</option>
                 {sources.map((source) => <option key={source.id} value={source.id}>{source.url}</option>)}
               </select>
             </Field>
-            <Button onClick={addFinding}>Guardar hallazgo</Button>
+            <Button onClick={addFinding}>Save finding</Button>
           </div>
         ) : null}
       </section>
@@ -472,7 +474,7 @@ function Ficha() {
 
 export default function InstitutionFichaPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
       <Ficha />
     </Suspense>
   );

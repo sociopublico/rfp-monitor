@@ -9,7 +9,7 @@ function NewContact() {
   const institution = useSearchParams().get("institucion") ?? "";
   return (
     <div>
-      <PageHeader title="Nuevo contacto" />
+      <PageHeader title="New contact" />
       <ContactForm initial={{ ...emptyContact, institution_id: institution }} />
     </div>
   );
@@ -17,7 +17,7 @@ function NewContact() {
 
 export default function NewContactPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Cargando…</p>}>
+    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
       <NewContact />
     </Suspense>
   );

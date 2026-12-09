@@ -33,14 +33,14 @@ export default function LoginPage() {
     <div className="flex min-h-full items-center justify-center px-6 py-16">
       <div className="w-full max-w-md rounded-3xl border border-line bg-paper p-10">
         <h1 className="text-2xl font-medium tracking-tight text-ink">RFP Socio Monitor</h1>
-        <p className="mt-2 text-sm text-muted">Entrá con tu cuenta Google de @sociopublico.com.</p>
+        <p className="mt-2 text-sm text-muted">Sign in with your @sociopublico.com Google account.</p>
         {error ? (
           <div className="mt-4">
             <Notice>{error}</Notice>
           </div>
         ) : null}
         <div className="mt-8">
-          <Button onClick={signIn}>Entrar con Google</Button>
+          <Button onClick={signIn}>Sign in with Google</Button>
         </div>
       </div>
     </div>
