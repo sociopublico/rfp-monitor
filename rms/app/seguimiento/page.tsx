@@ -132,6 +132,7 @@ function Followups() {
               setCreating(false);
               setTick((value) => value + 1);
             }}
+            onCancel={() => setCreating(false)}
           />
         </div>
       ) : null}

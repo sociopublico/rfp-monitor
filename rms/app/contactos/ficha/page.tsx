@@ -373,6 +373,7 @@ function Ficha() {
                       setAddingFollowup(false);
                       load();
                     }}
+                    onCancel={() => setAddingFollowup(false)}
                   />
                 </div>
               ) : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
 import { FOLLOWUP_TYPES, PRIORITIES } from "@/lib/options";
@@ -12,13 +12,16 @@ export function FollowupForm({
   contactId,
   proposalId,
   onSaved,
+  onCancel,
 }: {
   institutionId?: string | null;
   contactId?: string | null;
   proposalId?: string | null;
   onSaved: () => void;
+  onCancel: () => void;
 }) {
   const { user } = useSession();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [title, setTitle] = useState("");
   const [taskType, setTaskType] = useState("follow_up");
   const [due, setDue] = useState("");
@@ -26,6 +29,15 @@ export function FollowupForm({
   const [assignedTo, setAssignedTo] = useState(user?.id ?? "");
   const [description, setDescription] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    const frame = requestAnimationFrame(() => {
+      node.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
 
   async function save() {
     setError(null);
@@ -55,7 +67,7 @@ export function FollowupForm({
   }
 
   return (
-    <div className="grid gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
+    <div ref={rootRef} className="grid scroll-mt-6 gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
       {error ? (
         <div className="md:col-span-2">
           <Notice>{error}</Notice>
@@ -89,8 +101,9 @@ export function FollowupForm({
       <Field label="Description">
         <input className={controlClass} value={description} onChange={(event) => setDescription(event.target.value)} />
       </Field>
-      <div className="md:col-span-2">
+      <div className="flex flex-wrap gap-2 md:col-span-2">
         <Button onClick={save}>Create follow-up</Button>
+        <Button variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>
     </div>
   );
