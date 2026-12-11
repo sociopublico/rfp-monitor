@@ -40,6 +40,7 @@ type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
 type Interaction = { id: string; title: string; interaction_date: string; interaction_type: string };
 type Followup = { id: string; title: string; due_at: string | null; status: string };
+type Area = { id: string; name: string };
 
 function Ficha() {
   const params = useSearchParams();
@@ -53,6 +54,7 @@ function Ficha() {
   const [addingFinding, setAddingFinding] = useState(false);
   const [addingInteraction, setAddingInteraction] = useState(false);
   const [addingFollowup, setAddingFollowup] = useState(false);
+  const [addingArea, setAddingArea] = useState(false);
   const [tab, setTab] = useState("actividad");
   const [nextByPerson, setNextByPerson] = useState<Record<string, NextFollow>>({});
   const [institution, setInstitution] = useState<Institution | null>(null);
@@ -62,7 +64,10 @@ function Ficha() {
   const [proposals, setProposals] = useState<Proposal[]>([]);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [followups, setFollowups] = useState<Followup[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [areaError, setAreaError] = useState<string | null>(null);
+  const [areaName, setAreaName] = useState("");
   const [url, setUrl] = useState("");
   const [watch, setWatch] = useState("si");
   const [findingTitle, setFindingTitle] = useState("");
@@ -70,7 +75,7 @@ function Ficha() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    const [inst, sourceRows, findingRows, contactRows, proposalRows, interactionRows, followupRows] = await Promise.all([
+    const [inst, sourceRows, findingRows, contactRows, proposalRows, interactionRows, followupRows, areaRows] = await Promise.all([
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
@@ -78,8 +83,9 @@ function Ficha() {
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
       getSupabase().from("rms_interactions").select("id,title,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
       getSupabase().from("rms_followups").select("id,title,due_at,status").eq("institution_id", id).order("due_at"),
+      getSupabase().from("rms_areas").select("id,name").eq("institution_id", id).order("name"),
     ]);
-    const failure = [inst, sourceRows, findingRows, contactRows, proposalRows, interactionRows, followupRows].find((item) => item.error);
+    const failure = [inst, sourceRows, findingRows, contactRows, proposalRows, interactionRows, followupRows, areaRows].find((item) => item.error);
     if (failure?.error) throw new Error(failure.error.message);
     setInstitution(inst.data as Institution | null);
     setSources((sourceRows.data ?? []) as Source[]);
@@ -106,11 +112,38 @@ function Ficha() {
     setProposals((proposalRows.data ?? []) as Proposal[]);
     setInteractions((interactionRows.data ?? []) as Interaction[]);
     setFollowups((followupRows.data ?? []) as Followup[]);
+    setAreas((areaRows.data ?? []) as Area[]);
   }, [id]);
 
   useEffect(() => {
     load().catch((reason: Error) => setError(reason.message));
   }, [load]);
+
+  async function addArea() {
+    if (!id || !areaName.trim()) return;
+    setAreaError(null);
+    const result = await getSupabase().from("rms_areas").insert({
+      institution_id: id,
+      name: areaName.trim(),
+    });
+    if (result.error) {
+      setAreaError(result.error.code === "23505" ? "That area already exists." : result.error.message);
+      return;
+    }
+    setAreaName("");
+    setAddingArea(false);
+    await load();
+  }
+
+  async function removeArea(areaId: string) {
+    setAreaError(null);
+    const result = await getSupabase().from("rms_areas").delete().eq("id", areaId);
+    if (result.error) {
+      setAreaError(result.error.message);
+      return;
+    }
+    await load();
+  }
 
   async function addSource() {
     if (!id || !url.trim()) return;
@@ -174,8 +207,6 @@ function Ficha() {
             name: institution.name,
             alias: institution.alias ?? "",
             website: institution.website ?? "",
-            country: institution.country ?? "",
-            city: institution.city ?? "",
             institution_type: institution.institution_type ?? "",
             sector: institution.sector ?? "",
             description: institution.description ?? "",
@@ -229,13 +260,52 @@ function Ficha() {
       </div>
       <div className="grid gap-2 text-sm text-navy md:grid-cols-2">
         <p>Website: {institution.website ? <a className="text-cyan" href={institution.website}>{institution.website}</a> : "—"}</p>
-        <p>Location: {[institution.city, institution.country].filter(Boolean).join(", ") || "—"}</p>
         <p>Type: {institution.institution_type || "—"}</p>
         <p>Sector: {institution.sector || "—"}</p>
       </div>
       {institution.description ? <p className="mt-3 text-sm">{institution.description}</p> : null}
       {institution.notes ? <p className="mt-2 text-sm text-muted">{institution.notes}</p> : null}
       <TagsSection institutionId={id} />
+
+      <section className="mt-8">
+        <div className="mb-2 flex flex-wrap items-center gap-3">
+          <h2 className="text-lg font-medium text-ink">Areas</h2>
+          {canWrite ? (
+            <button
+              type="button"
+              className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy"
+              onClick={() => setAddingArea((open) => !open)}
+            >
+              Add area
+            </button>
+          ) : null}
+        </div>
+        {areaError ? <Notice>{areaError}</Notice> : null}
+        {areas.length === 0 ? <p className="text-sm text-muted">No areas yet.</p> : null}
+        <ul className="text-sm">
+          {areas.map((area) => (
+            <li key={area.id} className="flex items-center justify-between gap-3 py-1">
+              <span>{area.name}</span>
+              {canWrite ? (
+                <button type="button" className="shrink-0 text-xs text-danger" onClick={() => removeArea(area.id)}>
+                  Remove
+                </button>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {canWrite && addingArea ? (
+          <div className="mt-3 flex flex-wrap items-end gap-2">
+            <input
+              className={`${controlClass} max-w-sm`}
+              placeholder="Area name"
+              value={areaName}
+              onChange={(event) => setAreaName(event.target.value)}
+            />
+            <Button onClick={addArea}>Save area</Button>
+          </div>
+        ) : null}
+      </section>
 
       <section className="mt-8">
         <h2 className="mb-3 text-lg font-medium text-ink">People</h2>

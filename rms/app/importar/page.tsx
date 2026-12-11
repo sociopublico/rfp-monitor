@@ -108,8 +108,6 @@ export default function ImportPage() {
         const result = await supabase.from("rms_institutions").insert({
           name: item.payload.name,
           website: item.payload.website,
-          country: item.payload.country,
-          city: item.payload.city,
           institution_type: item.payload.institution_type,
           sector: item.payload.sector,
           notes: item.payload.notes,

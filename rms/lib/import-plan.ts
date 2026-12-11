@@ -1,8 +1,6 @@
 export const IMPORT_FIELDS = [
   ["institution_name", "Institution"],
   ["website", "Website"],
-  ["country", "Country"],
-  ["city", "City"],
   ["institution_type", "Type"],
   ["sector", "Sector"],
   ["institution_notes", "Notes"],
@@ -34,8 +32,6 @@ const GUESSES: [RegExp, ImportField][] = [
   [/propuesta|proposal/i, "proposal_title"],
   [/monto|amount/i, "proposal_amount"],
   [/moneda|currency/i, "proposal_currency"],
-  [/pa[ií]s|country/i, "country"],
-  [/ciudad|city/i, "city"],
   [/sector/i, "sector"],
   [/tipo|type/i, "institution_type"],
   [/nota|comentario|notes|comment/i, "institution_notes"],
@@ -165,8 +161,6 @@ export function buildImportPlan(
           payload: {
             name,
             website: mapped.website?.trim() || null,
-            country: mapped.country?.trim() || null,
-            city: mapped.city?.trim() || null,
             institution_type: mapped.institution_type?.trim() || null,
             sector: mapped.sector?.trim() || null,
             notes: mapped.institution_notes?.trim() || null,

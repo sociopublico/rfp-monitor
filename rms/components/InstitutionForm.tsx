@@ -12,8 +12,6 @@ export type InstitutionValues = {
   name: string;
   alias: string;
   website: string;
-  country: string;
-  city: string;
   institution_type: string;
   sector: string;
   description: string;
@@ -26,8 +24,6 @@ export const emptyInstitution: InstitutionValues = {
   name: "",
   alias: "",
   website: "",
-  country: "",
-  city: "",
   institution_type: "",
   sector: "",
   description: "",
@@ -57,8 +53,6 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
       name: values.name.trim(),
       alias: values.alias.trim() || null,
       website: values.website.trim() || null,
-      country: values.country.trim() || null,
-      city: values.city.trim() || null,
       institution_type: values.institution_type.trim() || null,
       sector: values.sector.trim() || null,
       description: values.description.trim() || null,
@@ -92,12 +86,6 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
       </Field>
       <Field label="Website">
         <input className={controlClass} value={values.website} onChange={(event) => set("website", event.target.value)} />
-      </Field>
-      <Field label="Country">
-        <input className={controlClass} value={values.country} onChange={(event) => set("country", event.target.value)} />
-      </Field>
-      <Field label="City">
-        <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
       </Field>
       <Field label="Type">
         <input className={controlClass} value={values.institution_type} onChange={(event) => set("institution_type", event.target.value)} placeholder="Foundation, company, agency…" />
