@@ -48,6 +48,10 @@ export const PROPOSAL_STATUS = [
   ["cancelled", "Canceled"],
 ] as const;
 
+export const OPEN_PROPOSAL_STATUSES = ["draft", "sent", "in_discussion", "under_review"] as const;
+
+export const COUNTED_PROPOSAL_STATUSES = [...OPEN_PROPOSAL_STATUSES, "won", "lost"] as const;
+
 export const YES_NO = [
   ["si", "Yes"],
   ["no", "No"],

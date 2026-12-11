@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Chip, Empty, Notice } from "@/components/ui";
 import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, relativeDue, todayKey } from "@/lib/format";
+import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
 import { followupTarget, type FollowupLink } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
@@ -20,6 +21,11 @@ type Proposal = {
 const LINK_SELECT =
   "id,title,due_at,status,contact_id,institution_id,proposal_id,rms_contacts(full_name),rms_institutions(name),rms_proposals(title)";
 
+function currentYearRange() {
+  const year = todayKey().slice(0, 4);
+  return { year, from: `${year}-01-01`, to: `${year}-12-31` };
+}
+
 function reasonsFor(row: Proposal, oldKey: string) {
   const reasons: string[] = [];
   const old = row.proposal_status === "sent" && Boolean(row.proposal_date) && (row.proposal_date as string) <= oldKey;
@@ -27,6 +33,37 @@ function reasonsFor(row: Proposal, oldKey: string) {
   else if (row.proposal_status === "sent") reasons.push("No reply");
   if (!row.next_follow_up_at && row.proposal_status !== "draft") reasons.push("No date");
   return reasons;
+}
+
+function Stat({
+  label,
+  value,
+  href,
+  tone = "neutral",
+}: {
+  label: string;
+  value: number;
+  href: string;
+  tone?: "cyan" | "green" | "danger" | "neutral";
+}) {
+  const card = {
+    cyan: "border-cyan/30 bg-cyan/10 hover:border-cyan",
+    green: "border-green/60 bg-green/20 hover:border-green",
+    danger: "border-danger/30 bg-danger/10 hover:border-danger",
+    neutral: "border-line bg-paper hover:border-navy",
+  }[tone];
+  const caption = {
+    cyan: "text-cyan",
+    green: "text-navy",
+    danger: "text-danger",
+    neutral: "text-muted",
+  }[tone];
+  return (
+    <Link href={href} className={`rounded-xl border px-4 py-4 ${card}`}>
+      <span className="block text-3xl font-medium leading-none tracking-tight text-ink">{value}</span>
+      <span className={`mt-2 block text-sm font-medium ${caption}`}>{label}</span>
+    </Link>
+  );
 }
 
 function Queue({
@@ -82,8 +119,10 @@ export default function DashboardPage() {
   const [upcoming, setUpcoming] = useState<Followup[]>([]);
   const [stale, setStale] = useState<Contact[]>([]);
   const [actions, setActions] = useState<{ id: string; title: string; reasons: string[] }[]>([]);
+  const [openCount, setOpenCount] = useState(0);
   const [won, setWon] = useState(0);
   const [lost, setLost] = useState(0);
+  const [total, setTotal] = useState(0);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -91,6 +130,7 @@ export default function DashboardPage() {
     const weekKey = addDaysKey(today, 7);
     const staleLimit = addDaysKey(today, -30);
     const oldKey = addDaysKey(today, -15);
+    const year = currentYearRange();
 
     Promise.all([
       supabase
@@ -108,13 +148,15 @@ export default function DashboardPage() {
       supabase
         .from("rms_proposals")
         .select("id,title,proposal_status,proposal_date,next_follow_up_at")
-        .in("proposal_status", ["draft", "sent", "in_discussion", "under_review"])
+        .in("proposal_status", [...OPEN_PROPOSAL_STATUSES])
         .order("proposal_date", { ascending: true })
         .limit(80),
-      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "won"),
-      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost"),
-    ]).then(([followups, staleContacts, proposals, wonCount, lostCount]) => {
-      const failure = [followups, staleContacts, proposals, wonCount, lostCount].find((item) => item.error);
+      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...OPEN_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
+      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "won").gte("proposal_date", year.from).lte("proposal_date", year.to),
+      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost").gte("proposal_date", year.from).lte("proposal_date", year.to),
+      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
+    ]).then(([followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount]) => {
+      const failure = [followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount].find((item) => item.error);
       if (failure?.error) {
         setError(failure.error.message);
         return;
@@ -131,22 +173,39 @@ export default function DashboardPage() {
         .filter((row) => row.reasons.length > 0)
         .sort((a, b) => rank(a.reasons) - rank(b.reasons));
       setActions(needing);
+      setOpenCount(openProposals.count ?? 0);
       setWon(wonCount.count ?? 0);
       setLost(lostCount.count ?? 0);
+      setTotal(totalCount.count ?? 0);
     });
   }, []);
 
+  const year = currentYearRange();
+  const yearQuery = `from=${year.from}&to=${year.to}`;
+
   return (
     <div>
-      <h1 className="text-2xl font-medium text-ink">Today</h1>
-      <p className="mb-4 mt-1 text-sm text-muted">
-        Won {won} · Lost {lost}
-      </p>
+      <header className="mb-8">
+        <div className="mb-3 flex items-baseline justify-between gap-3">
+          <h1 className="text-2xl font-medium tracking-tight text-ink">{year.year} proposals</h1>
+          <Link href={`/propuestas/?${yearQuery}`} className="text-xs text-cyan">
+            View all
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stat label="In process" value={openCount} href={`/propuestas/?status=open&${yearQuery}`} tone="cyan" />
+          <Stat label="Won" value={won} href={`/propuestas/?status=won&${yearQuery}`} tone="green" />
+          <Stat label="Lost" value={lost} href={`/propuestas/?status=lost&${yearQuery}`} tone="danger" />
+          <Stat label="Total" value={total} href={`/propuestas/?status=counted&${yearQuery}`} />
+        </div>
+      </header>
       {error ? <Notice>{error}</Notice> : null}
+      <h2 className="text-lg font-medium text-ink">Today</h2>
+      <p className="mb-4 mt-1 text-sm text-muted">Follow-ups due now, stalled proposals, and cold relationships.</p>
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Queue title="Overdue" rows={overdue} empty="Nothing overdue." href="/seguimiento/?vista=vencidas" alert />
-          <Queue title="Today" rows={todayRows} empty="Nothing due today." href="/seguimiento/?vista=hoy" />
+          <Queue title="Due today" rows={todayRows} empty="Nothing due today." href="/seguimiento/?vista=hoy" />
           <Queue title="Next 7 days" rows={upcoming} empty="Nothing this week." href="/seguimiento/?vista=proximos" />
         </div>
         <div className="space-y-4">

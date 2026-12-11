@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
 import { ProposalChip } from "@/components/status";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { PROPOSAL_STATUS } from "@/lib/options";
+import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES, PROPOSAL_STATUS } from "@/lib/options";
 import { formatDate, memberLabel, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -29,13 +30,24 @@ function institutionName(row: Row) {
   return Array.isArray(value) ? value[0]?.name ?? "No institution" : value.name;
 }
 
-export default function ProposalsPage() {
+function statusFromQuery(value: string | null) {
+  if (value === "open" || value === "counted") return value;
+  if (PROPOSAL_STATUS.some(([key]) => key === value)) return value as string;
+  return "";
+}
+
+function dateFromQuery(value: string | null) {
+  return value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : "";
+}
+
+function ProposalsPage() {
+  const params = useSearchParams();
   const { access, members } = useSession();
-  const [status, setStatus] = useState("");
+  const [status, setStatus] = useState(() => statusFromQuery(params.get("status")));
   const [institution, setInstitution] = useState("");
   const [owner, setOwner] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [from, setFrom] = useState(() => dateFromQuery(params.get("from")));
+  const [to, setTo] = useState(() => dateFromQuery(params.get("to")));
   const [institutions, setInstitutions] = useState<{ id: string; name: string }[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [count, setCount] = useState(0);
@@ -53,7 +65,9 @@ export default function ProposalsPage() {
       .from("rms_proposals")
       .select("id,title,proposal_status,proposal_date,amount,currency,owner_user_id,institution_id,rms_institutions(name)", { count: "exact" })
       .order("updated_at", { ascending: false });
-    if (status) query = query.eq("proposal_status", status);
+    if (status === "open") query = query.in("proposal_status", [...OPEN_PROPOSAL_STATUSES]);
+    else if (status === "counted") query = query.in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]);
+    else if (status) query = query.eq("proposal_status", status);
     if (institution) query = query.eq("institution_id", institution);
     if (owner) query = query.eq("owner_user_id", owner);
     if (from) query = query.gte("proposal_date", from);
@@ -75,6 +89,8 @@ export default function ProposalsPage() {
       <div className="mb-4 grid gap-2 md:grid-cols-5">
         <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
           <option value="">Status</option>
+          <option value="open">In process</option>
+          <option value="counted">In process, won, or lost</option>
           {PROPOSAL_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
@@ -107,5 +123,13 @@ export default function ProposalsPage() {
       </ul>
       <Pager page={page} count={count} pageSize={PAGE} onPage={setPage} />
     </div>
+  );
+}
+
+export default function ProposalsRoute() {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+      <ProposalsPage />
+    </Suspense>
   );
 }
