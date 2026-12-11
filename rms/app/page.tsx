@@ -2,37 +2,34 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useSession } from "@/components/session";
 import { Chip, Empty, Notice } from "@/components/ui";
-import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, relativeDue, todayKey } from "@/lib/format";
+import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
 import { followupTarget, type FollowupLink } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
-type Followup = FollowupLink & { id: string; title: string; due_at: string | null; status: string };
+type Followup = FollowupLink & {
+  id: string;
+  title: string;
+  description: string | null;
+  due_at: string | null;
+  status: string;
+  assigned_to: string | null;
+};
 type Contact = { id: string; full_name: string; last_contact_at: string | null };
 type Proposal = {
   id: string;
   title: string;
-  proposal_status: string;
-  proposal_date: string | null;
-  next_follow_up_at: string | null;
+  presentamos: string | null;
+  owner_user_id: string | null;
 };
-
 const LINK_SELECT =
-  "id,title,due_at,status,contact_id,institution_id,proposal_id,rms_contacts(full_name),rms_institutions(name),rms_proposals(title)";
+  "id,title,description,due_at,status,assigned_to,contact_id,institution_id,proposal_id,rms_contacts(full_name),rms_institutions(name),rms_proposals(title)";
 
 function currentYearRange() {
   const year = todayKey().slice(0, 4);
   return { year, from: `${year}-01-01`, to: `${year}-12-31` };
-}
-
-function reasonsFor(row: Proposal, oldKey: string) {
-  const reasons: string[] = [];
-  const old = row.proposal_status === "sent" && Boolean(row.proposal_date) && (row.proposal_date as string) <= oldKey;
-  if (old) reasons.push("Over 15 days");
-  else if (row.proposal_status === "sent") reasons.push("No reply");
-  if (!row.next_follow_up_at && row.proposal_status !== "draft") reasons.push("No date");
-  return reasons;
 }
 
 function Stat({
@@ -79,6 +76,7 @@ function Queue({
   href: string;
   alert?: boolean;
 }) {
+  const { members } = useSession();
   return (
     <section className={`rounded-xl border bg-paper p-4 ${alert && rows.length > 0 ? "border-danger" : "border-line"}`}>
       <div className="mb-3 flex items-baseline justify-between gap-3">
@@ -99,9 +97,11 @@ function Queue({
             <li key={row.id}>
               <Link href={target?.href ?? href} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
                 <span className="block text-sm text-ink">{row.title}</span>
+                {row.description ? <span className="mt-0.5 block whitespace-pre-wrap text-xs text-muted">{row.description}</span> : null}
                 <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs">
                   <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
                   {target ? <span className="text-cyan">{target.label}</span> : null}
+                  {row.assigned_to ? <span className="text-muted">{memberLabel(members, row.assigned_to)}</span> : null}
                 </span>
               </Link>
             </li>
@@ -113,23 +113,24 @@ function Queue({
 }
 
 export default function DashboardPage() {
+  const { members } = useSession();
   const [error, setError] = useState<string | null>(null);
   const [overdue, setOverdue] = useState<Followup[]>([]);
   const [todayRows, setTodayRows] = useState<Followup[]>([]);
   const [upcoming, setUpcoming] = useState<Followup[]>([]);
   const [stale, setStale] = useState<Contact[]>([]);
-  const [actions, setActions] = useState<{ id: string; title: string; reasons: string[] }[]>([]);
+  const [actions, setActions] = useState<Proposal[]>([]);
   const [openCount, setOpenCount] = useState(0);
   const [won, setWon] = useState(0);
   const [lost, setLost] = useState(0);
   const [total, setTotal] = useState(0);
+  const [cancelled, setCancelled] = useState(0);
 
   useEffect(() => {
     const supabase = getSupabase();
     const today = todayKey();
     const weekKey = addDaysKey(today, 7);
     const staleLimit = addDaysKey(today, -30);
-    const oldKey = addDaysKey(today, -15);
     const year = currentYearRange();
 
     Promise.all([
@@ -147,16 +148,18 @@ export default function DashboardPage() {
         .limit(8),
       supabase
         .from("rms_proposals")
-        .select("id,title,proposal_status,proposal_date,next_follow_up_at")
-        .in("proposal_status", [...OPEN_PROPOSAL_STATUSES])
-        .order("proposal_date", { ascending: true })
-        .limit(80),
+        .select("id,title,presentamos,owner_user_id")
+        .gte("proposal_date", year.from)
+        .lte("proposal_date", year.to)
+        .or('presentamos.is.null,presentamos.eq."tal vez"')
+        .order("proposal_date", { ascending: true }),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...OPEN_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "won").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
-    ]).then(([followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount]) => {
-      const failure = [followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount].find((item) => item.error);
+      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "cancelled").gte("proposal_date", year.from).lte("proposal_date", year.to),
+    ]).then(([followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount]) => {
+      const failure = [followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount].find((item) => item.error);
       if (failure?.error) {
         setError(failure.error.message);
         return;
@@ -167,16 +170,12 @@ export default function DashboardPage() {
       setTodayRows(open.filter((row) => dated(row) === today));
       setUpcoming(open.filter((row) => dated(row) > today && dated(row) <= weekKey));
       setStale((staleContacts.data ?? []) as Contact[]);
-      const rank = (reasons: string[]) => (reasons.includes("Over 15 days") ? 0 : reasons.includes("No reply") ? 1 : 2);
-      const needing = ((proposals.data ?? []) as Proposal[])
-        .map((row) => ({ id: row.id, title: row.title, reasons: reasonsFor(row, oldKey) }))
-        .filter((row) => row.reasons.length > 0)
-        .sort((a, b) => rank(a.reasons) - rank(b.reasons));
-      setActions(needing);
+      setActions((proposals.data ?? []) as Proposal[]);
       setOpenCount(openProposals.count ?? 0);
       setWon(wonCount.count ?? 0);
       setLost(lostCount.count ?? 0);
       setTotal(totalCount.count ?? 0);
+      setCancelled(cancelledCount.count ?? 0);
     });
   }, []);
 
@@ -198,10 +197,15 @@ export default function DashboardPage() {
           <Stat label="Lost" value={lost} href={`/propuestas/?status=lost&${yearQuery}`} tone="danger" />
           <Stat label="Total" value={total} href={`/propuestas/?status=counted&${yearQuery}`} />
         </div>
+        <p className="mt-3 text-xs text-muted">
+          <Link href={`/propuestas/?status=cancelled&${yearQuery}`} className="hover:text-ink">
+            {cancelled} canceled
+          </Link>
+        </p>
       </header>
       {error ? <Notice>{error}</Notice> : null}
       <h2 className="text-lg font-medium text-ink">Today</h2>
-      <p className="mb-4 mt-1 text-sm text-muted">Follow-ups due now, stalled proposals, and cold relationships.</p>
+      <p className="mb-4 mt-1 text-sm text-muted">Follow-ups due now, proposals still to submit, and cold relationships.</p>
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Queue title="Overdue" rows={overdue} empty="Nothing overdue." href="/seguimiento/?vista=vencidas" alert />
@@ -212,22 +216,19 @@ export default function DashboardPage() {
           <section className="rounded-xl border border-line bg-paper p-4">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <h2 className="text-sm font-medium text-ink">Proposals that need action {actions.length}</h2>
-              <Link href="/propuestas/" className="text-xs text-cyan">
+              <Link href={`/propuestas/?${yearQuery}`} className="text-xs text-cyan">
                 View all
               </Link>
             </div>
-            {actions.length === 0 ? <Empty compact>No stalled proposals.</Empty> : null}
+            {actions.length === 0 ? <Empty compact>Nothing left to decide.</Empty> : null}
             <ul>
               {actions.slice(0, 8).map((row) => (
                 <li key={row.id}>
                   <Link href={`/propuestas/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
                     <span className="block text-sm text-ink">{row.title}</span>
-                    <span className="mt-1 flex flex-wrap gap-1">
-                      {row.reasons.map((reason) => (
-                        <Chip key={reason} tone={reason === "Over 15 days" ? "danger" : "orange"}>
-                          {reason}
-                        </Chip>
-                      ))}
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <Chip tone="orange">{row.presentamos === "tal vez" ? "Maybe" : "Not set"}</Chip>
+                      {row.owner_user_id ? <span className="text-xs text-muted">{memberLabel(members, row.owner_user_id)}</span> : null}
                     </span>
                   </Link>
                 </li>

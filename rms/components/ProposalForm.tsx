@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { ContactChecks, UserSelect } from "@/components/pickers";
-import { CURRENCIES, PROPOSAL_ORIGIN, PROPOSAL_STATUS, YES_NO, yesNoValue } from "@/lib/options";
+import { CURRENCIES, PROPOSAL_ORIGIN, PROPOSAL_STATUS, SUBMITTED, YES_NO, yesNoValue } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = { id: string; name: string };
@@ -100,7 +100,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       proposal_status: values.proposal_status,
       competitiva: yesNoValue(values.competitiva),
       origen: values.origen || null,
-      presentamos: yesNoValue(values.presentamos),
+      presentamos: values.presentamos || null,
       services: values.services.trim() || null,
       notes: values.notes.trim() || null,
       owner_user_id: values.owner_user_id || null,
@@ -187,7 +187,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       <Field label="Submitted">
         <select className={controlClass} value={values.presentamos} onChange={(event) => set("presentamos", event.target.value)}>
           <option value="">Not set</option>
-          {YES_NO.map(([key, label]) => (
+          {SUBMITTED.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
             </option>

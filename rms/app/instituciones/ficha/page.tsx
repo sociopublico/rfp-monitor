@@ -39,7 +39,7 @@ type Contact = {
 type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
 type Interaction = { id: string; title: string; interaction_date: string; interaction_type: string };
-type Followup = { id: string; title: string; due_at: string | null; status: string };
+type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
 type Area = { id: string; name: string };
 
 function Ficha() {
@@ -82,7 +82,7 @@ function Ficha() {
       getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship_status,last_contact_at").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
       getSupabase().from("rms_interactions").select("id,title,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
-      getSupabase().from("rms_followups").select("id,title,due_at,status").eq("institution_id", id).order("due_at"),
+      getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("institution_id", id).order("due_at"),
       getSupabase().from("rms_areas").select("id,name").eq("institution_id", id).order("name"),
     ]);
     const failure = [inst, sourceRows, findingRows, contactRows, proposalRows, interactionRows, followupRows, areaRows].find((item) => item.error);
@@ -394,10 +394,13 @@ function Ficha() {
               ) : (
                 <ul className="space-y-1 text-sm">
                   {followups.map((item) => (
-                    <li key={item.id} className="flex flex-wrap gap-x-2">
-                      <span className="text-ink">{item.title}</span>
-                      <span className={dueTextClass(item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
-                      <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
+                    <li key={item.id}>
+                      <div className="flex flex-wrap gap-x-2">
+                        <span className="text-ink">{item.title}</span>
+                        <span className={dueTextClass(item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
+                        <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
+                      </div>
+                      {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-muted">{item.description}</p> : null}
                     </li>
                   ))}
                 </ul>

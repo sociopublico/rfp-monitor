@@ -57,6 +57,12 @@ export const YES_NO = [
   ["no", "No"],
 ] as const;
 
+export const SUBMITTED = [
+  ["si", "Yes"],
+  ["no", "No"],
+  ["tal vez", "Maybe"],
+] as const;
+
 export const PROPOSAL_ORIGIN = [
   ["activada_por_sp", "Activated by SP"],
   ["rfp", "RFP"],

@@ -159,7 +159,7 @@ function Followups() {
                       </Link>
                     ) : null}
                   </p>
-                  {row.description ? <p className="mt-1 text-sm text-navy">{row.description}</p> : null}
+                  {row.description ? <p className="mt-1 whitespace-pre-wrap text-sm text-navy">{row.description}</p> : null}
                 </div>
                 {access === "write" ? (
                   <div className="flex flex-wrap items-start gap-2">

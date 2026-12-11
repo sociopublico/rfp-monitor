@@ -29,7 +29,7 @@ export default function SearchPage() {
       getSupabase().from("rms_institutions").select("id,name,alias").or(institutionMatch).limit(8),
       getSupabase().from("rms_contacts").select("id,full_name,email").or(`full_name.ilike.${pattern},email.ilike.${pattern}`).limit(8),
       getSupabase().from("rms_proposals").select("id,title").ilike("title", pattern).limit(8),
-      getSupabase().from("rms_followups").select("id,title").ilike("title", pattern).limit(8),
+      getSupabase().from("rms_followups").select("id,title,description").ilike("title", pattern).limit(8),
       getSupabase().from("rms_institutions").select("id").or(institutionMatch).limit(8),
     ]);
     const failure = [institutions, contacts, proposals, followups, byInstitution].find((item) => item.error);
@@ -58,7 +58,7 @@ export default function SearchPage() {
       next.push({ href: `/contactos/ficha/?id=${row.id}`, title: row.full_name, meta: row.email ? `Contact · ${row.email}` : "Contact" });
     }
     for (const row of proposals.data ?? []) next.push({ href: `/propuestas/ficha/?id=${row.id}`, title: row.title, meta: "Proposal" });
-    for (const row of followups.data ?? []) next.push({ href: "/seguimiento/", title: row.title, meta: "Follow-up" });
+    for (const row of followups.data ?? []) next.push({ href: "/seguimiento/", title: row.title, meta: row.description ? `Follow-up · ${row.description}` : "Follow-up" });
     setHits(next);
   }
 
