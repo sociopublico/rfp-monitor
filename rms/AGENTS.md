@@ -1,0 +1,85 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+# CRM (rms/)
+
+Next.js 16 con export estático. Antes de usar una API de Next, leé la guía en `node_modules/next/dist/docs/` (el bloque de arriba lo reescribe `next dev`). El contexto del repo entero está en `../AGENTS.md`.
+
+## Páginas
+
+App Router. Todas las páginas son `"use client"`. `components/providers.tsx` envuelve con `SessionProvider` y `Shell`.
+
+Rutas (con barra final; el `basePath` `/rfp-monitor/app` lo agrega Next):
+
+- `/` inicio
+- `/instituciones/`, `/instituciones/nueva/`, `/instituciones/ficha/?id=`
+- `/contactos/`, `/contactos/nueva/`, `/contactos/ficha/?id=`
+- `/interacciones/`
+- `/propuestas/`, `/propuestas/nueva/`, `/propuestas/ficha/?id=`
+- `/seguimiento/`, `/buscar/`, `/importar/`, `/etiquetas/`
+- `/accesos/` solo si `isAdmin`
+- `/login/`, `/auth/callback/`, `/sin-acceso/`
+
+Las fichas usan `?id=`, no un segmento dinámico: el export estático no tiene servidor. `useSearchParams` va dentro de `<Suspense>` con fallback `Loading…`.
+
+Lista: `PageHeader`, filtros, `Notice` si hay error, `Empty` si no hay filas, filas en `rounded-xl border border-line bg-paper`, `Pager`. En instituciones el tamaño de página es 25.
+
+La UI de escritura aparece solo con `access === "write"`. Quien tiene `read` ve los datos. El botón de alta va en `PageHeader.action`.
+
+## Formularios
+
+Viven en `components/*Form.tsx`. `Field` + `controlClass` de `components/ui.tsx`. Grilla `grid gap-3 md:grid-cols-2`.
+
+Al guardar: `trim`, string vacío a `null`, validación mínima en el cliente (nombre o título), `insert` o `update` con `.select("id").single()`, y `router.push` a la ficha. El error queda en estado local y se muestra con `Notice`. Los enums salen de `lib/options.ts`; no hardcodees otro valor.
+
+Dueños: `UserSelect` (`components/pickers.tsx`), con la lista de `rms_members()`.
+
+Un embed de PostgREST puede volver como objeto o como array. Normalizalo con `one()` en `lib/records.ts`.
+
+Import (`/importar/`, `lib/import-plan.ts`): CSV a instituciones, fuentes, contactos y propuestas. No crea si ya existe: institución por nombre normalizado, URL de fuente ya guardada, contacto por email (o por institución + nombre si no hay email), propuesta por institución + título.
+
+## Estilos
+
+Tailwind v4, único CSS en `app/globals.css`. Tokens: `ink`, `navy`, `muted`, `cyan`, `blue`, `green`, `orange`, `canvas`, `line`, `paper`, `danger`. Fuente Work Sans (`--font-work-sans`).
+
+Primitivas en `components/ui.tsx`: `Button` (`primary` / `ghost` / `danger`), `Field`, `Notice`, `Empty`, `Chip`, `Tabs`, `PageHeader`, `Pager`. Chips de estado en `components/status.tsx`.
+
+La copy de la UI está en inglés. Fechas en `America/Argentina/Buenos_Aires` (`lib/format.ts`). Un seguimiento guarda `due_at` como ISO del mediodía `-03:00`.
+
+## Errores y sesión
+
+Mostrá `result.error.message` en un `Notice`. En cargas, `fail()` de `lib/format.ts` lanza ese mensaje y el `catch` lo pone en el `Notice`. No tragues el error.
+
+`getSupabase()` tira si faltan las env. `Shell` muestra `session.configError` y no sigue.
+
+Auth: Google, PKCE, `detectSessionInUrl: false`. `/auth/callback/` llama `exchangeCodeForSession`. No consultes Supabase adentro de `onAuthStateChange`: el lock de Auth hace la llamada anónima. El código difiere con `setTimeout(…, 0)` y deja `ready` en false hasta conocer el permiso. Si `ready` pasa a true antes, el login manda a `/sin-acceso/` con el acceso vacío.
+
+## Columnas
+
+Antes de un cambio de esquema, verificá las columnas en Supabase y actualizá esta lista. `id` es uuid con `gen_random_uuid()`, salvo donde se dice otra cosa. El cliente no escribe `created_at`, `updated_at`, `created_by` ni `updated_by`.
+
+En cada UPDATE, `private.set_updated_at` pone `updated_at = now()`. `private.rms_stamp_actor` llena `created_by` y `updated_by` con `auth.uid()` y no deja pisar `created_by` ni `created_at`. Cada tabla `rms_*` audita insert, update y delete con `private.audit_row`. No desactives esos triggers.
+
+- `rms_institutions`: `name`, `alias`, `website`, `institution_type`, `sector`, `description`, `notes`, `status` (default `active`), `owner_user_id`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_contacts`: `first_name`, `last_name`, `full_name` (generada siempre: trim de nombre + apellido), `email`, `secondary_email`, `phone`, `job_title`, `linkedin_url`, `country`, `city`, `idioma`, `institution_id`, `relationship_status`, `relationship_origin`, `contact_owner_user_id`, `notes`, `last_contact_at` (date), `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_interactions`: `interaction_type`, `title`, `description`, `interaction_date` (date, default hoy), `institution_id`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_interaction_contacts`: `interaction_id`, `contact_id`. Sin `id`. Al insertar, `private.rms_touch_last_contact` copia `interaction_date` a `last_contact_at` del contacto si estaba vacía o era anterior.
+- `rms_proposals`: `title`, `institution_id`, `description`, `proposal_date` (date), `amount` (numeric), `currency`, `proposal_status` (default `draft`), `services`, `notes`, `owner_user_id`, `next_follow_up_at` (date), `competitiva` (bool), `origen`, `presentamos`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_proposal_contacts`: `proposal_id`, `contact_id`. Sin `id`.
+- `rms_followups`: `title`, `description`, `contact_id`, `institution_id`, `proposal_id`, `task_type` (default `follow_up`), `due_at` (timestamptz), `priority` (default `medium`), `status` (default `pending`), `assigned_to`, `completed_at`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_areas`: `institution_id`, `name`. Sin timestamps.
+- `rms_rfp_sources`: `institution_id`, `url`, `watch_status` (default `si`), `notes`, `monitor_status`, `keywords` (text[]), `appeared_between`, `page_date` (date), `last_checked_at`, `created_by`, `updated_by`, `created_at`, `updated_at`. El CRM no escribe las columnas de resultado del monitor.
+- `rms_rfp_findings`: `source_id`, `institution_id`, `title`, `url`, `appeared_between`, `page_date` (date), `finding_status` (default `new`), `notes`, `proposal_id`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_tags`: `name`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_taggings`: `tag_id`, `institution_id`, `contact_id`, `created_by`, `created_at`. Sin `updated_at`.
+- `rms_documents`: `file_name`, `storage_provider` (default `google_drive`), `drive_file_id`, `url`, `mime_type`, `document_type` (default `otro`), `description`, `institution_id`, `contact_id`, `proposal_id`, `interaction_id`, `linked_by`, `created_at`. Sin `updated_at`. `linked_by` lo pisa un trigger con `auth.uid()`.
+- `profiles`: `id` (el usuario de Auth, sin default), `person_id`, `app_role` (enum, default `member`), `email`, `created_at`, `updated_at`. Compartida con otras apps.
+- `module_grants`: `user_id`, `module_key`, `access`, `granted_by`, `created_at`, `updated_at`. Compartida.
+- `module_email_grants`: `email`, `module_key`, `access`, `granted_by`, `created_at`, `updated_at`. Al crearse un profile con ese email, un trigger copia el grant a `module_grants` y borra la fila de email.

@@ -12,3 +12,5 @@ data/history/*
 !data/status/
 data/status/*
 !data/status/latest.json
+
+.cursor/mcp.json

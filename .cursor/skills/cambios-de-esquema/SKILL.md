@@ -1,0 +1,79 @@
+---
+name: cambios-de-esquema
+description: >-
+  Hace cambios de esquema en el Supabase de este repo con backup, migración
+  versionada y verificación. Usala siempre que se agregue, cambie, renombre o
+  elimine una tabla, una columna, un enum, un trigger, una función o una
+  política RLS de Supabase, aunque el cambio parezca chico.
+---
+
+# Cambios de esquema
+
+Producción, sin staging. Un push a `rms/**` redeploya el CRM. Leé `AGENTS.md` y `rms/AGENTS.md` antes de proponer el cambio. No ejecutes SQL de escritura ni edites la app hasta el OK del paso 1.
+
+El proyecto de Supabase es compartido con otras apps. `profiles`, `module_grants` y `module_email_grants` no son solo del CRM.
+
+## 1. Antes del cambio
+
+Consultá el estado actual en Supabase. No uses `rms/AGENTS.md` como fuente: puede estar viejo.
+
+El ref está en `.cursor/mcp.json`. Con `SUPABASE_ACCESS_TOKEN`, `POST /v1/projects/{ref}/database/query` y solo `SELECT`. Si el MCP de Supabase está conectado, usalo para lo mismo. Si no hay token ni MCP, parar.
+
+Para cada tabla afectada, traé columnas, triggers, funciones que la tocan y policies de RLS.
+
+Buscá en el repo quién la usa:
+
+- páginas y formularios de `rms/`
+- `rms/lib/options.ts` y `rms/lib/import-plan.ts`
+- triggers `private.set_updated_at`, `private.rms_stamp_actor`, `private.audit_row`, `private.rms_touch_last_contact`
+- RPCs `current_module_access` y `rms_members`
+- RLS
+- tablas compartidas: `profiles`, `module_grants`, `module_email_grants`
+- datos de RFPs ya cargados en `rms_institutions` y `rms_rfp_sources` (el scraper de los lunes sigue leyendo el Sheet)
+- la conexión externa de GPT: hoy tiene lectura y escritura, y la decisión es dejarla en solo lectura. Hasta que eso se ajuste, el cambio puede afectarla
+
+Explicá el impacto y esperá el OK. No toques la base, el código ni los docs antes de eso.
+
+## 2. Backup
+
+- El proyecto está en el plan gratuito de Supabase: no hay backups descargables ni PITR.
+- Antes de aplicar cualquier migración, pedile a Julieta que haga un pg_dump completo con la connection string del session pooler del dashboard (`pg_dump "<connection string>" -Fc -f socio-AAAA-MM-DD.dump`) y que lo guarde fuera del repo, en un lugar privado.
+- No sigas hasta que ella confirme que el backup está hecho. Vos no ejecutes el pg_dump ni pidas la connection string.
+- Nunca commitees un backup ni una connection string.
+
+## 3. Migración
+
+Carpeta: `migrations/`. Nombre: `YYYYMMDDHHMMSS_descripcion.sql`. Son SQL aplicados a mano. No corras `supabase db push`: este repo no tiene el historial del CLI y la base ya existe, compartida con otras apps.
+
+Cada archivo lleva `-- migrate: up` y `-- migrate: down`. Si no se puede revertir, el down lo dice en una frase.
+
+La migración no borra datos. Para sacar algo se archiva o se depreca, como en `AGENTS.md`. No desactives `set_updated_at`, `rms_stamp_actor` ni `audit_row`.
+
+No ejecutes el up en Supabase hasta que Julieta confirme el backup del paso 2 y el archivo esté en el repo.
+
+## 4. Orden de deploy
+
+- Un push a `rms/**` publica en producción, así que el orden importa.
+- Si el cambio agrega algo (tabla, columna, valor de enum): primero se aplica la migración en Supabase y se verifica, y después se pushea el código que lo usa.
+- Si el cambio saca o renombra algo: primero se pushea el código que deja de usarlo y se verifica en producción, y después se aplica la migración que lo depreca.
+- Un renombre se hace en dos pasos: agregar el nombre nuevo y migrar los datos, pasar el código al nombre nuevo, y recién después deprecar el viejo.
+
+## 5. Código
+
+Actualizá en `rms/` los tipos, formularios, listas, filtros, opciones e import que usen el campo. Los enums salen de `lib/options.ts`.
+
+Desde `rms/`, `npm run build` tiene que pasar.
+
+## 6. Verificación
+
+Después del deploy a producción (no hay staging; un push a `rms/**` publica el CRM):
+
+- La pantalla afectada carga y se puede leer un registro existente.
+- Con acceso `write`, el alta o la edición del campo nuevo guarda y vuelve a mostrarse.
+- Con acceso `read`, no aparece la acción de escritura.
+- Lista, filtro e import que usan el campo siguen abriendo.
+- Si el cambio tocó `profiles` o los grants, el login y `/accesos/` siguen funcionando.
+
+## 7. Documentación
+
+En el mismo cambio, actualizá la lista de columnas de `rms/AGENTS.md` y cualquier sección afectada de `AGENTS.md`. No dejes fechas ni resultados de una auditoría: describí cómo queda el sistema.
