@@ -8,6 +8,7 @@ import { formatDate } from "@/lib/format";
 export type TimelineItem = {
   id: string;
   title: string;
+  description: string | null;
   interaction_date: string;
   interaction_type: string;
 };
@@ -78,6 +79,7 @@ export function ActivityTimeline({
                 {formatDate(item.interaction_date)} · {labelOf(INTERACTION_TYPES, item.interaction_type)}
               </p>
               <p className="text-sm font-medium text-ink">{item.title}</p>
+              {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-sm text-muted">{item.description}</p> : null}
             </li>
           ))}
         </ol>

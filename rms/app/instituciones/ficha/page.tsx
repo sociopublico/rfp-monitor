@@ -38,7 +38,7 @@ type Contact = {
 };
 type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
-type Interaction = { id: string; title: string; interaction_date: string; interaction_type: string };
+type Interaction = { id: string; title: string; description: string | null; interaction_date: string; interaction_type: string };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
 type Area = { id: string; name: string };
 
@@ -81,7 +81,7 @@ function Ficha() {
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
       getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship_status,last_contact_at").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
-      getSupabase().from("rms_interactions").select("id,title,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
+      getSupabase().from("rms_interactions").select("id,title,description,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
       getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("institution_id", id).order("due_at"),
       getSupabase().from("rms_areas").select("id,name").eq("institution_id", id).order("name"),
     ]);

@@ -23,7 +23,7 @@ type Contact = ContactValues & {
   last_contact_at: string | null;
   rms_institutions: { id: string; name: string } | { id: string; name: string }[] | null;
 };
-type Interaction = { id: string; title: string; interaction_date: string; interaction_type: string };
+type Interaction = { id: string; title: string; description: string | null; interaction_date: string; interaction_type: string };
 type Proposal = { id: string; title: string; proposal_status: string; institution_id?: string | null };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
 
@@ -88,7 +88,7 @@ function Ficha() {
     const proposalIds = (proposalLinks.data ?? []).map((row) => row.proposal_id as string);
     const [interactionRows, proposalRows, followupRows] = await Promise.all([
       interactionIds.length
-        ? getSupabase().from("rms_interactions").select("id,title,interaction_date,interaction_type").in("id", interactionIds).order("interaction_date", { ascending: false })
+        ? getSupabase().from("rms_interactions").select("id,title,description,interaction_date,interaction_type").in("id", interactionIds).order("interaction_date", { ascending: false })
         : Promise.resolve({ data: [], error: null }),
       proposalIds.length
         ? getSupabase().from("rms_proposals").select("id,title,proposal_status").in("id", proposalIds)

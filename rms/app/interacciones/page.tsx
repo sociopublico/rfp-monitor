@@ -92,7 +92,7 @@ export default function InteractionsPage() {
             <li key={row.id}>
               <p className="text-xs text-muted">{formatDate(row.interaction_date)} · {labelOf(INTERACTION_TYPES, row.interaction_type)}{institution ? ` · ${institution}` : ""}</p>
               <p className="text-sm font-medium text-ink">{row.title}</p>
-              {row.description ? <p className="text-sm text-navy">{row.description}</p> : null}
+              {row.description ? <p className="whitespace-pre-wrap text-sm text-navy">{row.description}</p> : null}
               <details className="mt-2">
                 <summary className="cursor-pointer text-xs text-cyan">Documents</summary>
                 <DocumentsSection interactionId={row.id} />
