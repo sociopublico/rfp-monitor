@@ -18,7 +18,7 @@ type Row = {
   rms_institutions: { name: string } | { name: string }[] | null;
 };
 
-function EditRow({ row, onDone }: { row: Row; onDone: () => void }) {
+function EditRow({ row, onDone, documents }: { row: Row; onDone: () => void; documents?: React.ReactNode }) {
   const [title, setTitle] = useState(row.title);
   const [date, setDate] = useState(row.interaction_date);
   const [description, setDescription] = useState(row.description ?? "");
@@ -48,6 +48,7 @@ function EditRow({ row, onDone }: { row: Row; onDone: () => void }) {
       <input className={controlClass} type="date" value={date} onChange={(event) => setDate(event.target.value)} />
       <input className={controlClass} value={title} onChange={(event) => setTitle(event.target.value)} />
       <input className={controlClass} value={description} onChange={(event) => setDescription(event.target.value)} />
+      {documents ? <div className="md:col-span-2">{documents}</div> : null}
       <Button onClick={save}>Save</Button>
     </div>
   );
@@ -93,10 +94,6 @@ export default function InteractionsPage() {
               <p className="text-xs text-muted">{formatDate(row.interaction_date)} · {labelOf(INTERACTION_TYPES, row.interaction_type)}{institution ? ` · ${institution}` : ""}</p>
               <p className="text-sm font-medium text-ink">{row.title}</p>
               {row.description ? <p className="whitespace-pre-wrap text-sm text-navy">{row.description}</p> : null}
-              <details className="mt-2">
-                <summary className="cursor-pointer text-xs text-cyan">Documents</summary>
-                <DocumentsSection interactionId={row.id} />
-              </details>
               {access === "write" ? (
                 <div className="mt-2 flex gap-2">
                   <Button variant="ghost" onClick={() => setEditing(editing === row.id ? null : row.id)}>Edit</Button>
@@ -113,7 +110,15 @@ export default function InteractionsPage() {
                   </Button>
                 </div>
               ) : null}
-              {editing === row.id ? <EditRow row={row} onDone={() => { setEditing(null); setTick((value) => value + 1); }} /> : null}
+              {editing === row.id ? (
+                <EditRow
+                  row={row}
+                  documents={<DocumentsSection interactionId={row.id} embedded hideWhenEmpty addButton />}
+                  onDone={() => { setEditing(null); setTick((value) => value + 1); }}
+                />
+              ) : (
+                <DocumentsSection interactionId={row.id} embedded hideWhenEmpty showForm={false} />
+              )}
             </li>
           );
         })}

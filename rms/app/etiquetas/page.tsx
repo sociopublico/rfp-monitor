@@ -12,6 +12,9 @@ export default function TagsPage() {
   const canWrite = access === "write";
   const [tags, setTags] = useState<Tag[]>([]);
   const [name, setName] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
 
   async function load() {
@@ -39,24 +42,43 @@ export default function TagsPage() {
     await load();
   }
 
-  async function rename(tag: Tag) {
-    const next = window.prompt("New name", tag.name);
-    if (!next || next.trim() === tag.name) return;
-    const result = await getSupabase().from("rms_tags").update({ name: next.trim() }).eq("id", tag.id);
+  function startRename(tag: Tag) {
+    setError(null);
+    setDeletingId(null);
+    setEditingId(tag.id);
+    setDraft(tag.name);
+  }
+
+  async function save(tag: Tag) {
+    const next = draft.trim();
+    setError(null);
+    if (!next || next === tag.name) {
+      setEditingId(null);
+      return;
+    }
+    const result = await getSupabase().from("rms_tags").update({ name: next }).eq("id", tag.id);
     if (result.error) {
       setError(result.error.message);
       return;
     }
+    setEditingId(null);
     await load();
   }
 
+  function startRemove(tag: Tag) {
+    setError(null);
+    setEditingId(null);
+    setDeletingId(tag.id);
+  }
+
   async function remove(tag: Tag) {
-    if (!window.confirm(`Delete the tag “${tag.name}”? It will be removed from contacts and institutions.`)) return;
+    setError(null);
     const result = await getSupabase().from("rms_tags").delete().eq("id", tag.id);
     if (result.error) {
       setError(result.error.message);
       return;
     }
+    setDeletingId(null);
     await load();
   }
 
@@ -78,13 +100,49 @@ export default function TagsPage() {
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
         {tags.map((tag) => (
           <li key={tag.id} className="flex items-center justify-between gap-3 px-4 py-3">
-            <span className="text-sm">{tag.name}</span>
-            {canWrite ? (
-              <span className="flex gap-2">
-                <Button variant="ghost" onClick={() => rename(tag)}>Edit</Button>
-                <Button variant="danger" onClick={() => remove(tag)}>Delete</Button>
-              </span>
-            ) : null}
+            {deletingId === tag.id ? (
+              <>
+                <span className="min-w-0 text-sm">
+                  <span className="text-ink">{tag.name}</span>
+                  <span className="mt-0.5 block text-xs text-muted">This removes it from contacts and institutions.</span>
+                </span>
+                <span className="flex shrink-0 gap-2">
+                  <Button variant="danger" onClick={() => remove(tag)}>Delete</Button>
+                  <Button variant="ghost" onClick={() => setDeletingId(null)}>Cancel</Button>
+                </span>
+              </>
+            ) : editingId === tag.id ? (
+              <form
+                className="flex min-w-0 flex-1 items-center gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void save(tag);
+                }}
+              >
+                <input
+                  className={controlClass}
+                  value={draft}
+                  autoFocus
+                  aria-label="Tag name"
+                  onChange={(event) => setDraft(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") setEditingId(null);
+                  }}
+                />
+                <Button type="submit">Save</Button>
+                <Button variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
+              </form>
+            ) : (
+              <>
+                <span className="text-sm">{tag.name}</span>
+                {canWrite ? (
+                  <span className="flex shrink-0 gap-2">
+                    <Button variant="ghost" onClick={() => startRename(tag)}>Edit</Button>
+                    <Button variant="danger" onClick={() => startRemove(tag)}>Delete</Button>
+                  </span>
+                ) : null}
+              </>
+            )}
           </li>
         ))}
       </ul>

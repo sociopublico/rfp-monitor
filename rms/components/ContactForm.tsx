@@ -8,6 +8,7 @@ import { RELATIONSHIP } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = { id: string; name: string };
+type Area = { id: string; name: string };
 
 export type ContactValues = {
   id?: string;
@@ -22,6 +23,7 @@ export type ContactValues = {
   city: string;
   idioma: string;
   institution_id: string;
+  area_id: string;
   relationship: string;
   relationship_origin: string;
   contact_owner_user_id: string;
@@ -40,16 +42,19 @@ export const emptyContact: ContactValues = {
   city: "",
   idioma: "",
   institution_id: "",
+  area_id: "",
   relationship: "",
   relationship_origin: "",
   contact_owner_user_id: "",
   notes: "",
 };
 
-export function ContactForm({ initial }: { initial?: ContactValues }) {
+export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onSaved?: () => void }) {
   const router = useRouter();
   const [values, setValues] = useState<ContactValues>(initial ?? emptyContact);
   const [institutions, setInstitutions] = useState<Institution[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [newArea, setNewArea] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -61,8 +66,63 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       .then(({ data }) => setInstitutions((data ?? []) as Institution[]));
   }, []);
 
+  useEffect(() => {
+    if (!values.institution_id) {
+      setAreas([]);
+      return;
+    }
+    let cancelled = false;
+    getSupabase()
+      .from("rms_areas")
+      .select("id,name")
+      .eq("institution_id", values.institution_id)
+      .order("name")
+      .then(({ data, error: loadError }) => {
+        if (cancelled) return;
+        if (loadError) {
+          setError(loadError.message);
+          return;
+        }
+        setAreas((data ?? []) as Area[]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [values.institution_id]);
+
   function set<K extends keyof ContactValues>(key: K, value: ContactValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  function setInstitution(institutionId: string) {
+    setNewArea("");
+    setValues((current) => ({ ...current, institution_id: institutionId, area_id: "" }));
+  }
+
+  function sameAreaName(left: string, right: string) {
+    return left.trim().toLowerCase() === right.trim().toLowerCase();
+  }
+
+  async function resolveAreaId() {
+    if (!values.institution_id) return null;
+    const typed = newArea.trim();
+    if (!typed) return values.area_id || null;
+    const known = areas.find((area) => sameAreaName(area.name, typed));
+    if (known) return known.id;
+    const inserted = await getSupabase()
+      .from("rms_areas")
+      .insert({ institution_id: values.institution_id, name: typed })
+      .select("id")
+      .single();
+    if (!inserted.error && inserted.data) return inserted.data.id as string;
+    if (inserted.error?.code !== "23505") {
+      throw new Error(inserted.error?.message ?? "Could not add the area.");
+    }
+    const again = await getSupabase().from("rms_areas").select("id,name").eq("institution_id", values.institution_id);
+    if (again.error) throw new Error(again.error.message);
+    const match = ((again.data ?? []) as Area[]).find((area) => sameAreaName(area.name, typed));
+    if (!match) throw new Error("That area already exists, but it could not be selected.");
+    return match.id;
   }
 
   async function save() {
@@ -72,6 +132,14 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       return;
     }
     setSaving(true);
+    let areaId: string | null;
+    try {
+      areaId = await resolveAreaId();
+    } catch (reason) {
+      setSaving(false);
+      setError(reason instanceof Error ? reason.message : "Could not add the area.");
+      return;
+    }
     const firstName = values.first_name.trim();
     const lastName = values.last_name.trim();
     const payload = {
@@ -86,6 +154,7 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       city: values.city.trim() || null,
       idioma: values.idioma.trim() || null,
       institution_id: values.institution_id || null,
+      area_id: areaId,
       relationship: values.relationship || null,
       relationship_origin: values.relationship_origin.trim() || null,
       contact_owner_user_id: values.contact_owner_user_id || null,
@@ -99,7 +168,8 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       setError(result.error?.message ?? "Could not save.");
       return;
     }
-    router.push(`/contactos/ficha/?id=${result.data.id}`);
+    if (onSaved) onSaved();
+    else router.push(`/contactos/ficha/?id=${result.data.id}`);
   }
 
   return (
@@ -109,6 +179,7 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
           <Notice>{error}</Notice>
         </div>
       ) : null}
+      <p className="md:col-span-2 text-xs font-medium text-muted">Personal</p>
       <Field label="First name">
         <input className={controlClass} value={values.first_name} onChange={(event) => set("first_name", event.target.value)} />
       </Field>
@@ -124,6 +195,16 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       <Field label="Phone">
         <input className={controlClass} value={values.phone} onChange={(event) => set("phone", event.target.value)} />
       </Field>
+      <Field label="City">
+        <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
+      </Field>
+      <Field label="Country">
+        <input className={controlClass} value={values.country} onChange={(event) => set("country", event.target.value)} />
+      </Field>
+      <Field label="Language">
+        <input className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)} />
+      </Field>
+      <p className="md:col-span-2 mt-2 border-t border-line pt-3 text-xs font-medium text-muted">Work</p>
       <Field label="Job title">
         <input className={controlClass} value={values.job_title} onChange={(event) => set("job_title", event.target.value)} />
       </Field>
@@ -131,7 +212,7 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
         <input className={controlClass} value={values.linkedin_url} onChange={(event) => set("linkedin_url", event.target.value)} />
       </Field>
       <Field label="Institution">
-        <select className={controlClass} value={values.institution_id} onChange={(event) => set("institution_id", event.target.value)}>
+        <select className={controlClass} value={values.institution_id} onChange={(event) => setInstitution(event.target.value)}>
           <option value="">No institution</option>
           {institutions.map((item) => (
             <option key={item.id} value={item.id}>
@@ -140,15 +221,25 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Country">
-        <input className={controlClass} value={values.country} onChange={(event) => set("country", event.target.value)} />
-      </Field>
-      <Field label="City">
-        <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
-      </Field>
-      <Field label="Language">
-        <input className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)} />
-      </Field>
+      {values.institution_id ? (
+        <Field label="Area">
+          <select className={controlClass} value={values.area_id} onChange={(event) => set("area_id", event.target.value)}>
+            <option value="">No area</option>
+            {areas.map((area) => (
+              <option key={area.id} value={area.id}>
+                {area.name}
+              </option>
+            ))}
+          </select>
+          <input
+            className={`${controlClass} mt-2`}
+            placeholder="Add an area"
+            value={newArea}
+            onChange={(event) => setNewArea(event.target.value)}
+          />
+        </Field>
+      ) : null}
+      <p className="md:col-span-2 mt-2 border-t border-line pt-3 text-xs font-medium text-muted">Sociopúblico relationship</p>
       <Field label="Relationship">
         <select className={controlClass} value={values.relationship} onChange={(event) => set("relationship", event.target.value)}>
           <option value="">—</option>

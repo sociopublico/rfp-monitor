@@ -24,6 +24,9 @@ export function DocumentsSection({
   interactionId,
   deferForm = false,
   embedded = false,
+  showForm,
+  hideWhenEmpty = false,
+  addButton = false,
 }: {
   institutionId?: string;
   contactId?: string;
@@ -31,6 +34,9 @@ export function DocumentsSection({
   interactionId?: string;
   deferForm?: boolean;
   embedded?: boolean;
+  showForm?: boolean;
+  hideWhenEmpty?: boolean;
+  addButton?: boolean;
 }) {
   const { access } = useSession();
   const canWrite = access === "write";
@@ -67,7 +73,7 @@ export function DocumentsSection({
 
   async function link() {
     setError(null);
-    const anyLink = Boolean(contactId);
+    const anyLink = Boolean(contactId || interactionId);
     const parsed = parseDocumentUrl(url, anyLink);
     if (!parsed) {
       setError(anyLink ? "Enter a link starting with http:// or https://." : "The URL has to be from drive.google.com or docs.google.com.");
@@ -96,7 +102,7 @@ export function DocumentsSection({
     setFileName("");
     setUrl("");
     setDescription("");
-    if (deferForm) setAdding(false);
+    if (deferForm || addButton) setAdding(false);
     await load();
   }
 
@@ -110,45 +116,36 @@ export function DocumentsSection({
     await load();
   }
 
-  return (
-    <section className={embedded ? "" : "mt-8"}>
-      <div className="mb-3 flex flex-wrap items-center gap-3">
-        {embedded ? null : <h2 className="text-lg font-medium text-ink">Documents</h2>}
-        {canWrite && deferForm ? (
-          <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAdding((open) => !open)}>
-            Add documents
-          </button>
-        ) : null}
-      </div>
-      {error ? <Notice>{error}</Notice> : null}
-      {rows.length === 0 ? <Empty>No linked documents yet.</Empty> : null}
-      <ul className="space-y-2">
-        {rows.map((row) => (
-          <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2">
-            <div>
-              <a href={row.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-cyan">
-                {row.file_name}
-              </a>
-              <p className="text-xs text-muted">
-                {labelOf(DOCUMENT_TYPES, row.document_type)} · {formatDate(row.created_at)}
-                {row.description ? ` · ${row.description}` : ""}
-              </p>
-            </div>
-            {canWrite ? (
-              <Button variant="danger" onClick={() => remove(row.id)}>
-                Remove link
-              </Button>
-            ) : null}
-          </li>
-        ))}
-      </ul>
-      {canWrite && (!deferForm || adding) ? (
+  const formVisible = canWrite && (showForm !== undefined ? showForm : addButton ? adding : (!deferForm || adding));
+  const list = (
+    <ul className="space-y-2">
+      {rows.map((row) => (
+        <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2">
+          <div>
+            <a href={row.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-cyan">
+              {row.file_name}
+            </a>
+            <p className="text-xs text-muted">
+              {labelOf(DOCUMENT_TYPES, row.document_type)} · {formatDate(row.created_at)}
+              {row.description ? ` · ${row.description}` : ""}
+            </p>
+          </div>
+          {canWrite ? (
+            <Button variant="danger" onClick={() => remove(row.id)}>
+              Remove link
+            </Button>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+  const form = (
         <div className="mt-3 grid gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
           <Field label="Name">
             <input className={controlClass} value={fileName} onChange={(event) => setFileName(event.target.value)} />
           </Field>
-          <Field label={contactId ? "Link" : "Google Drive link"}>
-            <input className={controlClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder={contactId ? "https://" : "https://drive.google.com/..."} />
+          <Field label={contactId || interactionId ? "Link" : "Google Drive link"}>
+            <input className={controlClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder={contactId || interactionId ? "https://" : "https://drive.google.com/..."} />
           </Field>
           <Field label="Type">
             <select className={controlClass} value={documentType} onChange={(event) => setDocumentType(event.target.value)}>
@@ -166,7 +163,46 @@ export function DocumentsSection({
             <Button onClick={link}>Link</Button>
           </div>
         </div>
-      ) : null}
+  );
+
+  if (hideWhenEmpty && !addButton && rows.length === 0 && !formVisible && !error) return null;
+
+  return (
+    <section className={embedded ? "" : "mt-8"}>
+      {hideWhenEmpty ? null : (
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          {embedded ? null : <h2 className="text-lg font-medium text-ink">Documents</h2>}
+          {canWrite && deferForm && showForm === undefined ? (
+            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAdding((open) => !open)}>
+              Add documents
+            </button>
+          ) : null}
+        </div>
+      )}
+      {error ? <Notice>{error}</Notice> : null}
+      {hideWhenEmpty ? (
+        addButton ? (
+          <div>
+            {rows.length > 0 ? <div className="mb-3">{list}</div> : null}
+            {canWrite ? (
+              <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy hover:text-ink" onClick={() => setAdding((open) => !open)}>
+                Add document
+              </button>
+            ) : null}
+          </div>
+        ) : rows.length > 0 ? (
+          <details className="mt-2">
+            <summary className="cursor-pointer text-xs text-cyan">Documents</summary>
+            <div className="mt-2">{list}</div>
+          </details>
+        ) : null
+      ) : (
+        <>
+          {rows.length === 0 ? <Empty>No linked documents yet.</Empty> : null}
+          {list}
+        </>
+      )}
+      {formVisible ? form : null}
     </section>
   );
 }

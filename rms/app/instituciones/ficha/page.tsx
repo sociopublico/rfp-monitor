@@ -15,6 +15,7 @@ import { Button, Empty, Field, Notice, Tabs, controlClass } from "@/components/u
 import { FINDING_STATUS, FOLLOWUP_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
+import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = InstitutionValues & { id: string };
@@ -35,6 +36,7 @@ type Contact = {
   email: string | null;
   job_title: string | null;
   relationship: string | null;
+  rms_areas: { name: string } | { name: string }[] | null;
 };
 type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
@@ -80,7 +82,7 @@ function Ficha() {
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
-      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship").eq("institution_id", id).order("full_name"),
+      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship,rms_areas(name)").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
       getSupabase().from("rms_interactions").select("id,title,description,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
       getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("institution_id", id).order("due_at"),
@@ -142,7 +144,7 @@ function Ficha() {
     setAreaError(null);
     const result = await getSupabase().from("rms_areas").delete().eq("id", areaId);
     if (result.error) {
-      setAreaError(result.error.message);
+      setAreaError(result.error.code === "23503" ? "This area still has people. Clear it on those contacts first." : result.error.message);
       return;
     }
     await load();
@@ -326,6 +328,7 @@ function Ficha() {
             {contacts.map((contact) => {
               const next = nextByPerson[contact.id];
               const tone = next ? dueTone(next.due_at) : "none";
+              const areaName = one(contact.rms_areas)?.name;
               return (
                 <li key={contact.id}>
                   <Link href={`/contactos/ficha/?id=${contact.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
@@ -333,6 +336,7 @@ function Ficha() {
                       <span className="block text-sm font-medium text-ink">{contact.full_name}</span>
                       <span className="text-xs text-muted">
                         {contact.job_title || "No job title"}
+                        {areaName ? ` · ${areaName}` : ""}
                         {lastByPerson[contact.id] ? ` · Last ${formatDate(lastByPerson[contact.id])}` : " · No contact"}
                       </span>
                     </span>
@@ -375,6 +379,7 @@ function Ficha() {
                   }}
                 />
               }
+              onEdited={() => load()}
             />
             <section>
               <div className="mb-2 flex flex-wrap items-center gap-3">

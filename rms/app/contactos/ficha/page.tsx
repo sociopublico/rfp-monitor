@@ -16,16 +16,38 @@ import { engagementOf } from "@/lib/engagement";
 import { FOLLOWUP_STATUS, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { completeFollowup, postponeFollowup } from "@/lib/followups";
+import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
 type Contact = ContactValues & {
   id: string;
   full_name: string;
   rms_institutions: { id: string; name: string } | { id: string; name: string }[] | null;
+  rms_areas: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 type Interaction = { id: string; title: string; description: string | null; interaction_date: string; interaction_type: string };
 type Proposal = { id: string; title: string; proposal_status: string; institution_id?: string | null };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
+
+function Disclosure({ title, children }: { title: string; children: React.ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <section className="rounded-xl border border-line bg-paper">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-ink"
+      >
+        <span>{title}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className={`h-4 w-4 shrink-0 text-muted transition ${open ? "rotate-180" : ""}`} aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
+        </svg>
+      </button>
+      {open ? <div className="border-t border-line px-4 py-3">{children}</div> : null}
+    </section>
+  );
+}
 
 function institutionOf(contact: Contact) {
   const value = contact.rms_institutions;
@@ -80,7 +102,11 @@ function Ficha() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    const contactResult = await getSupabase().from("rms_contacts").select("*,rms_institutions(id,name)").eq("id", id).maybeSingle();
+    const contactResult = await getSupabase()
+      .from("rms_contacts")
+      .select("*,rms_institutions(id,name),rms_areas(id,name)")
+      .eq("id", id)
+      .maybeSingle();
     if (contactResult.error) throw new Error(contactResult.error.message);
     const links = await getSupabase().from("rms_interaction_contacts").select("interaction_id").eq("contact_id", id);
     const proposalLinks = await getSupabase().from("rms_proposal_contacts").select("proposal_id").eq("contact_id", id);
@@ -160,6 +186,7 @@ function Ficha() {
   if (error) return <Notice>{error}</Notice>;
   if (!contact) return <p className="text-sm text-muted">Loading…</p>;
   const institution = institutionOf(contact);
+  const area = one(contact.rms_areas);
   const openFollowups = followups
     .filter((item) => item.status === "pending" || item.status === "in_progress")
     .sort((a, b) => (a.due_at ?? "9999").localeCompare(b.due_at ?? "9999"));
@@ -184,10 +211,15 @@ function Ficha() {
             city: contact.city ?? "",
             idioma: contact.idioma ?? "",
             institution_id: contact.institution_id ?? "",
+            area_id: contact.area_id ?? "",
             relationship: contact.relationship ?? "",
             relationship_origin: contact.relationship_origin ?? "",
             contact_owner_user_id: contact.contact_owner_user_id ?? "",
             notes: contact.notes ?? "",
+          }}
+          onSaved={() => {
+            setEditing(false);
+            load();
           }}
         />
         <section className="mt-10 border-t border-line pt-6">
@@ -220,6 +252,7 @@ function Ficha() {
           <h1 className="break-words text-2xl font-medium text-ink">{contact.full_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
             {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "No institution"}
+            {area ? <span>{area.name}</span> : null}
             {contact.relationship ? <span>{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
             {engagement ? <RelationshipChip status={engagement} /> : null}
             {contact.contact_owner_user_id ? <span>{memberLabel(members, contact.contact_owner_user_id)}</span> : null}
@@ -257,41 +290,72 @@ function Ficha() {
           ) : null}
         </div>
       </div>
-      <section className="rounded-xl border border-line bg-paper p-4">
-        <h2 className="mb-3 text-sm font-medium text-ink">Contact details</h2>
-        <dl className="grid gap-3 text-sm md:grid-cols-2">
-          <div>
-            <dt className="text-xs text-muted">Relationship</dt>
-            <dd className="text-ink">{labelOf(RELATIONSHIP, contact.relationship)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">Job title</dt>
-            <dd className="text-ink">{contact.job_title || "—"}</dd>
-          </div>
-          {contact.phone ? (
+      <div className="space-y-3">
+        <Disclosure title="Contact details">
+          <dl className="grid gap-3 text-sm md:grid-cols-2">
+            <div>
+              <dt className="text-xs text-muted">Secondary email</dt>
+              <dd className="break-all text-ink">{contact.secondary_email ? <a className="text-cyan" href={`mailto:${contact.secondary_email}`}>{contact.secondary_email}</a> : "—"}</dd>
+            </div>
             <div>
               <dt className="text-xs text-muted">Phone</dt>
-              <dd>
-                <a className="text-cyan" href={`tel:${contact.phone}`}>{contact.phone}</a>
-              </dd>
+              <dd className="text-ink">{contact.phone ? <a className="text-cyan" href={`tel:${contact.phone}`}>{contact.phone}</a> : "—"}</dd>
             </div>
-          ) : null}
-          <div>
-            <dt className="text-xs text-muted">Last interaction</dt>
-            <dd className="text-ink">{formatDate(lastInteractionAt)}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">Location</dt>
-            <dd className="text-ink">{[contact.city, contact.country].filter(Boolean).join(", ") || "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-muted">Language</dt>
-            <dd className="text-ink">{contact.idioma || "—"}</dd>
-          </div>
-        </dl>
-        {contact.notes ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{contact.notes}</p> : null}
+            <div>
+              <dt className="text-xs text-muted">City</dt>
+              <dd className="text-ink">{contact.city || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Country</dt>
+              <dd className="text-ink">{contact.country || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Language</dt>
+              <dd className="text-ink">{contact.idioma || "—"}</dd>
+            </div>
+          </dl>
+          {contact.notes ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{contact.notes}</p> : null}
+        </Disclosure>
+        <Disclosure title="Work">
+          <dl className="grid gap-3 text-sm md:grid-cols-2">
+            <div>
+              <dt className="text-xs text-muted">Job title</dt>
+              <dd className="text-ink">{contact.job_title || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Institution</dt>
+              <dd className="text-ink">{institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</dd>
+            </div>
+            {institution ? (
+              <div>
+                <dt className="text-xs text-muted">Area</dt>
+                <dd className="text-ink">{area?.name || "—"}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </Disclosure>
+        <Disclosure title="Sociopúblico relationship">
+          <dl className="grid gap-3 text-sm md:grid-cols-2">
+            <div>
+              <dt className="text-xs text-muted">Relationship</dt>
+              <dd className="text-ink">{labelOf(RELATIONSHIP, contact.relationship)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Origin</dt>
+              <dd className="text-ink">{contact.relationship_origin || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Owner</dt>
+              <dd className="text-ink">{memberLabel(members, contact.contact_owner_user_id)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted">Last interaction</dt>
+              <dd className="text-ink">{formatDate(lastInteractionAt)}</dd>
+            </div>
+          </dl>
+        </Disclosure>
         <TagsSection contactId={id} />
-      </section>
+      </div>
 
       <section className="mt-8 border-t border-line pt-6">
         <h2 className="mb-4 text-lg font-medium text-ink">Follow-up and activity</h2>
@@ -346,6 +410,8 @@ function Ficha() {
                   }}
                 />
               }
+              onEdited={() => load()}
+              withDocuments
             />
             <section>
               <div className="mb-2 flex flex-wrap items-center gap-3">

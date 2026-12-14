@@ -47,11 +47,11 @@ No hay SQL en el repo. Las columnas de cada tabla están en `rms/AGENTS.md`. Est
 | `rms_proposals` | Propuestas. `institution_id` opcional. Estados en `rms/lib/options.ts`. |
 | `rms_proposal_contacts` | N:N propuesta–contacto. |
 | `rms_followups` | Tareas. Cuelgan de institución, contacto o propuesta. `status`: `pending`, `in_progress`, `completed`, `cancelled`. |
-| `rms_areas` | Áreas de una institución. Nombre único por institución (error `23505`). |
+| `rms_areas` | Áreas de una institución. Nombre único por institución (error `23505`). Un contacto puede apuntar a una, con `rms_contacts.area_id`, y tiene que ser de su misma institución. Si el área tiene contactos, no se borra. |
 | `rms_rfp_sources` | URL a vigilar (`watch_status`: `si`, `otro`, `no`). También lee `monitor_status`, `keywords`, `appeared_between`, `page_date`. El CRM no las escribe. |
 | `rms_rfp_findings` | Hallazgos. `source_id` opcional hacia `rms_rfp_sources`. |
 | `rms_tags` / `rms_taggings` | Etiquetas de institución o de contacto. |
-| `rms_documents` | Links. En un contacto, cualquier URL http(s). En institución, propuesta e interacción, solo Google Drive. `storage_provider` sigue siendo `google_drive`. |
+| `rms_documents` | Links. En un contacto o en una interacción, cualquier URL http(s). En institución y propuesta, solo Google Drive. `storage_provider` sigue siendo `google_drive`. |
 | `profiles` | `id`, `email`, `app_role`. No es tabla `rms_*`. |
 | `module_grants` | Acceso de quien ya entró: `user_id`, `module_key` (`rms`), `access` (`read`/`write`), `granted_by`. |
 | `module_email_grants` | Igual, por email, para quien todavía no inició sesión. |
@@ -84,7 +84,7 @@ CRM: todo `"use client"` (export estático, sin server actions). Alias `@/*`. P�
   - Propuesta: archivar no es `cancelled`. `won`, `lost` y `cancelled` son el resultado y entran en los números del inicio. Archivada sale de la lista y de esos conteos.
   - Interacción: si está mal, se edita. Si se cargó en la persona equivocada, se archiva y sale del timeline.
   - Seguimiento: "ya no va" es `cancelled`.
-  - Sí se borra la fila de un vínculo: contacto de una propuesta, etiqueta aplicada, link a un Drive (el archivo queda en Drive), un área, una etiqueta que nadie usa (una en uso se renombra), un grant de acceso.
+  - Sí se borra la fila de un vínculo: contacto de una propuesta, etiqueta aplicada, link a un Drive (el archivo queda en Drive), un área que no tiene contactos (si tiene, primero se les saca el área), una etiqueta que nadie usa (una en uso se renombra), un grant de acceso.
 - El backup de datos de Supabase es diario y automático: `.github/workflows/backup-supabase.yml` en `sociopublico/sms`, a las 06:00 ART. No pidas un dump manual antes de un cambio de esquema. Ese dump no incluye el schema. El cambio de estructura va en una migración SQL en `migrations/`. El procedimiento está en la skill `cambios-de-esquema`.
 - No toques los triggers ni el job de build de `pages.yml` sin verificar que el CRM sigue buildeando (`npm run build` en `rms/` y que `site/app` queda publicable). Un push a `rms/**` redeploya producción.
 - El login es solo `@sociopublico.com`. En la app, `hd=sociopublico.com` ordena el selector de Google y `/accesos/` rechaza otro dominio. El bloqueo real está en Supabase: `private.handle_new_user`, al crear el usuario, aborta si el mail no es de ese dominio y no se crea la cuenta. No hay hook de Auth encima de eso.
