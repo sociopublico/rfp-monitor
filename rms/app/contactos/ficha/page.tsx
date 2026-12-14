@@ -20,7 +20,6 @@ import { getSupabase } from "@/lib/supabase";
 type Contact = ContactValues & {
   id: string;
   full_name: string;
-  last_contact_at: string | null;
   rms_institutions: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 type Interaction = { id: string; title: string; description: string | null; interaction_date: string; interaction_type: string };
@@ -208,6 +207,11 @@ function Ficha() {
     );
   }
 
+  const lastInteractionAt = interactions.reduce<string | null>(
+    (latest, item) => (!latest || item.interaction_date > latest ? item.interaction_date : latest),
+    null,
+  );
+
   return (
     <div>
       <div className="mb-4 flex items-start gap-3">
@@ -273,7 +277,7 @@ function Ficha() {
           ) : null}
           <div>
             <dt className="text-xs text-muted">Last interaction</dt>
-            <dd className="text-ink">{formatDate(contact.last_contact_at)}</dd>
+            <dd className="text-ink">{formatDate(lastInteractionAt)}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted">Location</dt>

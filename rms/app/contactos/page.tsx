@@ -7,6 +7,7 @@ import { RelationshipChip } from "@/components/status";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
 import { RELATIONSHIP, RELATIONSHIP_STATUS, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, relativeDue } from "@/lib/format";
+import { lastInteractionDates } from "@/lib/last-interaction";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -18,7 +19,6 @@ type Row = {
   relationship_status: string | null;
   contact_owner_user_id: string | null;
   institution_id: string | null;
-  last_contact_at: string | null;
   rms_institutions: { name: string } | { name: string }[] | null;
 };
 
@@ -42,6 +42,7 @@ export default function ContactsPage() {
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [nextDue, setNextDue] = useState<Record<string, string | null>>({});
+  const [lastInteraction, setLastInteraction] = useState<Record<string, string | null>>({});
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -70,6 +71,7 @@ export default function ContactsPage() {
         if (allowed.length === 0) {
           setRows([]);
           setNextDue({});
+          setLastInteraction({});
           setCount(0);
           return;
         }
@@ -81,7 +83,7 @@ export default function ContactsPage() {
       }
       let query = getSupabase()
         .from("rms_contacts")
-        .select("id,full_name,email,country,relationship,relationship_status,contact_owner_user_id,institution_id,last_contact_at,rms_institutions(name)", { count: "exact" })
+        .select("id,full_name,email,country,relationship,relationship_status,contact_owner_user_id,institution_id,rms_institutions(name)", { count: "exact" })
         .order("full_name");
       if (allowed) query = query.in("id", allowed);
       if (country) query = query.eq("country", country);
@@ -105,7 +107,14 @@ export default function ContactsPage() {
       const ids = loaded.map((row) => row.id);
       if (ids.length === 0) {
         setNextDue({});
+        setLastInteraction({});
       } else {
+        try {
+          const interactionDates = await lastInteractionDates(ids);
+          if (!cancelled) setLastInteraction(interactionDates);
+        } catch (reason) {
+          if (!cancelled) setError(reason instanceof Error ? reason.message : "Could not load interactions.");
+        }
         const follow = await getSupabase()
           .from("rms_followups")
           .select("contact_id,due_at")
@@ -162,7 +171,7 @@ export default function ContactsPage() {
                 <span className="block text-sm font-medium text-ink">{row.full_name}</span>
                 <span className="text-xs text-muted">
                   {institutionName(row)}
-                  {row.last_contact_at ? ` · Last ${formatDate(row.last_contact_at)}` : " · No contact"}
+                  {lastInteraction[row.id] ? ` · Last ${formatDate(lastInteraction[row.id])}` : " · No contact"}
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2">

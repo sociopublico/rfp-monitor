@@ -7,6 +7,7 @@ import { Chip, Empty, Notice } from "@/components/ui";
 import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
 import { followupTarget, type FollowupLink } from "@/lib/records";
+import { lastInteractionDates } from "@/lib/last-interaction";
 import { getSupabase } from "@/lib/supabase";
 
 type Followup = FollowupLink & {
@@ -17,7 +18,7 @@ type Followup = FollowupLink & {
   status: string;
   assigned_to: string | null;
 };
-type Contact = { id: string; full_name: string; last_contact_at: string | null };
+type Contact = { id: string; full_name: string; last_interaction_at: string | null };
 type Proposal = {
   id: string;
   title: string;
@@ -140,12 +141,7 @@ export default function DashboardPage() {
         .in("status", ["pending", "in_progress"])
         .order("due_at")
         .limit(400),
-      supabase
-        .from("rms_contacts")
-        .select("id,full_name,last_contact_at")
-        .or(`last_contact_at.is.null,last_contact_at.lt.${staleLimit}`)
-        .order("last_contact_at", { nullsFirst: true })
-        .limit(8),
+      supabase.from("rms_contacts").select("id,full_name").order("full_name"),
       supabase
         .from("rms_proposals")
         .select("id,title,presentamos,owner_user_id")
@@ -158,18 +154,36 @@ export default function DashboardPage() {
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "cancelled").gte("proposal_date", year.from).lte("proposal_date", year.to),
-    ]).then(([followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount]) => {
-      const failure = [followups, staleContacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount].find((item) => item.error);
+    ]).then(async ([followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount]) => {
+      const failure = [followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount].find((item) => item.error);
       if (failure?.error) {
         setError(failure.error.message);
         return;
       }
+      const people = (contacts.data ?? []) as { id: string; full_name: string }[];
+      let interactionDates: Record<string, string | null>;
+      try {
+        interactionDates = await lastInteractionDates(people.map((person) => person.id));
+      } catch (reason) {
+        setError(reason instanceof Error ? reason.message : "Could not load interactions.");
+        return;
+      }
+      const stalePeople = people
+        .map((person) => ({ id: person.id, full_name: person.full_name, last_interaction_at: interactionDates[person.id] ?? null }))
+        .filter((person) => !person.last_interaction_at || person.last_interaction_at < staleLimit)
+        .sort((left, right) => {
+          if (!left.last_interaction_at && !right.last_interaction_at) return left.full_name.localeCompare(right.full_name);
+          if (!left.last_interaction_at) return -1;
+          if (!right.last_interaction_at) return 1;
+          return left.last_interaction_at < right.last_interaction_at ? -1 : left.last_interaction_at > right.last_interaction_at ? 1 : 0;
+        })
+        .slice(0, 8);
       const open = (followups.data ?? []) as Followup[];
       const dated = (row: Followup) => (row.due_at ? dateKey(row.due_at) : "");
       setOverdue(open.filter((row) => dated(row) && dated(row) < today));
       setTodayRows(open.filter((row) => dated(row) === today));
       setUpcoming(open.filter((row) => dated(row) > today && dated(row) <= weekKey));
-      setStale((staleContacts.data ?? []) as Contact[]);
+      setStale(stalePeople);
       setActions((proposals.data ?? []) as Proposal[]);
       setOpenCount(openProposals.count ?? 0);
       setWon(wonCount.count ?? 0);
@@ -244,7 +258,7 @@ export default function DashboardPage() {
                   <Link href={`/contactos/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
                     <span className="block text-sm text-ink">{row.full_name}</span>
                     <span className="mt-0.5 block text-xs text-muted">
-                      {row.last_contact_at ? `Last ${formatDate(row.last_contact_at)}` : "No contact"}
+                      {row.last_interaction_at ? `Last ${formatDate(row.last_interaction_at)}` : "No contact"}
                     </span>
                   </Link>
                 </li>

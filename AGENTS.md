@@ -67,7 +67,7 @@ La base mantiene tres campos que el cliente solo lee:
 
 - `full_name` es generada: `trim(first_name || ' ' || last_name)`. Existen los tres. El form escribe nombre y apellido; la UI muestra, busca y ordena `full_name`. No se puede escribir a mano.
 - `updated_at` lo pone en `now()` el trigger `private.set_updated_at` en cada UPDATE de la fila (contactos, instituciones, propuestas, interacciones, seguimientos, fuentes, hallazgos, etiquetas). No queda atrás cuando se edita esa fila. No se mueve si el cambio es en otra tabla, por ejemplo al vincular un contacto a una propuesta.
-- `last_contact_at` es una fecha. El trigger `private.rms_touch_last_contact` la actualiza solo al insertar en `rms_interaction_contacts`, con la fecha de esa interacción, y solo si estaba vacía o era anterior. Una interacción sin contacto marcado no la toca. Editar después la fecha de la interacción tampoco.
+- `last_contact_at` es una fecha que el trigger `private.rms_touch_last_contact` escribe solo al insertar en `rms_interaction_contacts`, con la fecha de esa interacción, y solo si estaba vacía o era anterior. Una interacción sin contacto marcado no la toca. Editar o borrar la interacción tampoco. La lista de contactos, la ficha, las personas de una institución y el inicio no la leen: muestran la `interaction_date` más reciente de las interacciones vinculadas a esa persona.
 
 ## Convenciones
 

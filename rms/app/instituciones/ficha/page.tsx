@@ -14,6 +14,7 @@ import { InstitutionChip, ProposalChip, RelationshipChip } from "@/components/st
 import { Button, Empty, Field, Notice, Tabs, controlClass } from "@/components/ui";
 import { FINDING_STATUS, FOLLOWUP_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
+import { lastInteractionDates } from "@/lib/last-interaction";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = InstitutionValues & { id: string };
@@ -35,7 +36,6 @@ type Contact = {
   job_title: string | null;
   relationship: string | null;
   relationship_status: string | null;
-  last_contact_at: string | null;
 };
 type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
@@ -58,6 +58,7 @@ function Ficha() {
   const [addingArea, setAddingArea] = useState(false);
   const [tab, setTab] = useState("actividad");
   const [nextByPerson, setNextByPerson] = useState<Record<string, NextFollow>>({});
+  const [lastByPerson, setLastByPerson] = useState<Record<string, string | null>>({});
   const [institution, setInstitution] = useState<Institution | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
   const [findings, setFindings] = useState<Finding[]>([]);
@@ -80,7 +81,7 @@ function Ficha() {
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
-      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship,relationship_status,last_contact_at").eq("institution_id", id).order("full_name"),
+      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship,relationship_status").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
       getSupabase().from("rms_interactions").select("id,title,description,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
       getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("institution_id", id).order("due_at"),
@@ -96,7 +97,9 @@ function Ficha() {
     const personIds = people.map((person) => person.id);
     if (personIds.length === 0) {
       setNextByPerson({});
+      setLastByPerson({});
     } else {
+      setLastByPerson(await lastInteractionDates(personIds));
       const nextRows = await getSupabase()
         .from("rms_followups")
         .select("contact_id,title,due_at")
@@ -331,7 +334,7 @@ function Ficha() {
                       <span className="block text-sm font-medium text-ink">{contact.full_name}</span>
                       <span className="text-xs text-muted">
                         {contact.job_title || "No job title"}
-                        {contact.last_contact_at ? ` · Last ${formatDate(contact.last_contact_at)}` : " · No contact"}
+                        {lastByPerson[contact.id] ? ` · Last ${formatDate(lastByPerson[contact.id])}` : " · No contact"}
                       </span>
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
