@@ -12,5 +12,5 @@ data/history/*
 !data/status/
 data/status/*
 !data/status/latest.json
-
+db-backups/
 .cursor/mcp.json
