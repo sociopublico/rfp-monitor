@@ -1,10 +1,11 @@
 ---
 name: cambios-de-esquema
 description: >-
-  Hace cambios de esquema en el Supabase de este repo con backup, migración
-  versionada y verificación. Usala siempre que se agregue, cambie, renombre o
-  elimine una tabla, una columna, un enum, un trigger, una función o una
-  política RLS de Supabase, aunque el cambio parezca chico.
+  Hace cambios de esquema en el Supabase de este repo con migración versionada
+  y verificación. El backup de datos es diario y automático: no pidas un dump
+  manual. Usala siempre que se agregue, cambie, renombre o elimine una tabla,
+  una columna, un enum, un trigger, una función o una política RLS de
+  Supabase, aunque el cambio parezca chico.
 ---
 
 # Cambios de esquema
@@ -36,10 +37,11 @@ Explicá el impacto y esperá el OK. No toques la base, el código ni los docs a
 
 ## 2. Backup
 
-- El proyecto está en el plan gratuito de Supabase: no hay backups descargables ni PITR.
-- Antes de aplicar cualquier migración, pedile a Julieta que haga un pg_dump completo con la connection string del session pooler del dashboard (`pg_dump "<connection string>" -Fc -f socio-AAAA-MM-DD.dump`) y que lo guarde fuera del repo, en un lugar privado.
-- No sigas hasta que ella confirme que el backup está hecho. Vos no ejecutes el pg_dump ni pidas la connection string.
-- Nunca commitees un backup ni una connection string.
+No pidas un pg_dump, no pidas la connection string y no esperes una confirmación de backup antes de migrar.
+
+El backup de datos ya corre solo. El workflow es `.github/workflows/backup-supabase.yml` en el repo `sociopublico/sms`: todos los días a las 06:00 ART (cron `0 9 * * *`) y también a mano. Sube un dump de datos de `public`, `private` y Auth, cifrado, a R2 (`daily/sms-YYYY-MM-DD.sql.age`). El día 1 también queda una copia en `monthly/`. El schema no va en ese dump.
+
+El cambio de estructura queda en `migrations/` de este repo. No commitees un backup ni una connection string.
 
 ## 3. Migración
 
@@ -49,7 +51,7 @@ Cada archivo lleva `-- migrate: up` y `-- migrate: down`. Si no se puede reverti
 
 La migración no borra datos. Para sacar algo se archiva o se depreca, como en `AGENTS.md`. No desactives `set_updated_at`, `rms_stamp_actor` ni `audit_row`.
 
-No ejecutes el up en Supabase hasta que Julieta confirme el backup del paso 2 y el archivo esté en el repo.
+No ejecutes el up en Supabase hasta que el archivo esté en el repo. No hace falta un dump manual previo.
 
 ## 4. Orden de deploy
 

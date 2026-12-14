@@ -85,7 +85,7 @@ CRM: todo `"use client"` (export estático, sin server actions). Alias `@/*`. P�
   - Interacción: si está mal, se edita. Si se cargó en la persona equivocada, se archiva y sale del timeline.
   - Seguimiento: "ya no va" es `cancelled`.
   - Sí se borra la fila de un vínculo: contacto de una propuesta, etiqueta aplicada, link a un Drive (el archivo queda en Drive), un área, una etiqueta que nadie usa (una en uso se renombra), un grant de acceso.
-- Todo cambio de esquema necesita backup y una migración SQL versionada en `migrations/`. El procedimiento está en la skill `cambios-de-esquema`.
+- El backup de datos de Supabase es diario y automático: `.github/workflows/backup-supabase.yml` en `sociopublico/sms`, a las 06:00 ART. No pidas un dump manual antes de un cambio de esquema. Ese dump no incluye el schema. El cambio de estructura va en una migración SQL en `migrations/`. El procedimiento está en la skill `cambios-de-esquema`.
 - No toques los triggers ni el job de build de `pages.yml` sin verificar que el CRM sigue buildeando (`npm run build` en `rms/` y que `site/app` queda publicable). Un push a `rms/**` redeploya producción.
 - El login es solo `@sociopublico.com`. En la app, `hd=sociopublico.com` ordena el selector de Google y `/accesos/` rechaza otro dominio. El bloqueo real está en Supabase: `private.handle_new_user`, al crear el usuario, aborta si el mail no es de ese dominio y no se crea la cuenta. No hay hook de Auth encima de eso.
 - Si cambiás una tabla, un campo, una ruta, un componente de `ui.tsx` o un workflow, actualizá la sección correspondiente de `AGENTS.md` o `rms/AGENTS.md` en el mismo commit. Para cambios de esquema usá la skill `cambios-de-esquema`.
