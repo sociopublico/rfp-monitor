@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
-import { ContactChecks } from "@/components/pickers";
-import { INTERACTION_TYPES } from "@/lib/options";
+import { ContactChecks, UserSelect } from "@/components/pickers";
+import { useSession } from "@/components/session";
+import { contactForLinkedFollowup, createLinkedFollowup } from "@/lib/followups";
+import { INTERACTION_TYPES, PRIORITIES } from "@/lib/options";
 import { todayKey } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
-type Contact = { id: string; full_name: string; email: string | null };
-type Institution = { id: string; name: string };
+type Contact = { id: string; full_name: string; email: string | null; institution_id: string | null };
 
 export function InteractionForm({
   institutionId,
@@ -19,26 +20,26 @@ export function InteractionForm({
   contactId?: string | null;
   onSaved?: () => void;
 }) {
+  const { user } = useSession();
   const [type, setType] = useState("email_sent");
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayKey());
   const [description, setDescription] = useState("");
-  const [institution, setInstitution] = useState(institutionId ?? "");
-  const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [selected, setSelected] = useState<string[]>(contactId ? [contactId] : []);
+  const [nextTitle, setNextTitle] = useState("");
+  const [nextDue, setNextDue] = useState("");
+  const [nextPriority, setNextPriority] = useState("medium");
+  const [nextDescription, setNextDescription] = useState("");
+  const [nextOwner, setNextOwner] = useState(user?.id ?? "");
+  const [nextContact, setNextContact] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
 
   useEffect(() => {
     getSupabase()
-      .from("rms_institutions")
-      .select("id,name")
-      .order("name")
-      .then(({ data }) => setInstitutions((data ?? []) as Institution[]));
-    getSupabase()
       .from("rms_contacts")
-      .select("id,full_name,email")
+      .select("id,full_name,email,institution_id")
       .order("full_name")
       .then(({ data }) => setContacts((data ?? []) as Contact[]));
   }, []);
@@ -57,7 +58,6 @@ export function InteractionForm({
         title: title.trim(),
         description: description.trim() || null,
         interaction_date: date,
-        institution_id: institution || null,
       })
       .select("id")
       .single();
@@ -74,8 +74,36 @@ export function InteractionForm({
         return;
       }
     }
+    const stepTitle = nextTitle.trim();
+    if (stepTitle) {
+      const followContactId = contactForLinkedFollowup(selected, nextContact);
+      const person = contacts.find((contact) => contact.id === followContactId);
+      const follow = await createLinkedFollowup({
+        interactionId: created.data.id,
+        title: stepTitle,
+        description: nextDescription,
+        priority: nextPriority,
+        due: nextDue,
+        assignedTo: nextOwner,
+        institutionId: (followContactId ? person?.institution_id : institutionId) || null,
+        contactId: followContactId,
+      });
+      if (follow.error) {
+        setTitle("");
+        setDescription("");
+        setOk(false);
+        setError(`The interaction was logged. The follow-up was not saved. ${follow.error.message}`);
+        onSaved?.();
+        return;
+      }
+    }
     setTitle("");
     setDescription("");
+    setNextTitle("");
+    setNextDue("");
+    setNextPriority("medium");
+    setNextDescription("");
+    setNextContact("");
     setOk(true);
     onSaved?.();
   }
@@ -107,16 +135,6 @@ export function InteractionForm({
       <Field label="Title">
         <input className={controlClass} value={title} onChange={(event) => setTitle(event.target.value)} />
       </Field>
-      <Field label="Institution">
-        <select className={controlClass} value={institution} onChange={(event) => setInstitution(event.target.value)}>
-          <option value="">No institution</option>
-          {institutions.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
-        </select>
-      </Field>
       <div className="md:col-span-2">
         <Field label="Description">
           <textarea className={controlClass} rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
@@ -125,6 +143,48 @@ export function InteractionForm({
       <div className="md:col-span-2">
         <p className="mb-1 text-sm text-muted">Contacts</p>
         <ContactChecks contacts={contacts} selected={selected} onChange={setSelected} />
+      </div>
+      <div className="grid gap-3 border-t border-line pt-3 md:col-span-2 md:grid-cols-2">
+        <div className="md:col-span-2">
+          <p className="text-sm font-medium text-ink">Next step</p>
+          <p className="text-xs text-muted">Optional. Leave the title empty to log the interaction only.</p>
+        </div>
+        <Field label="Title">
+          <input className={controlClass} value={nextTitle} onChange={(event) => setNextTitle(event.target.value)} />
+        </Field>
+        <Field label="Due date">
+          <input className={controlClass} type="date" value={nextDue} onChange={(event) => setNextDue(event.target.value)} />
+        </Field>
+        <Field label="Priority">
+          <select className={controlClass} value={nextPriority} onChange={(event) => setNextPriority(event.target.value)}>
+            {PRIORITIES.map(([key, label]) => (
+              <option key={key} value={key}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <UserSelect label="Owner" value={nextOwner} onChange={setNextOwner} />
+        <div className="md:col-span-2">
+          <Field label="Description">
+            <textarea className={controlClass} rows={2} value={nextDescription} onChange={(event) => setNextDescription(event.target.value)} />
+          </Field>
+        </div>
+        {selected.length > 1 ? (
+          <Field label="Contact">
+            <select className={controlClass} value={selected.includes(nextContact) ? nextContact : ""} onChange={(event) => setNextContact(event.target.value)}>
+              <option value="">Institution only</option>
+              {selected.map((id) => {
+                const person = contacts.find((contact) => contact.id === id);
+                return (
+                  <option key={id} value={id}>
+                    {person?.full_name ?? "Contact"}
+                  </option>
+                );
+              })}
+            </select>
+          </Field>
+        ) : null}
       </div>
       <div>
         <Button onClick={save}>Log</Button>

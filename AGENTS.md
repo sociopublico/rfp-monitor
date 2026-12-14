@@ -42,11 +42,11 @@ No hay SQL en el repo. Las columnas de cada tabla están en `rms/AGENTS.md`. Est
 | --- | --- |
 | `rms_institutions` | Organizaciones. `status`: `active`, `paused`, `archived`. Padre de contactos, propuestas, interacciones, seguimientos, áreas, fuentes, hallazgos, documentos y etiquetas. |
 | `rms_contacts` | Personas. `institution_id` opcional. Se guardan `first_name` y `last_name`. `full_name` la genera la base. |
-| `rms_interactions` | Actividad (mail, reunión, llamada, etc.) de una institución. |
+| `rms_interactions` | Actividad (mail, reunión, llamada, etc.). La institución sale de las personas vinculadas. |
 | `rms_interaction_contacts` | N:N interacción–contacto. |
 | `rms_proposals` | Propuestas. `institution_id` opcional. Estados en `rms/lib/options.ts`. |
 | `rms_proposal_contacts` | N:N propuesta–contacto. |
-| `rms_followups` | Tareas. Cuelgan de institución, contacto o propuesta. `status`: `pending`, `in_progress`, `completed`, `cancelled`. |
+| `rms_followups` | Tareas. Cuelgan de institución, contacto o propuesta, y pueden originarse en una interacción (`interaction_id`, opcional). `status`: `pending`, `in_progress`, `completed`, `cancelled`. |
 | `rms_areas` | Áreas de una institución. Nombre único por institución (error `23505`). Un contacto puede apuntar a una, con `rms_contacts.area_id`, y tiene que ser de su misma institución. Si el área tiene contactos, no se borra. |
 | `rms_rfp_sources` | URL a vigilar (`watch_status`: `si`, `otro`, `no`). También lee `monitor_status`, `keywords`, `appeared_between`, `page_date`. El CRM no las escribe. |
 | `rms_rfp_findings` | Hallazgos. `source_id` opcional hacia `rms_rfp_sources`. |

@@ -6,10 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
 import { Button, Chip, Empty, Notice, controlClass } from "@/components/ui";
-import { FOLLOWUP_STATUS, FOLLOWUP_TYPES, labelOf } from "@/lib/options";
-import { addDaysKey, dateKey, dueTextClass, dueTone, memberLabel, relativeDue, todayKey } from "@/lib/format";
+import { FOLLOWUP_STATUS, FOLLOWUP_TYPES, INTERACTION_TYPES, labelOf } from "@/lib/options";
+import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { completeFollowup, postponeFollowup, setFollowupStatus } from "@/lib/followups";
-import { FOLLOWUP_LINK_SELECT, followupTarget, type FollowupLink } from "@/lib/records";
+import { FOLLOWUP_LINK_SELECT, followupOriginHref, followupTarget, one, type FollowupLink } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = FollowupLink & {
@@ -140,6 +140,8 @@ function Followups() {
       <ul className="space-y-2">
         {visible.map((row) => {
           const target = followupTarget(row);
+          const origin = one(row.rms_interactions);
+          const originHref = followupOriginHref(row);
           const tone = dueTone(row.due_at);
           const actionable = row.status !== "completed" && row.status !== "cancelled";
           return (
@@ -160,6 +162,20 @@ function Followups() {
                     ) : null}
                   </p>
                   {row.description ? <p className="mt-1 whitespace-pre-wrap text-sm text-navy">{row.description}</p> : null}
+                  {origin ? (
+                    <p className="mt-1 text-xs text-muted">
+                      From{" "}
+                      {originHref ? (
+                        <Link href={originHref} className="text-cyan">
+                          {labelOf(INTERACTION_TYPES, origin.interaction_type)} · {origin.title} · {formatDate(origin.interaction_date)}
+                        </Link>
+                      ) : (
+                        <span>
+                          {labelOf(INTERACTION_TYPES, origin.interaction_type)} · {origin.title} · {formatDate(origin.interaction_date)}
+                        </span>
+                      )}
+                    </p>
+                  ) : null}
                 </div>
                 {access === "write" ? (
                   <div className="flex flex-wrap items-start gap-2">

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { ContactForm, type ContactValues } from "@/components/ContactForm";
@@ -93,6 +93,8 @@ function Ficha() {
   const [addingFollowup, setAddingFollowup] = useState(false);
   const [tab, setTab] = useState("actividad");
   const [proposalChoices, setProposalChoices] = useState<Proposal[]>([]);
+  const proposalFormRef = useRef<HTMLDivElement>(null);
+  const [proposalQuery, setProposalQuery] = useState("");
   const [pickedProposal, setPickedProposal] = useState("");
   const [contact, setContact] = useState<Contact | null>(null);
   const [interactions, setInteractions] = useState<Interaction[]>([]);
@@ -133,6 +135,16 @@ function Ficha() {
 
   useEffect(() => {
     if (!addingProposal) return;
+    const node = proposalFormRef.current;
+    if (!node) return;
+    const frame = requestAnimationFrame(() => {
+      node.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [addingProposal, proposalChoices]);
+
+  useEffect(() => {
+    if (!addingProposal) return;
     getSupabase()
       .from("rms_proposals")
       .select("id,title,proposal_status,institution_id")
@@ -163,6 +175,7 @@ function Ficha() {
       return;
     }
     setPickedProposal("");
+    setProposalQuery("");
     setAddingProposal(false);
     await load();
   }
@@ -244,10 +257,18 @@ function Ficha() {
     null,
   );
   const engagement = engagementOf(lastInteractionAt);
+  const availableProposals = proposalChoices
+    .filter((item) => !proposals.some((linked) => linked.id === item.id))
+    .filter((item) => !contact.institution_id || !item.institution_id || item.institution_id === contact.institution_id);
+  const proposalTerm = proposalQuery.trim().toLocaleLowerCase("es");
+  const proposalMatches = proposalTerm
+    ? availableProposals.filter((item) => item.title.toLocaleLowerCase("es").includes(proposalTerm))
+    : availableProposals;
+  const shownProposals = proposalMatches.slice(0, 40);
 
   return (
     <div>
-      <div className="mb-4 flex items-start gap-3">
+      <div className="sticky top-0 z-10 -mx-4 -mt-6 mb-4 flex items-start gap-3 border-b border-line bg-canvas px-4 pb-3 pt-6">
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-medium text-ink">{contact.full_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
@@ -397,6 +418,7 @@ function Ficha() {
           <div className="space-y-8">
             <ActivityTimeline
               items={interactions}
+              institutionId={contact.institution_id}
               canWrite={canWrite}
               onAdd={() => setAddingInteraction((open) => !open)}
               adding={addingInteraction}
@@ -490,19 +512,51 @@ function Ficha() {
               ))}
             </ul>
             {canWrite && addingProposal ? (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <select className={`${controlClass} max-w-md`} value={pickedProposal} onChange={(event) => setPickedProposal(event.target.value)}>
-                  <option value="">Choose a proposal</option>
-                  {proposalChoices
-                    .filter((item) => !proposals.some((linked) => linked.id === item.id))
-                    .filter((item) => !contact.institution_id || !item.institution_id || item.institution_id === contact.institution_id)
-                    .map((item) => (
-                      <option key={item.id} value={item.id}>
+              <div ref={proposalFormRef} className="mt-3 max-w-xl scroll-mt-28 scroll-mb-6">
+                <input
+                  className={controlClass}
+                  placeholder="Search proposals"
+                  value={proposalQuery}
+                  onChange={(event) => {
+                    const next = event.target.value;
+                    setProposalQuery(next);
+                    const picked = availableProposals.find((item) => item.id === pickedProposal);
+                    if (!picked || picked.title !== next) setPickedProposal("");
+                  }}
+                />
+                <ul className="mt-2 max-h-48 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2">
+                  {shownProposals.length === 0 ? <li className="px-2 py-1 text-sm text-muted">No proposals match.</li> : null}
+                  {shownProposals.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setPickedProposal(item.id);
+                          setProposalQuery(item.title);
+                        }}
+                        className={`w-full rounded-lg px-2 py-1.5 text-left text-sm break-words ${pickedProposal === item.id ? "bg-canvas text-ink" : "text-navy hover:bg-canvas"}`}
+                      >
                         {item.title}
-                      </option>
-                    ))}
-                </select>
-                <Button onClick={linkProposal} disabled={!pickedProposal}>Link</Button>
+                      </button>
+                    </li>
+                  ))}
+                  {proposalMatches.length > shownProposals.length ? (
+                    <li className="px-2 py-1 text-xs text-muted">Keep typing to see {proposalMatches.length - shownProposals.length} more.</li>
+                  ) : null}
+                </ul>
+                <div className="mt-2 flex gap-2">
+                  <Button onClick={linkProposal} disabled={!pickedProposal}>Link</Button>
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setAddingProposal(false);
+                      setPickedProposal("");
+                      setProposalQuery("");
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                </div>
               </div>
             ) : null}
           </section>

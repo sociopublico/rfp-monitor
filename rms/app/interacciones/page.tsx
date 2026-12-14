@@ -15,7 +15,6 @@ type Row = {
   interaction_type: string;
   interaction_date: string;
   description: string | null;
-  rms_institutions: { name: string } | { name: string }[] | null;
 };
 
 function EditRow({ row, onDone, documents }: { row: Row; onDone: () => void; documents?: React.ReactNode }) {
@@ -64,7 +63,7 @@ export default function InteractionsPage() {
   useEffect(() => {
     getSupabase()
       .from("rms_interactions")
-      .select("id,title,interaction_type,interaction_date,description,rms_institutions(name)")
+      .select("id,title,interaction_type,interaction_date,description")
       .order("interaction_date", { ascending: false })
       .limit(100)
       .then((result) => {
@@ -72,7 +71,7 @@ export default function InteractionsPage() {
           setError(result.error.message);
           return;
         }
-        setRows((result.data ?? []) as unknown as Row[]);
+        setRows((result.data ?? []) as Row[]);
       });
   }, [tick]);
 
@@ -88,10 +87,9 @@ export default function InteractionsPage() {
       {rows.length === 0 ? <Empty>No interactions yet.</Empty> : null}
       <ol className="space-y-3 border-l border-line pl-4">
         {rows.map((row) => {
-          const institution = Array.isArray(row.rms_institutions) ? row.rms_institutions[0]?.name : row.rms_institutions?.name;
           return (
             <li key={row.id}>
-              <p className="text-xs text-muted">{formatDate(row.interaction_date)} · {labelOf(INTERACTION_TYPES, row.interaction_type)}{institution ? ` · ${institution}` : ""}</p>
+              <p className="text-xs text-muted">{formatDate(row.interaction_date)} · {labelOf(INTERACTION_TYPES, row.interaction_type)}</p>
               <p className="text-sm font-medium text-ink">{row.title}</p>
               {row.description ? <p className="whitespace-pre-wrap text-sm text-navy">{row.description}</p> : null}
               {access === "write" ? (

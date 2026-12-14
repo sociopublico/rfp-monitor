@@ -78,17 +78,16 @@ function Ficha() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    const [inst, sourceRows, findingRows, contactRows, proposalRows, interactionRows, followupRows, areaRows] = await Promise.all([
+    const [inst, sourceRows, findingRows, contactRows, proposalRows, followupRows, areaRows] = await Promise.all([
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
       getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship,rms_areas(name)").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
-      getSupabase().from("rms_interactions").select("id,title,description,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
       getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("institution_id", id).order("due_at"),
       getSupabase().from("rms_areas").select("id,name").eq("institution_id", id).order("name"),
     ]);
-    const failure = [inst, sourceRows, findingRows, contactRows, proposalRows, interactionRows, followupRows, areaRows].find((item) => item.error);
+    const failure = [inst, sourceRows, findingRows, contactRows, proposalRows, followupRows, areaRows].find((item) => item.error);
     if (failure?.error) throw new Error(failure.error.message);
     setInstitution(inst.data as Institution | null);
     setSources((sourceRows.data ?? []) as Source[]);
@@ -115,7 +114,22 @@ function Ficha() {
       setNextByPerson(map);
     }
     setProposals((proposalRows.data ?? []) as Proposal[]);
-    setInteractions((interactionRows.data ?? []) as Interaction[]);
+    let interactionData: Interaction[] = [];
+    if (personIds.length > 0) {
+      const links = await getSupabase().from("rms_interaction_contacts").select("interaction_id").in("contact_id", personIds);
+      if (links.error) throw new Error(links.error.message);
+      const interactionIds = [...new Set((links.data ?? []).map((row) => row.interaction_id as string))];
+      if (interactionIds.length > 0) {
+        const interactionRows = await getSupabase()
+          .from("rms_interactions")
+          .select("id,title,description,interaction_date,interaction_type")
+          .in("id", interactionIds)
+          .order("interaction_date", { ascending: false });
+        if (interactionRows.error) throw new Error(interactionRows.error.message);
+        interactionData = (interactionRows.data ?? []) as Interaction[];
+      }
+    }
+    setInteractions(interactionData);
     setFollowups((followupRows.data ?? []) as Followup[]);
     setAreas((areaRows.data ?? []) as Area[]);
   }, [id]);
@@ -367,6 +381,7 @@ function Ficha() {
           <div className="space-y-8">
             <ActivityTimeline
               items={interactions}
+              institutionId={id}
               canWrite={canWrite}
               onAdd={() => setAddingInteraction((open) => !open)}
               adding={addingInteraction}

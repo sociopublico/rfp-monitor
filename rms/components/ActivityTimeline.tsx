@@ -1,11 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Empty, Field, Notice, controlClass } from "@/components/ui";
-import { INTERACTION_TYPES, labelOf } from "@/lib/options";
-import { formatDate } from "@/lib/format";
-import { getSupabase } from "@/lib/supabase";
+import { UserSelect } from "@/components/pickers";
+import { useSession } from "@/components/session";
 import { DocumentsSection } from "@/components/DocumentsSection";
+import { contactForLinkedFollowup, createLinkedFollowup } from "@/lib/followups";
+import { dueTextClass, dueTone, formatDate, relativeDue } from "@/lib/format";
+import { FOLLOWUP_STATUS, INTERACTION_TYPES, PRIORITIES, labelOf } from "@/lib/options";
+import { one } from "@/lib/records";
+import { getSupabase } from "@/lib/supabase";
 
 export type TimelineItem = {
   id: string;
@@ -14,6 +18,141 @@ export type TimelineItem = {
   interaction_date: string;
   interaction_type: string;
 };
+
+type LinkedFollowup = {
+  id: string;
+  interaction_id: string;
+  title: string;
+  due_at: string | null;
+  status: string;
+};
+
+type InteractionContact = { id: string; full_name: string; institution_id: string | null };
+
+function AddLinkedFollowup({
+  interactionId,
+  fallbackInstitutionId,
+  onCancel,
+  onSaved,
+}: {
+  interactionId: string;
+  fallbackInstitutionId?: string | null;
+  onCancel: () => void;
+  onSaved: () => void;
+}) {
+  const { user } = useSession();
+  const [title, setTitle] = useState("");
+  const [due, setDue] = useState("");
+  const [priority, setPriority] = useState("medium");
+  const [description, setDescription] = useState("");
+  const [owner, setOwner] = useState(user?.id ?? "");
+  const [contactId, setContactId] = useState("");
+  const [people, setPeople] = useState<InteractionContact[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    getSupabase()
+      .from("rms_interaction_contacts")
+      .select("contact_id,rms_contacts(full_name,institution_id)")
+      .eq("interaction_id", interactionId)
+      .then((links) => {
+      if (cancelled) return;
+      if (links.error) {
+        setError(links.error.message);
+        return;
+      }
+      const rows = (links.data ?? []).flatMap((row) => {
+        const person = one(row.rms_contacts as { full_name: string; institution_id: string | null } | { full_name: string; institution_id: string | null }[] | null);
+        const id = row.contact_id as string;
+        return id ? [{ id, full_name: person?.full_name || "Contact", institution_id: person?.institution_id ?? null }] : [];
+      });
+      setPeople(rows);
+      setReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [interactionId]);
+
+  async function save() {
+    setError(null);
+    if (!title.trim()) {
+      setError("Title is required.");
+      return;
+    }
+    setSaving(true);
+    const chosen = contactForLinkedFollowup(people.map((person) => person.id), contactId);
+    const person = people.find((item) => item.id === chosen);
+    const result = await createLinkedFollowup({
+      interactionId,
+      title,
+      description,
+      priority,
+      due,
+      assignedTo: owner,
+      institutionId: chosen ? (person?.institution_id ?? null) : (fallbackInstitutionId ?? null),
+      contactId: chosen,
+    });
+    setSaving(false);
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    onSaved();
+  }
+
+  if (!ready && !error) return <p className="mt-2 text-xs text-muted">Loading…</p>;
+
+  return (
+    <div className="mt-2 grid gap-3 md:grid-cols-2">
+      {error ? (
+        <div className="md:col-span-2">
+          <Notice>{error}</Notice>
+        </div>
+      ) : null}
+      <Field label="Title">
+        <input className={controlClass} value={title} onChange={(event) => setTitle(event.target.value)} />
+      </Field>
+      <Field label="Due date">
+        <input className={controlClass} type="date" value={due} onChange={(event) => setDue(event.target.value)} />
+      </Field>
+      <Field label="Priority">
+        <select className={controlClass} value={priority} onChange={(event) => setPriority(event.target.value)}>
+          {PRIORITIES.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <UserSelect label="Owner" value={owner} onChange={setOwner} />
+      <div className="md:col-span-2">
+        <Field label="Description">
+          <textarea className={controlClass} rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
+        </Field>
+      </div>
+      {people.length > 1 ? (
+        <Field label="Contact">
+          <select className={controlClass} value={people.some((person) => person.id === contactId) ? contactId : ""} onChange={(event) => setContactId(event.target.value)}>
+            <option value="">Institution only</option>
+            {people.map((person) => (
+              <option key={person.id} value={person.id}>
+                {person.full_name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      ) : null}
+      <div className="flex gap-2">
+        <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Create follow-up"}</Button>
+        <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+      </div>
+    </div>
+  );
+}
 
 function EditInteraction({
   item,
@@ -102,6 +241,7 @@ export function ActivityTimeline({
   adding,
   form,
   onEdited,
+  institutionId,
   withDocuments = false,
 }: {
   items: TimelineItem[];
@@ -110,11 +250,44 @@ export function ActivityTimeline({
   adding?: boolean;
   form?: React.ReactNode;
   onEdited?: () => void;
+  institutionId?: string | null;
   withDocuments?: boolean;
 }) {
   const [type, setType] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [addingFor, setAddingFor] = useState<string | null>(null);
+  const [linked, setLinked] = useState<LinkedFollowup[]>([]);
+  const [linkError, setLinkError] = useState<string | null>(null);
+  const [linkTick, setLinkTick] = useState(0);
+  const itemKey = items.map((item) => item.id).join(",");
   const visible = type ? items.filter((item) => item.interaction_type === type) : items;
+
+  useEffect(() => {
+    const ids = itemKey ? itemKey.split(",") : [];
+    if (ids.length === 0) {
+      setLinked([]);
+      setLinkError(null);
+      return;
+    }
+    let cancelled = false;
+    getSupabase()
+      .from("rms_followups")
+      .select("id,interaction_id,title,due_at,status")
+      .in("interaction_id", ids)
+      .order("due_at")
+      .then((result) => {
+        if (cancelled) return;
+        if (result.error) {
+          setLinkError(result.error.message);
+          return;
+        }
+        setLinkError(null);
+        setLinked((result.data ?? []) as LinkedFollowup[]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [itemKey, linkTick]);
   const used = INTERACTION_TYPES.filter(([key]) => items.some((item) => item.interaction_type === key));
 
   return (
@@ -145,6 +318,7 @@ export function ActivityTimeline({
           </button>
         ))}
       </div>
+      {linkError ? <Notice>{linkError}</Notice> : null}
       {adding ? <div className="mb-4">{form}</div> : null}
       {items.length === 0 ? (
         <Empty>
@@ -167,10 +341,44 @@ export function ActivityTimeline({
               </p>
               <p className="text-sm font-medium text-ink">{item.title}</p>
               {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-sm text-muted">{item.description}</p> : null}
+              {linked.some((follow) => follow.interaction_id === item.id) ? (
+                <ul className="mt-1 space-y-0.5">
+                  {linked.filter((follow) => follow.interaction_id === item.id).map((follow) => (
+                    <li key={follow.id} className="text-xs">
+                      <span className="text-ink">{follow.title}</span>{" "}
+                      <span className={dueTextClass(follow.status === "completed" || follow.status === "cancelled" ? "none" : dueTone(follow.due_at))}>
+                        {relativeDue(follow.due_at)}
+                      </span>{" "}
+                      <span className="text-muted">{labelOf(FOLLOWUP_STATUS, follow.status)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               {canWrite ? (
-                <button type="button" className="mt-1 text-xs text-cyan" onClick={() => setEditingId(editingId === item.id ? null : item.id)}>
-                  {editingId === item.id ? "Close" : "Edit"}
-                </button>
+                <div className="mt-1 flex gap-3">
+                  <button type="button" className="text-xs text-cyan" onClick={() => setEditingId(editingId === item.id ? null : item.id)}>
+                    {editingId === item.id ? "Close" : "Edit"}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-xs text-cyan"
+                    onClick={() => setAddingFor(addingFor === item.id ? null : item.id)}
+                  >
+                    {addingFor === item.id ? "Close" : "Add follow-up"}
+                  </button>
+                </div>
+              ) : null}
+              {addingFor === item.id ? (
+                <AddLinkedFollowup
+                  interactionId={item.id}
+                  fallbackInstitutionId={institutionId}
+                  onCancel={() => setAddingFor(null)}
+                  onSaved={() => {
+                    setAddingFor(null);
+                    setLinkTick((value) => value + 1);
+                    onEdited?.();
+                  }}
+                />
               ) : null}
               {editingId === item.id ? (
                 <EditInteraction

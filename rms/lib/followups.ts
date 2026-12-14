@@ -35,6 +35,36 @@ export async function openFollowupContactIds() {
   return ids;
 }
 
+export function contactForLinkedFollowup(contactIds: string[], chosen: string) {
+  if (contactIds.length === 1) return contactIds[0];
+  if (chosen && contactIds.includes(chosen)) return chosen;
+  return null;
+}
+
+export async function createLinkedFollowup(input: {
+  interactionId: string;
+  title: string;
+  description: string;
+  priority: string;
+  due: string;
+  assignedTo: string;
+  institutionId: string | null;
+  contactId: string | null;
+}) {
+  return getSupabase().from("rms_followups").insert({
+    title: input.title.trim(),
+    description: input.description.trim() || null,
+    task_type: "follow_up",
+    priority: input.priority,
+    status: "pending",
+    due_at: input.due ? new Date(`${input.due}T12:00:00-03:00`).toISOString() : null,
+    assigned_to: input.assignedTo || null,
+    institution_id: input.institutionId,
+    contact_id: input.contactId,
+    interaction_id: input.interactionId,
+  });
+}
+
 export async function setFollowupStatus(id: string, status: string) {
   return getSupabase()
     .from("rms_followups")
