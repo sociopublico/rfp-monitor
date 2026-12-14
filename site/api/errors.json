@@ -1,7 +1,19 @@
 {
-  "total": 6,
-  "returned": 6,
+  "total": 8,
+  "returned": 8,
   "errors": [
+    {
+      "url": "https://avrdc.org/worldveg-procurement/",
+      "timestamp": "2026-12-14T14:40:50.775Z",
+      "errorType": "unknown",
+      "errorMessage": "Error al obtener HTML de https://avrdc.org/worldveg-procurement/: [unknown] net::ERR_HTTP2_PROTOCOL_ERROR at https://avrdc.org/worldveg-procurement/"
+    },
+    {
+      "url": "https://www.bosch-stiftung.de/en/news/open-calls",
+      "timestamp": "2026-12-14T14:19:33.079Z",
+      "errorType": "unknown",
+      "errorMessage": "Error al obtener HTML de https://www.bosch-stiftung.de/en/news/open-calls: [unknown] net::ERR_BLOCKED_BY_CLIENT at https://www.bosch-stiftung.de/en/news/open-calls"
+    },
     {
       "url": "https://www.linkedin.com/in/alfonsinapenaloza/recent-activity/all/",
       "timestamp": "2026-12-07T14:56:01.317Z",
