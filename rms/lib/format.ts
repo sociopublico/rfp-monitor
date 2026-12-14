@@ -2,7 +2,8 @@ export function formatDate(value: string | null | undefined) {
   if (!value) return "—";
   const date = value.length <= 10 ? new Date(`${value}T12:00:00`) : new Date(value);
   if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString("en-US", { timeZone: "America/Argentina/Buenos_Aires" });
+  const [year, month, day] = date.toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).split("-");
+  return `${day}-${month}-${year}`;
 }
 
 export function todayKey() {
@@ -19,6 +20,14 @@ export function addDaysKey(from: string, days: number) {
   const date = new Date(Date.UTC(year, month - 1, day));
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
+}
+
+export function addMonthsKey(from: string, months: number) {
+  const [year, month, day] = from.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1 + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  const clamped = Math.min(day, lastDay);
+  return new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth(), clamped)).toISOString().slice(0, 10);
 }
 
 export type DueTone = "overdue" | "today" | "upcoming" | "none";

@@ -108,7 +108,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
     };
     if (payload.amount !== null && Number.isNaN(payload.amount)) {
       setSaving(false);
-      setError("Amount is not a number.");
+      setError("Budget is not a number.");
       return;
     }
     const result = values.id
@@ -194,7 +194,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Amount">
+      <Field label="Budget">
         <input className={controlClass} inputMode="decimal" value={values.amount} onChange={(event) => set("amount", event.target.value)} />
       </Field>
       <Field label="Currency">

@@ -205,7 +205,7 @@ function Ficha() {
       <div className="grid gap-2 text-sm md:grid-cols-2">
         <p>Institution: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
         <p>Date: {formatDate(proposal.proposal_date)}</p>
-        <p>Amount: {money(proposal.amount, proposal.currency)}</p>
+        <p>Budget: {money(proposal.amount, proposal.currency)}</p>
         <p>Origin: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
         <p>Competitive: {yesNoLabel(proposal.competitiva)}</p>
         <p>Submitted: {labelOf(SUBMITTED, proposal.presentamos)}</p>

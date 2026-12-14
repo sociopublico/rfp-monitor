@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
-import { RELATIONSHIP, RELATIONSHIP_STATUS } from "@/lib/options";
+import { RELATIONSHIP } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = { id: string; name: string };
@@ -23,7 +23,6 @@ export type ContactValues = {
   idioma: string;
   institution_id: string;
   relationship: string;
-  relationship_status: string;
   relationship_origin: string;
   contact_owner_user_id: string;
   notes: string;
@@ -42,7 +41,6 @@ export const emptyContact: ContactValues = {
   idioma: "",
   institution_id: "",
   relationship: "",
-  relationship_status: "prospect",
   relationship_origin: "",
   contact_owner_user_id: "",
   notes: "",
@@ -89,7 +87,6 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       idioma: values.idioma.trim() || null,
       institution_id: values.institution_id || null,
       relationship: values.relationship || null,
-      relationship_status: values.relationship_status || null,
       relationship_origin: values.relationship_origin.trim() || null,
       contact_owner_user_id: values.contact_owner_user_id || null,
       notes: values.notes.trim() || null,
@@ -156,15 +153,6 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
         <select className={controlClass} value={values.relationship} onChange={(event) => set("relationship", event.target.value)}>
           <option value="">—</option>
           {RELATIONSHIP.map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Status">
-        <select className={controlClass} value={values.relationship_status} onChange={(event) => set("relationship_status", event.target.value)}>
-          {RELATIONSHIP_STATUS.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
             </option>

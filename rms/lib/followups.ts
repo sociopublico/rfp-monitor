@@ -15,6 +15,26 @@ export async function postponeFollowup(id: string, dueAt: string | null) {
     .eq("id", id);
 }
 
+export async function openFollowupContactIds() {
+  const ids = new Set<string>();
+  const pageSize = 1000;
+  let from = 0;
+  while (true) {
+    const result = await getSupabase()
+      .from("rms_followups")
+      .select("contact_id")
+      .in("status", ["pending", "in_progress"])
+      .not("contact_id", "is", null)
+      .range(from, from + pageSize - 1);
+    if (result.error) throw new Error(result.error.message);
+    const page = result.data ?? [];
+    for (const row of page) ids.add(row.contact_id as string);
+    if (page.length < pageSize) break;
+    from += pageSize;
+  }
+  return ids;
+}
+
 export async function setFollowupStatus(id: string, status: string) {
   return getSupabase()
     .from("rms_followups")

@@ -24,8 +24,7 @@ export const RELATIONSHIP = [
   ["other", "Other"],
 ] as const;
 
-export const RELATIONSHIP_STATUS = [
-  ["prospect", "Prospect"],
+export const ENGAGEMENT = [
   ["active", "Active"],
   ["warm", "Warm"],
   ["cold", "Cold"],
@@ -125,7 +124,7 @@ export const DOCUMENT_TYPES = [
   ["otro", "Other"],
 ] as const;
 
-export const CURRENCIES = ["USD", "EUR", "ARS", "UYU"] as const;
+export const CURRENCIES = ["USD", "EUR", "ARS", "UYU", "CAD", "GBP"] as const;
 
 export function labelOf(options: readonly (readonly [string, string])[], value: string | null | undefined) {
   return options.find(([key]) => key === value)?.[1] ?? value ?? "—";

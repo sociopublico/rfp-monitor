@@ -1,10 +1,10 @@
 import { Chip, type ChipTone } from "@/components/ui";
-import { INSTITUTION_STATUS, PROPOSAL_STATUS, RELATIONSHIP_STATUS, labelOf } from "@/lib/options";
+import { ENGAGEMENT, INSTITUTION_STATUS, PROPOSAL_STATUS, labelOf } from "@/lib/options";
 
 function relationshipTone(status: string | null | undefined): ChipTone {
   if (status === "active") return "green";
   if (status === "warm") return "orange";
-  if (status === "prospect") return "cyan";
+  if (status === "cold") return "danger";
   return "muted";
 }
 
@@ -23,7 +23,7 @@ function institutionTone(status: string | null | undefined): ChipTone {
 }
 
 export function RelationshipChip({ status }: { status: string | null | undefined }) {
-  return <Chip tone={relationshipTone(status)}>{labelOf(RELATIONSHIP_STATUS, status)}</Chip>;
+  return <Chip tone={relationshipTone(status)}>{labelOf(ENGAGEMENT, status)}</Chip>;
 }
 
 export function ProposalChip({ status }: { status: string | null | undefined }) {

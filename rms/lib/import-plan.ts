@@ -12,7 +12,7 @@ export const IMPORT_FIELDS = [
   ["contact_phone", "Phone"],
   ["contact_job", "Job title"],
   ["proposal_title", "Proposal"],
-  ["proposal_amount", "Amount"],
+  ["proposal_amount", "Budget"],
   ["proposal_currency", "Currency"],
   ["proposal_date", "Proposal date"],
   ["proposal_notes", "Proposal notes"],
@@ -30,7 +30,7 @@ const GUESSES: [RegExp, ImportField][] = [
   [/fecha de propuesta|proposal date/i, "proposal_date"],
   [/notas de propuesta|proposal notes/i, "proposal_notes"],
   [/propuesta|proposal/i, "proposal_title"],
-  [/monto|amount/i, "proposal_amount"],
+  [/monto|amount|budget/i, "proposal_amount"],
   [/moneda|currency/i, "proposal_currency"],
   [/sector/i, "sector"],
   [/tipo|type/i, "institution_type"],
@@ -272,7 +272,7 @@ export function buildImportPlan(
         reason = "A proposal needs an institution.";
       } else if (amount && Number.isNaN(Number(amount))) {
         create = false;
-        reason = "Amount is not a number.";
+        reason = "Budget is not a number.";
       } else if ((mapped.proposal_date ?? "").trim() && !parseLooseDate(mapped.proposal_date ?? "")) {
         create = false;
         reason = "Could not read the date. Use YYYY-MM-DD or DD/MM/YYYY.";

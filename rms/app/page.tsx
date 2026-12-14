@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "@/components/session";
+import { RelationshipChip } from "@/components/status";
 import { Chip, Empty, Notice } from "@/components/ui";
+import { engagementOf, type Engagement } from "@/lib/engagement";
 import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
+import { openFollowupContactIds } from "@/lib/followups";
 import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
 import { followupTarget, type FollowupLink } from "@/lib/records";
 import { lastInteractionDates } from "@/lib/last-interaction";
@@ -18,7 +21,7 @@ type Followup = FollowupLink & {
   status: string;
   assigned_to: string | null;
 };
-type Contact = { id: string; full_name: string; last_interaction_at: string | null };
+type Contact = { id: string; full_name: string; last_interaction_at: string; engagement: Extract<Engagement, "cold" | "inactive"> };
 type Proposal = {
   id: string;
   title: string;
@@ -131,7 +134,6 @@ export default function DashboardPage() {
     const supabase = getSupabase();
     const today = todayKey();
     const weekKey = addDaysKey(today, 7);
-    const staleLimit = addDaysKey(today, -30);
     const year = currentYearRange();
 
     Promise.all([
@@ -162,22 +164,27 @@ export default function DashboardPage() {
       }
       const people = (contacts.data ?? []) as { id: string; full_name: string }[];
       let interactionDates: Record<string, string | null>;
+      let scheduled: Set<string>;
       try {
-        interactionDates = await lastInteractionDates(people.map((person) => person.id));
+        [interactionDates, scheduled] = await Promise.all([
+          lastInteractionDates(people.map((person) => person.id)),
+          openFollowupContactIds(),
+        ]);
       } catch (reason) {
         setError(reason instanceof Error ? reason.message : "Could not load interactions.");
         return;
       }
       const stalePeople = people
-        .map((person) => ({ id: person.id, full_name: person.full_name, last_interaction_at: interactionDates[person.id] ?? null }))
-        .filter((person) => !person.last_interaction_at || person.last_interaction_at < staleLimit)
-        .sort((left, right) => {
-          if (!left.last_interaction_at && !right.last_interaction_at) return left.full_name.localeCompare(right.full_name);
-          if (!left.last_interaction_at) return -1;
-          if (!right.last_interaction_at) return 1;
-          return left.last_interaction_at < right.last_interaction_at ? -1 : left.last_interaction_at > right.last_interaction_at ? 1 : 0;
+        .flatMap((person) => {
+          const last = interactionDates[person.id] ?? null;
+          const engagement = engagementOf(last);
+          if ((engagement !== "cold" && engagement !== "inactive") || scheduled.has(person.id) || !last) return [];
+          return [{ id: person.id, full_name: person.full_name, last_interaction_at: last, engagement }];
         })
-        .slice(0, 8);
+        .sort((left, right) => {
+          if (left.last_interaction_at === right.last_interaction_at) return left.full_name.localeCompare(right.full_name);
+          return left.last_interaction_at < right.last_interaction_at ? -1 : 1;
+        });
       const open = (followups.data ?? []) as Followup[];
       const dated = (row: Followup) => (row.due_at ? dateKey(row.due_at) : "");
       setOverdue(open.filter((row) => dated(row) && dated(row) < today));
@@ -219,7 +226,7 @@ export default function DashboardPage() {
       </header>
       {error ? <Notice>{error}</Notice> : null}
       <h2 className="text-lg font-medium text-ink">Today</h2>
-      <p className="mb-4 mt-1 text-sm text-muted">Follow-ups due now, proposals still to submit, and cold relationships.</p>
+      <p className="mb-4 mt-1 text-sm text-muted">Follow-ups due now, proposals still to submit, and cold relationships without a follow-up.</p>
       <div className="grid items-start gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           <Queue title="Overdue" rows={overdue} empty="Nothing overdue." href="/seguimiento/?vista=vencidas" alert />
@@ -250,15 +257,19 @@ export default function DashboardPage() {
             </ul>
           </section>
           <section className="rounded-xl border border-line bg-paper p-4">
-            <h2 className="mb-3 text-sm font-medium text-ink">Cold relationships</h2>
-            {stale.length === 0 ? <Empty compact>No one without a recent contact.</Empty> : null}
+            <h2 className="mb-3 text-sm font-medium text-ink">
+              Cold relationships without follow-up
+              <span className="ml-2">{stale.length}</span>
+            </h2>
+            {stale.length === 0 ? <Empty compact>No cold relationships without a follow-up.</Empty> : null}
             <ul>
               {stale.map((row) => (
                 <li key={row.id}>
                   <Link href={`/contactos/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
                     <span className="block text-sm text-ink">{row.full_name}</span>
-                    <span className="mt-0.5 block text-xs text-muted">
-                      {row.last_interaction_at ? `Last ${formatDate(row.last_interaction_at)}` : "No contact"}
+                    <span className="mt-1 flex flex-wrap items-center gap-2">
+                      <RelationshipChip status={row.engagement} />
+                      <span className="text-xs text-muted">Last {formatDate(row.last_interaction_at)}</span>
                     </span>
                   </Link>
                 </li>

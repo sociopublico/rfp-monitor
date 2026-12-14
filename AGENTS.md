@@ -80,7 +80,7 @@ CRM: todo `"use client"` (export estático, sin server actions). Alias `@/*`. P�
 - La app está en producción con datos reales. No hay staging.
 - No se borran registros de negocio. Se archivan o se cancelan. La UI de hoy todavía llama `.delete()` en institución, contacto, propuesta, interacción y seguimiento: no copies ese patrón. Contacto, propuesta e interacción todavía no tienen estado de archivo; agregarlo es un cambio de esquema.
   - Institución: `status = archived`. Sale de la lista por defecto; el filtro de status la sigue mostrando. Contactos, propuestas y fuentes quedan.
-  - Contacto: `archived`, distinto de `inactive`. `inactive` es la relación. Archivado sale de listas, búsqueda y selectores. La ficha y la historia quedan.
+  - Contacto: el archivo (`archived`) todavía no es una columna. Cuando exista, sale de listas, búsqueda y selectores; la ficha y la historia quedan. Active, Warm, Cold e Inactive los calcula el front a partir de la última interacción y no se guardan.
   - Propuesta: archivar no es `cancelled`. `won`, `lost` y `cancelled` son el resultado y entran en los números del inicio. Archivada sale de la lista y de esos conteos.
   - Interacción: si está mal, se edita. Si se cargó en la persona equivocada, se archiva y sale del timeline.
   - Seguimiento: "ya no va" es `cancelled`.

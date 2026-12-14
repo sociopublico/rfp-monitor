@@ -12,6 +12,7 @@ import { TagsSection } from "@/components/TagsSection";
 import { useSession } from "@/components/session";
 import { ProposalChip, RelationshipChip } from "@/components/status";
 import { Button, Empty, Notice, Tabs, controlClass } from "@/components/ui";
+import { engagementOf } from "@/lib/engagement";
 import { FOLLOWUP_STATUS, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { completeFollowup, postponeFollowup } from "@/lib/followups";
@@ -184,7 +185,6 @@ function Ficha() {
             idioma: contact.idioma ?? "",
             institution_id: contact.institution_id ?? "",
             relationship: contact.relationship ?? "",
-            relationship_status: contact.relationship_status ?? "prospect",
             relationship_origin: contact.relationship_origin ?? "",
             contact_owner_user_id: contact.contact_owner_user_id ?? "",
             notes: contact.notes ?? "",
@@ -211,6 +211,7 @@ function Ficha() {
     (latest, item) => (!latest || item.interaction_date > latest ? item.interaction_date : latest),
     null,
   );
+  const engagement = engagementOf(lastInteractionAt);
 
   return (
     <div>
@@ -220,7 +221,7 @@ function Ficha() {
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
             {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "No institution"}
             {contact.relationship ? <span>{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
-            {contact.relationship_status ? <RelationshipChip status={contact.relationship_status} /> : null}
+            {engagement ? <RelationshipChip status={engagement} /> : null}
             {contact.contact_owner_user_id ? <span>{memberLabel(members, contact.contact_owner_user_id)}</span> : null}
           </p>
         </div>

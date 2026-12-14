@@ -10,7 +10,7 @@ import { DocumentsSection } from "@/components/DocumentsSection";
 import { TagsSection } from "@/components/TagsSection";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
-import { InstitutionChip, ProposalChip, RelationshipChip } from "@/components/status";
+import { InstitutionChip, ProposalChip } from "@/components/status";
 import { Button, Empty, Field, Notice, Tabs, controlClass } from "@/components/ui";
 import { FINDING_STATUS, FOLLOWUP_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
@@ -35,7 +35,6 @@ type Contact = {
   email: string | null;
   job_title: string | null;
   relationship: string | null;
-  relationship_status: string | null;
 };
 type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
@@ -81,7 +80,7 @@ function Ficha() {
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
-      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship,relationship_status").eq("institution_id", id).order("full_name"),
+      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
       getSupabase().from("rms_interactions").select("id,title,description,interaction_date,interaction_type").eq("institution_id", id).order("interaction_date", { ascending: false }),
       getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("institution_id", id).order("due_at"),
@@ -339,7 +338,6 @@ function Ficha() {
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
                       {contact.relationship ? <span className="text-xs text-muted">{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
-                      {contact.relationship_status ? <RelationshipChip status={contact.relationship_status} /> : null}
                       <span className={`text-xs ${dueTextClass(tone)}`}>{next ? relativeDue(next.due_at) : "No follow-up"}</span>
                     </span>
                   </Link>

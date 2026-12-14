@@ -33,6 +33,8 @@ Lista: `PageHeader`, filtros, `Notice` si hay error, `Empty` si no hay filas, fi
 
 La UI de escritura aparece solo con `access === "write"`. Quien tiene `read` ve los datos. El botón de alta va en `PageHeader.action`.
 
+La ficha de un contacto muestra un chip Active (verde), Warm (naranja), Cold (rojo) o Inactive (gris) según la interacción vinculada más reciente, calculado en el cliente con la fecha de hoy en `America/Argentina/Buenos_Aires`. Menos de 1 mes: Active. Desde 1 mes y menos de 2: Warm. Desde 2 y menos de 3: Cold. 3 meses o más: Inactive. El día exacto del corte cae en la banda más vieja. Sin interacciones el chip no aparece. El inicio, en “Cold relationships without follow-up”, lista los contactos Cold o Inactive que no tienen un seguimiento `pending` o `in_progress`.
+
 ## Formularios
 
 Viven en `components/*Form.tsx`. `Field` + `controlClass` de `components/ui.tsx`. Grilla `grid gap-3 md:grid-cols-2`.
@@ -51,7 +53,7 @@ Tailwind v4, único CSS en `app/globals.css`. Tokens: `ink`, `navy`, `muted`, `c
 
 Primitivas en `components/ui.tsx`: `Button` (`primary` / `ghost` / `danger`), `Field`, `Notice`, `Empty`, `Chip`, `Tabs`, `PageHeader`, `Pager`. Chips de estado en `components/status.tsx`.
 
-La copy de la UI está en inglés. Fechas en `America/Argentina/Buenos_Aires` (`lib/format.ts`). Un seguimiento guarda `due_at` como ISO del mediodía `-03:00`.
+La copy de la UI está en inglés. Las fechas se muestran en `dd-mm-yyyy`, en `America/Argentina/Buenos_Aires` (`lib/format.ts`). Un seguimiento guarda `due_at` como ISO del mediodía `-03:00`.
 
 ## Errores y sesión
 
@@ -59,7 +61,7 @@ Mostrá `result.error.message` en un `Notice`. En cargas, `fail()` de `lib/forma
 
 `getSupabase()` tira si faltan las env. `Shell` muestra `session.configError` y no sigue.
 
-Auth: Google, PKCE, `detectSessionInUrl: false`. `/auth/callback/` llama `exchangeCodeForSession`. No consultes Supabase adentro de `onAuthStateChange`: el lock de Auth hace la llamada anónima. El código difiere con `setTimeout(…, 0)` y deja `ready` en false hasta conocer el permiso. Si `ready` pasa a true antes, el login manda a `/sin-acceso/` con el acceso vacío.
+Auth: Google, PKCE, `detectSessionInUrl: false`. `/auth/callback/` llama `exchangeCodeForSession`. No consultes Supabase adentro de `onAuthStateChange`: el lock de Auth hace la llamada anónima. El código difiere con `setTimeout(…, 0)` y deja `ready` en false solo hasta conocer el permiso de ese usuario. Si `ready` pasa a true antes, el login manda a `/sin-acceso/` con el acceso vacío. Un `SIGNED_IN` o `TOKEN_REFRESHED` del mismo usuario, como el que dispara volver a la pestaña, refresca el permiso en segundo plano y no desmonta la página. Si ese refresco falla, queda el permiso anterior. Si el permiso vuelve vacío, el shell manda a `/sin-acceso/`. Cerrar sesión o entrar con otro usuario sí vuelve a cargar.
 
 ## Columnas
 
@@ -68,7 +70,7 @@ Antes de un cambio de esquema, verificá las columnas en Supabase y actualizá e
 En cada UPDATE, `private.set_updated_at` pone `updated_at = now()`. `private.rms_stamp_actor` llena `created_by` y `updated_by` con `auth.uid()` y no deja pisar `created_by` ni `created_at`. Cada tabla `rms_*` audita insert, update y delete con `private.audit_row`. No desactives esos triggers.
 
 - `rms_institutions`: `name`, `alias`, `website`, `institution_type`, `sector`, `description`, `notes`, `status` (default `active`), `owner_user_id`, `created_by`, `updated_by`, `created_at`, `updated_at`.
-- `rms_contacts`: `first_name`, `last_name`, `full_name` (generada siempre: trim de nombre + apellido), `email`, `secondary_email`, `phone`, `job_title`, `linkedin_url`, `country`, `city`, `idioma`, `institution_id`, `relationship` (text, null; `former_client`, `potential_client`, `client`, `other`), `relationship_status`, `relationship_origin`, `contact_owner_user_id`, `notes`, `last_contact_at` (date), `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_contacts`: `first_name`, `last_name`, `full_name` (generada siempre: trim de nombre + apellido), `email`, `secondary_email`, `phone`, `job_title`, `linkedin_url`, `country`, `city`, `idioma`, `institution_id`, `relationship` (text, null; `former_client`, `potential_client`, `client`, `other`), `relationship_origin`, `contact_owner_user_id`, `notes`, `last_contact_at` (date), `created_by`, `updated_by`, `created_at`, `updated_at`. Active, Warm, Cold e Inactive no son columnas: los calcula el front.
 - `rms_interactions`: `interaction_type`, `title`, `description`, `interaction_date` (date, default hoy), `institution_id`, `created_by`, `updated_by`, `created_at`, `updated_at`.
 - `rms_interaction_contacts`: `interaction_id`, `contact_id`. Sin `id`. Al insertar, `private.rms_touch_last_contact` copia `interaction_date` a `last_contact_at` del contacto si estaba vacía o era anterior. La UI de última interacción no usa esa columna: toma la `interaction_date` máxima entre las interacciones vinculadas.
 - `rms_proposals`: `title`, `institution_id`, `description`, `proposal_date` (date), `amount` (numeric), `currency`, `proposal_status` (default `draft`), `services`, `notes`, `owner_user_id`, `next_follow_up_at` (date), `competitiva` (bool), `origen`, `presentamos`, `created_by`, `updated_by`, `created_at`, `updated_at`.
