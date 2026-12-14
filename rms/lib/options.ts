@@ -97,6 +97,7 @@ export function yesNoLabel(value: boolean | null | undefined) {
 export const FOLLOWUP_TYPES = [
   ["follow_up", "Follow-up"],
   ["send_proposal", "Send proposal"],
+  ["send_email", "Send email"],
   ["prep_meeting", "Prepare meeting"],
   ["contact", "Reach out"],
   ["review_document", "Review document"],
