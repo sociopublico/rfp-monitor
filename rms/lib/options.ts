@@ -17,6 +17,13 @@ export const FINDING_STATUS = [
   ["dismissed", "Dismissed"],
 ] as const;
 
+export const RELATIONSHIP = [
+  ["former_client", "Former client"],
+  ["potential_client", "Potential client"],
+  ["client", "Client"],
+  ["other", "Other"],
+] as const;
+
 export const RELATIONSHIP_STATUS = [
   ["prospect", "Prospect"],
   ["active", "Active"],

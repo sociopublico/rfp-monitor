@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
-import { RELATIONSHIP_STATUS } from "@/lib/options";
+import { RELATIONSHIP, RELATIONSHIP_STATUS } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = { id: string; name: string };
@@ -22,6 +22,7 @@ export type ContactValues = {
   city: string;
   idioma: string;
   institution_id: string;
+  relationship: string;
   relationship_status: string;
   relationship_origin: string;
   contact_owner_user_id: string;
@@ -40,6 +41,7 @@ export const emptyContact: ContactValues = {
   city: "",
   idioma: "",
   institution_id: "",
+  relationship: "",
   relationship_status: "prospect",
   relationship_origin: "",
   contact_owner_user_id: "",
@@ -86,6 +88,7 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
       city: values.city.trim() || null,
       idioma: values.idioma.trim() || null,
       institution_id: values.institution_id || null,
+      relationship: values.relationship || null,
       relationship_status: values.relationship_status || null,
       relationship_origin: values.relationship_origin.trim() || null,
       contact_owner_user_id: values.contact_owner_user_id || null,
@@ -150,6 +153,16 @@ export function ContactForm({ initial }: { initial?: ContactValues }) {
         <input className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)} />
       </Field>
       <Field label="Relationship">
+        <select className={controlClass} value={values.relationship} onChange={(event) => set("relationship", event.target.value)}>
+          <option value="">—</option>
+          {RELATIONSHIP.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Status">
         <select className={controlClass} value={values.relationship_status} onChange={(event) => set("relationship_status", event.target.value)}>
           {RELATIONSHIP_STATUS.map(([key, label]) => (
             <option key={key} value={key}>

@@ -12,7 +12,7 @@ import { TagsSection } from "@/components/TagsSection";
 import { useSession } from "@/components/session";
 import { ProposalChip, RelationshipChip } from "@/components/status";
 import { Button, Empty, Notice, Tabs, controlClass } from "@/components/ui";
-import { FOLLOWUP_STATUS, labelOf } from "@/lib/options";
+import { FOLLOWUP_STATUS, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { completeFollowup, postponeFollowup } from "@/lib/followups";
 import { getSupabase } from "@/lib/supabase";
@@ -184,6 +184,7 @@ function Ficha() {
             city: contact.city ?? "",
             idioma: contact.idioma ?? "",
             institution_id: contact.institution_id ?? "",
+            relationship: contact.relationship ?? "",
             relationship_status: contact.relationship_status ?? "prospect",
             relationship_origin: contact.relationship_origin ?? "",
             contact_owner_user_id: contact.contact_owner_user_id ?? "",
@@ -214,6 +215,7 @@ function Ficha() {
           <h1 className="break-words text-2xl font-medium text-ink">{contact.full_name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
             {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "No institution"}
+            {contact.relationship ? <span>{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
             {contact.relationship_status ? <RelationshipChip status={contact.relationship_status} /> : null}
             {contact.contact_owner_user_id ? <span>{memberLabel(members, contact.contact_owner_user_id)}</span> : null}
           </p>
@@ -253,6 +255,10 @@ function Ficha() {
       <section className="rounded-xl border border-line bg-paper p-4">
         <h2 className="mb-3 text-sm font-medium text-ink">Contact details</h2>
         <dl className="grid gap-3 text-sm md:grid-cols-2">
+          <div>
+            <dt className="text-xs text-muted">Relationship</dt>
+            <dd className="text-ink">{labelOf(RELATIONSHIP, contact.relationship)}</dd>
+          </div>
           <div>
             <dt className="text-xs text-muted">Job title</dt>
             <dd className="text-ink">{contact.job_title || "—"}</dd>

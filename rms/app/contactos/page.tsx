@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useSession } from "@/components/session";
 import { RelationshipChip } from "@/components/status";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { RELATIONSHIP_STATUS } from "@/lib/options";
+import { RELATIONSHIP, RELATIONSHIP_STATUS, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, relativeDue } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -14,6 +14,7 @@ type Row = {
   full_name: string;
   email: string | null;
   country: string | null;
+  relationship: string | null;
   relationship_status: string | null;
   contact_owner_user_id: string | null;
   institution_id: string | null;
@@ -34,6 +35,7 @@ export default function ContactsPage() {
   const [search, setSearch] = useState("");
   const [country, setCountry] = useState("");
   const [owner, setOwner] = useState("");
+  const [relationship, setRelationship] = useState("");
   const [relation, setRelation] = useState("");
   const [tag, setTag] = useState("");
   const [countries, setCountries] = useState<string[]>([]);
@@ -79,11 +81,12 @@ export default function ContactsPage() {
       }
       let query = getSupabase()
         .from("rms_contacts")
-        .select("id,full_name,email,country,relationship_status,contact_owner_user_id,institution_id,last_contact_at,rms_institutions(name)", { count: "exact" })
+        .select("id,full_name,email,country,relationship,relationship_status,contact_owner_user_id,institution_id,last_contact_at,rms_institutions(name)", { count: "exact" })
         .order("full_name");
       if (allowed) query = query.in("id", allowed);
       if (country) query = query.eq("country", country);
       if (owner) query = query.eq("contact_owner_user_id", owner);
+      if (relationship) query = query.eq("relationship", relationship);
       if (relation) query = query.eq("relationship_status", relation);
       if (term) {
         const parts = [`full_name.ilike.%${term}%`, `email.ilike.%${term}%`];
@@ -121,13 +124,13 @@ export default function ContactsPage() {
     return () => {
       cancelled = true;
     };
-  }, [search, country, owner, relation, tag, page]);
+  }, [search, country, owner, relationship, relation, tag, page]);
 
   return (
     <div>
       <PageHeader title="Contacts" action={access === "write" ? { href: "/contactos/nueva/", label: "New" } : undefined} />
       {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 grid gap-2 md:grid-cols-5">
+      <div className="mb-4 grid gap-2 md:grid-cols-3 xl:grid-cols-6">
         <input className={controlClass} placeholder="Name, email, or institution" value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
         <select className={controlClass} value={country} onChange={(event) => { setPage(0); setCountry(event.target.value); }}>
           <option value="">Country</option>
@@ -137,8 +140,12 @@ export default function ContactsPage() {
           <option value="">Tag</option>
           {tags.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
-        <select className={controlClass} value={relation} onChange={(event) => { setPage(0); setRelation(event.target.value); }}>
+        <select className={controlClass} value={relationship} onChange={(event) => { setPage(0); setRelationship(event.target.value); }}>
           <option value="">Relationship</option>
+          {RELATIONSHIP.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+        <select className={controlClass} value={relation} onChange={(event) => { setPage(0); setRelation(event.target.value); }}>
+          <option value="">Status</option>
           {RELATIONSHIP_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
@@ -159,6 +166,7 @@ export default function ContactsPage() {
                 </span>
               </span>
               <span className="flex flex-wrap items-center gap-2">
+                {row.relationship ? <span className="text-xs text-muted">{labelOf(RELATIONSHIP, row.relationship)}</span> : null}
                 {row.relationship_status ? <RelationshipChip status={row.relationship_status} /> : null}
                 {nextDue[row.id] !== undefined ? (
                   <span className={`text-xs ${dueTextClass(dueTone(nextDue[row.id]))}`}>{relativeDue(nextDue[row.id])}</span>

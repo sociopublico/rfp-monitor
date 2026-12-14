@@ -51,7 +51,7 @@ No hay SQL en el repo. Las columnas de cada tabla están en `rms/AGENTS.md`. Est
 | `rms_rfp_sources` | URL a vigilar (`watch_status`: `si`, `otro`, `no`). También lee `monitor_status`, `keywords`, `appeared_between`, `page_date`. El CRM no las escribe. |
 | `rms_rfp_findings` | Hallazgos. `source_id` opcional hacia `rms_rfp_sources`. |
 | `rms_tags` / `rms_taggings` | Etiquetas de institución o de contacto. |
-| `rms_documents` | Links a Google Drive (`storage_provider: google_drive`). Cuelgan de institución, contacto, propuesta o interacción. |
+| `rms_documents` | Links. En un contacto, cualquier URL http(s). En institución, propuesta e interacción, solo Google Drive. `storage_provider` sigue siendo `google_drive`. |
 | `profiles` | `id`, `email`, `app_role`. No es tabla `rms_*`. |
 | `module_grants` | Acceso de quien ya entró: `user_id`, `module_key` (`rms`), `access` (`read`/`write`), `granted_by`. |
 | `module_email_grants` | Igual, por email, para quien todavía no inició sesión. |

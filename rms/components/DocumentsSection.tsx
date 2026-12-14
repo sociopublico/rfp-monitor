@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/session";
 import { Button, Empty, Field, Notice, controlClass } from "@/components/ui";
 import { DOCUMENT_TYPES, labelOf } from "@/lib/options";
-import { parseDriveUrl } from "@/lib/drive-url";
+import { parseDocumentUrl } from "@/lib/drive-url";
 import { fail, formatDate } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -67,9 +67,10 @@ export function DocumentsSection({
 
   async function link() {
     setError(null);
-    const parsed = parseDriveUrl(url);
+    const anyLink = Boolean(contactId);
+    const parsed = parseDocumentUrl(url, anyLink);
     if (!parsed) {
-      setError("The URL has to be from drive.google.com or docs.google.com.");
+      setError(anyLink ? "Enter a link starting with http:// or https://." : "The URL has to be from drive.google.com or docs.google.com.");
       return;
     }
     if (!fileName.trim()) {
@@ -146,8 +147,8 @@ export function DocumentsSection({
           <Field label="Name">
             <input className={controlClass} value={fileName} onChange={(event) => setFileName(event.target.value)} />
           </Field>
-          <Field label="Google Drive link">
-            <input className={controlClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://drive.google.com/..." />
+          <Field label={contactId ? "Link" : "Google Drive link"}>
+            <input className={controlClass} value={url} onChange={(event) => setUrl(event.target.value)} placeholder={contactId ? "https://" : "https://drive.google.com/..."} />
           </Field>
           <Field label="Type">
             <select className={controlClass} value={documentType} onChange={(event) => setDocumentType(event.target.value)}>
