@@ -13,6 +13,7 @@ const NAV = [
   ["/contactos/", "Contacts"],
   ["/interacciones/", "Interactions"],
   ["/propuestas/", "Proposals"],
+  ["/servicios/", "Services"],
   ["/seguimiento/", "Follow-ups"],
   ["/buscar/", "Search"],
   ["/importar/", "Import"],

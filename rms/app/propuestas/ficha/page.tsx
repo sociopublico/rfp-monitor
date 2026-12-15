@@ -11,6 +11,7 @@ import { useSession } from "@/components/session";
 import { Button, Notice } from "@/components/ui";
 import { FOLLOWUP_STATUS, PROPOSAL_ORIGIN, PROPOSAL_STATUS, SUBMITTED, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
 import { formatDate, memberLabel, money } from "@/lib/format";
+import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
 type Proposal = {
@@ -25,13 +26,13 @@ type Proposal = {
   competitiva: boolean | null;
   origen: string | null;
   presentamos: string | null;
-  services: string | null;
   notes: string | null;
   owner_user_id: string | null;
   next_follow_up_at: string | null;
   rms_institutions: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 type Contact = { id: string; full_name: string };
+type Service = { id: string; name: string };
 type ContactOption = { id: string; full_name: string; email: string | null; institution_id: string | null };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
 
@@ -56,22 +57,33 @@ function Ficha() {
   const [proposal, setProposal] = useState<Proposal | null>(null);
   const [contacts, setContacts] = useState<Contact[]>([]);
   const [contactIds, setContactIds] = useState<string[]>([]);
+  const [serviceIds, setServiceIds] = useState<string[]>([]);
+  const [serviceNames, setServiceNames] = useState<string[]>([]);
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     if (!id) return;
-    const [row, links, followupRows] = await Promise.all([
+    const [row, links, followupRows, serviceLinks] = await Promise.all([
       getSupabase().from("rms_proposals").select("*,rms_institutions(id,name)").eq("id", id).maybeSingle(),
       getSupabase().from("rms_proposal_contacts").select("contact_id,rms_contacts(id,full_name)").eq("proposal_id", id),
       getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("proposal_id", id).order("due_at"),
+      getSupabase().from("rms_proposal_services").select("service_id,rms_services(id,name)").eq("proposal_id", id),
     ]);
     if (row.error) throw new Error(row.error.message);
+    if (serviceLinks.error) throw new Error(serviceLinks.error.message);
     setProposal(row.data as Proposal | null);
     const linked = (links.data ?? []) as { contact_id: string; rms_contacts: Contact | Contact[] | null }[];
     const people = linked.map((item) => (Array.isArray(item.rms_contacts) ? item.rms_contacts[0] : item.rms_contacts)).filter((item): item is Contact => Boolean(item));
     setContacts(people);
     setContactIds(linked.map((item) => item.contact_id));
+    const linkedServices = (serviceLinks.data ?? []) as { service_id: string; rms_services: Service | Service[] | null }[];
+    const chosen = linkedServices
+      .map((item) => one(item.rms_services))
+      .filter((item): item is Service => Boolean(item))
+      .sort((left, right) => left.name.localeCompare(right.name));
+    setServiceIds(chosen.map((item) => item.id));
+    setServiceNames(chosen.map((item) => item.name));
     setFollowups((followupRows.data ?? []) as Followup[]);
   }, [id]);
 
@@ -151,11 +163,11 @@ function Ficha() {
       competitiva: yesNoKey(proposal.competitiva),
       origen: proposal.origen ?? "",
       presentamos: proposal.presentamos ?? "",
-      services: proposal.services ?? "",
       notes: proposal.notes ?? "",
       owner_user_id: proposal.owner_user_id ?? "",
       next_follow_up_at: proposal.next_follow_up_at ?? "",
       contact_ids: contactIds,
+      service_ids: serviceIds,
     };
     return (
       <div>
@@ -180,6 +192,11 @@ function Ficha() {
 
   return (
     <div>
+      {params.get("saved") === "1" ? (
+        <div className="mb-4">
+          <Notice tone="ok">Saved.</Notice>
+        </div>
+      ) : null}
       <div className="mb-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-medium text-ink">{proposal.title}</h1>
@@ -208,9 +225,9 @@ function Ficha() {
         <p>Budget: {money(proposal.amount, proposal.currency)}</p>
         <p>Origin: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
         <p>Competitive: {yesNoLabel(proposal.competitiva)}</p>
-        <p>Submitted: {labelOf(SUBMITTED, proposal.presentamos)}</p>
+        <p>Should we apply? {labelOf(SUBMITTED, proposal.presentamos)}</p>
         <p>Next follow-up: {formatDate(proposal.next_follow_up_at)}</p>
-        <p>Services: {proposal.services || "—"}</p>
+        <p>Services: {serviceNames.length ? serviceNames.join(", ") : "—"}</p>
       </div>
       {proposal.description ? <p className="mt-3 text-sm">{proposal.description}</p> : null}
       {proposal.notes ? <p className="mt-2 text-sm text-muted">{proposal.notes}</p> : null}

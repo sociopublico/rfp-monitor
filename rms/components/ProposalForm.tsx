@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
-import { ContactChecks, UserSelect } from "@/components/pickers";
+import { ContactChecks, ServiceChecks, UserSelect } from "@/components/pickers";
 import { CURRENCIES, PROPOSAL_ORIGIN, PROPOSAL_STATUS, SUBMITTED, YES_NO, yesNoValue } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = { id: string; name: string };
 type Contact = { id: string; full_name: string; email: string | null; institution_id: string | null };
+type Service = { id: string; name: string };
 
 export type ProposalValues = {
   id?: string;
@@ -22,11 +23,11 @@ export type ProposalValues = {
   competitiva: string;
   origen: string;
   presentamos: string;
-  services: string;
   notes: string;
   owner_user_id: string;
   next_follow_up_at: string;
   contact_ids: string[];
+  service_ids: string[];
 };
 
 export const emptyProposal = (institutionId = ""): ProposalValues => ({
@@ -40,11 +41,11 @@ export const emptyProposal = (institutionId = ""): ProposalValues => ({
   competitiva: "",
   origen: "",
   presentamos: "",
-  services: "",
   notes: "",
   owner_user_id: "",
   next_follow_up_at: "",
   contact_ids: [],
+  service_ids: [],
 });
 
 export function ProposalForm({ initial }: { initial?: ProposalValues }) {
@@ -52,12 +53,26 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
   const [values, setValues] = useState<ProposalValues>(initial ?? emptyProposal());
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [contacts, setContacts] = useState<Contact[]>([]);
+  const [services, setServices] = useState<Service[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const savedRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (saved) savedRef.current?.scrollIntoView({ block: "nearest" });
+  }, [saved]);
+
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
 
   useEffect(() => {
     getSupabase().from("rms_institutions").select("id,name").order("name").then(({ data }) => setInstitutions((data ?? []) as Institution[]));
     getSupabase().from("rms_contacts").select("id,full_name,email,institution_id").order("full_name").then(({ data }) => setContacts((data ?? []) as Contact[]));
+    getSupabase().from("rms_services").select("id,name").order("name").then(({ data }) => setServices((data ?? []) as Service[]));
   }, []);
 
   function set<K extends keyof ProposalValues>(key: K, value: ProposalValues[K]) {
@@ -83,49 +98,81 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
     return null;
   }
 
+  async function syncServices(proposalId: string) {
+    const current = await getSupabase().from("rms_proposal_services").select("service_id").eq("proposal_id", proposalId);
+    if (current.error) return current.error.message;
+    const existing = (current.data ?? []).map((row) => row.service_id as string);
+    const toAdd = values.service_ids.filter((id) => !existing.includes(id));
+    const toRemove = existing.filter((id) => !values.service_ids.includes(id));
+    if (toAdd.length) {
+      const inserted = await getSupabase()
+        .from("rms_proposal_services")
+        .insert(toAdd.map((service_id) => ({ proposal_id: proposalId, service_id })));
+      if (inserted.error) return inserted.error.message;
+    }
+    if (toRemove.length) {
+      const removed = await getSupabase().from("rms_proposal_services").delete().eq("proposal_id", proposalId).in("service_id", toRemove);
+      if (removed.error) return removed.error.message;
+    }
+    return null;
+  }
+
   async function save() {
+    if (savingRef.current) return;
+    savingRef.current = true;
     setError(null);
+    setSaved(false);
     if (!values.title.trim()) {
+      savingRef.current = false;
       setError("Title is required.");
       return;
     }
     setSaving(true);
-    const payload = {
-      title: values.title.trim(),
-      institution_id: values.institution_id || null,
-      description: values.description.trim() || null,
-      proposal_date: values.proposal_date || null,
-      amount: values.amount.trim() ? Number(values.amount) : null,
-      currency: values.currency || null,
-      proposal_status: values.proposal_status,
-      competitiva: yesNoValue(values.competitiva),
-      origen: values.origen || null,
-      presentamos: values.presentamos || null,
-      services: values.services.trim() || null,
-      notes: values.notes.trim() || null,
-      owner_user_id: values.owner_user_id || null,
-      next_follow_up_at: values.next_follow_up_at || null,
-    };
-    if (payload.amount !== null && Number.isNaN(payload.amount)) {
+    try {
+      const payload = {
+        title: values.title.trim(),
+        institution_id: values.institution_id || null,
+        description: values.description.trim() || null,
+        proposal_date: values.proposal_date || null,
+        amount: values.amount.trim() ? Number(values.amount) : null,
+        currency: values.currency || null,
+        proposal_status: values.proposal_status,
+        competitiva: yesNoValue(values.competitiva),
+        origen: values.origen || null,
+        presentamos: values.presentamos || null,
+        notes: values.notes.trim() || null,
+        owner_user_id: values.owner_user_id || null,
+        next_follow_up_at: values.next_follow_up_at || null,
+      };
+      if (payload.amount !== null && Number.isNaN(payload.amount)) {
+        setError("Budget is not a number.");
+        return;
+      }
+      const result = values.id
+        ? await getSupabase().from("rms_proposals").update(payload).eq("id", values.id).select("id").single()
+        : await getSupabase().from("rms_proposals").insert(payload).select("id").single();
+      if (result.error || !result.data) {
+        setError(result.error?.message ?? "Could not save.");
+        return;
+      }
+      const linkError = await syncContacts(result.data.id);
+      if (linkError) {
+        setError(linkError);
+        return;
+      }
+      const serviceError = await syncServices(result.data.id);
+      if (serviceError) {
+        setError(serviceError);
+        return;
+      }
+      setSaved(true);
+      router.push(`/propuestas/ficha/?id=${result.data.id}&saved=1`);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not save.");
+    } finally {
+      savingRef.current = false;
       setSaving(false);
-      setError("Budget is not a number.");
-      return;
     }
-    const result = values.id
-      ? await getSupabase().from("rms_proposals").update(payload).eq("id", values.id).select("id").single()
-      : await getSupabase().from("rms_proposals").insert(payload).select("id").single();
-    if (result.error || !result.data) {
-      setSaving(false);
-      setError(result.error?.message ?? "Could not save.");
-      return;
-    }
-    const linkError = await syncContacts(result.data.id);
-    setSaving(false);
-    if (linkError) {
-      setError(linkError);
-      return;
-    }
-    router.push(`/propuestas/ficha/?id=${result.data.id}`);
   }
 
   const visibleContacts = values.institution_id
@@ -135,10 +182,20 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {error ? (
-        <div className="md:col-span-2">
+        <div className="md:col-span-2" ref={errorRef}>
           <Notice>{error}</Notice>
         </div>
       ) : null}
+      {saved ? (
+        <div className="md:col-span-2" ref={savedRef}>
+          <Notice tone="ok">Saved.</Notice>
+        </div>
+      ) : null}
+      <div className="md:col-span-2">
+        <Button onClick={save} disabled={saving}>
+          {saving ? "Saving…" : "Save"}
+        </Button>
+      </div>
       <Field label="Title">
         <input className={controlClass} value={values.title} onChange={(event) => set("title", event.target.value)} />
       </Field>
@@ -184,7 +241,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Submitted">
+      <Field label="Should we apply?">
         <select className={controlClass} value={values.presentamos} onChange={(event) => set("presentamos", event.target.value)}>
           <option value="">Not set</option>
           {SUBMITTED.map(([key, label]) => (
@@ -206,9 +263,10 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <Field label="Services">
-        <input className={controlClass} value={values.services} onChange={(event) => set("services", event.target.value)} />
-      </Field>
+      <div className="md:col-span-2">
+        <p className="mb-1 text-sm text-muted">Services</p>
+        <ServiceChecks services={services} selected={values.service_ids} onChange={(ids) => set("service_ids", ids)} />
+      </div>
       <Field label="Next follow-up">
         <input className={controlClass} type="date" value={values.next_follow_up_at} onChange={(event) => set("next_follow_up_at", event.target.value)} />
       </Field>

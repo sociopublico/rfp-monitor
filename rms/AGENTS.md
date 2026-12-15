@@ -23,7 +23,7 @@ Rutas (con barra final; el `basePath` `/rfp-monitor/app` lo agrega Next):
 - `/contactos/`, `/contactos/nueva/`, `/contactos/ficha/?id=`
 - `/interacciones/`
 - `/propuestas/`, `/propuestas/nueva/`, `/propuestas/ficha/?id=`
-- `/seguimiento/`, `/buscar/`, `/importar/`, `/etiquetas/`
+- `/seguimiento/`, `/buscar/`, `/importar/`, `/etiquetas/`, `/servicios/`
 - `/accesos/` solo si `isAdmin`
 - `/login/`, `/auth/callback/`, `/sin-acceso/`
 
@@ -75,8 +75,10 @@ En cada UPDATE, `private.set_updated_at` pone `updated_at = now()`. `private.rms
 - `rms_contacts`: `first_name`, `last_name`, `full_name` (generada siempre: trim de nombre + apellido), `email`, `secondary_email`, `phone`, `job_title`, `linkedin_url`, `country`, `city`, `idioma`, `institution_id`, `area_id` (uuid, null; un área de esa misma institución), `relationship` (text, null; `former_client`, `potential_client`, `client`, `other`), `relationship_origin`, `contact_owner_user_id`, `notes`, `last_contact_at` (date), `created_by`, `updated_by`, `created_at`, `updated_at`. Active, Warm, Cold e Inactive no son columnas: los calcula el front. Sin institución, `area_id` queda nulo. La clave `(area_id, institution_id)` apunta a `rms_areas (id, institution_id)`.
 - `rms_interactions`: `interaction_type`, `title`, `description`, `interaction_date` (date, default hoy), `created_by`, `updated_by`, `created_at`, `updated_at`. No tiene institución: esa sale de las personas vinculadas en `rms_interaction_contacts`.
 - `rms_interaction_contacts`: `interaction_id`, `contact_id`. Sin `id`. Al insertar, `private.rms_touch_last_contact` copia `interaction_date` a `last_contact_at` del contacto si estaba vacía o era anterior. La UI de última interacción no usa esa columna: toma la `interaction_date` máxima entre las interacciones vinculadas.
-- `rms_proposals`: `title`, `institution_id`, `description`, `proposal_date` (date), `amount` (numeric), `currency`, `proposal_status` (default `draft`), `services`, `notes`, `owner_user_id`, `next_follow_up_at` (date), `competitiva` (bool), `origen`, `presentamos`, `created_by`, `updated_by`, `created_at`, `updated_at`.
+- `rms_proposals`: `title`, `institution_id`, `description`, `proposal_date` (date), `amount` (numeric), `currency`, `proposal_status` (default `draft`), `services` (texto que el CRM ya no escribe; los servicios de la propuesta están en `rms_proposal_services`), `notes`, `owner_user_id`, `next_follow_up_at` (date), `competitiva` (bool), `origen`, `presentamos`, `created_by`, `updated_by`, `created_at`, `updated_at`.
 - `rms_proposal_contacts`: `proposal_id`, `contact_id`. Sin `id`.
+- `rms_services`: `name`, `created_by`, `updated_by`, `created_at`, `updated_at`. `name` es único.
+- `rms_proposal_services`: `proposal_id`, `service_id`, `created_by`, `created_at`. Una propuesta puede tener varios. Unique `(proposal_id, service_id)`. Borrar el servicio o la propuesta borra el vínculo.
 - `rms_followups`: `title`, `description`, `contact_id`, `institution_id`, `proposal_id`, `interaction_id` (uuid, null; la interacción que originó la tarea; si esa interacción se borra, queda null), `task_type` (default `follow_up`; `follow_up`, `send_proposal`, `send_email`, `prep_meeting`, `contact`, `review_document`, `other`), `due_at` (timestamptz), `priority` (default `medium`), `status` (default `pending`), `assigned_to`, `completed_at`, `created_by`, `updated_by`, `created_at`, `updated_at`.
 - `rms_areas`: `institution_id`, `name`. Sin timestamps. Nombre único por institución, en `lower(btrim(name))` (error `23505`). También hay unique `(id, institution_id)` para el vínculo del contacto. Borrar un área con contactos falla (`23503`); hay que sacarles el área antes.
 - `rms_rfp_sources`: `institution_id`, `url`, `watch_status` (default `si`), `notes`, `monitor_status`, `keywords` (text[]), `appeared_between`, `page_date` (date), `last_checked_at`, `created_by`, `updated_by`, `created_at`, `updated_at`. El CRM no escribe las columnas de resultado del monitor.

@@ -253,6 +253,11 @@ function Ficha() {
 
   return (
     <div>
+      {params.get("saved") === "1" ? (
+        <div className="mb-4">
+          <Notice tone="ok">Saved.</Notice>
+        </div>
+      ) : null}
       <div className="mb-4 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="break-words text-2xl font-medium text-ink">{institution.name}</h1>

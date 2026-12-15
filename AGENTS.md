@@ -46,6 +46,8 @@ No hay SQL en el repo. Las columnas de cada tabla están en `rms/AGENTS.md`. Est
 | `rms_interaction_contacts` | N:N interacción–contacto. |
 | `rms_proposals` | Propuestas. `institution_id` opcional. Estados en `rms/lib/options.ts`. |
 | `rms_proposal_contacts` | N:N propuesta–contacto. |
+| `rms_services` | Catálogo de servicios. Solo `name`, único. |
+| `rms_proposal_services` | N:N propuesta–servicio. El texto `rms_proposals.services` queda y el CRM no lo escribe. |
 | `rms_followups` | Tareas. Cuelgan de institución, contacto o propuesta, y pueden originarse en una interacción (`interaction_id`, opcional). `status`: `pending`, `in_progress`, `completed`, `cancelled`. |
 | `rms_areas` | Áreas de una institución. Nombre único por institución (error `23505`). Un contacto puede apuntar a una, con `rms_contacts.area_id`, y tiene que ser de su misma institución. Si el área tiene contactos, no se borra. |
 | `rms_rfp_sources` | URL a vigilar (`watch_status`: `si`, `otro`, `no`). También lee `monitor_status`, `keywords`, `appeared_between`, `page_date`. El CRM no las escribe. |

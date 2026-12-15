@@ -311,6 +311,11 @@ function Ficha() {
           ) : null}
         </div>
       </div>
+      {params.get("saved") === "1" ? (
+        <div className="mb-4">
+          <Notice tone="ok">Saved.</Notice>
+        </div>
+      ) : null}
       <div className="space-y-3">
         <Disclosure title="Contact details">
           <dl className="grid gap-3 text-sm md:grid-cols-2">

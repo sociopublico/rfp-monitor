@@ -74,3 +74,41 @@ export function ContactChecks({
     </div>
   );
 }
+
+export function ServiceChecks({
+  services,
+  selected,
+  onChange,
+}: {
+  services: { id: string; name: string }[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const visible = useMemo(() => {
+    const term = query.trim().toLocaleLowerCase("es");
+    const matched = term ? services.filter((service) => service.name.toLocaleLowerCase("es").includes(term)) : services;
+    const shown = matched.slice(0, 40);
+    const chosen = services.filter((service) => selected.includes(service.id) && !shown.some((item) => item.id === service.id));
+    return [...shown, ...chosen];
+  }, [query, selected, services]);
+
+  function toggle(id: string) {
+    onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
+  }
+
+  return (
+    <div>
+      <input className={controlClass} placeholder="Search services" value={query} onChange={(event) => setQuery(event.target.value)} />
+      <div className="mt-2 max-h-40 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2">
+        {visible.length === 0 ? <p className="text-sm text-muted">No services.</p> : null}
+        {visible.map((service) => (
+          <label key={service.id} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={selected.includes(service.id)} onChange={() => toggle(service.id)} />
+            <span>{service.name}</span>
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
@@ -36,7 +36,18 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
   const router = useRouter();
   const [values, setValues] = useState<InstitutionValues>(initial ?? emptyInstitution);
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const savedRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (saved) savedRef.current?.scrollIntoView({ block: "nearest" });
+  }, [saved]);
+
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
 
   function set<K extends keyof InstitutionValues>(key: K, value: InstitutionValues[K]) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -44,6 +55,7 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
 
   async function save() {
     setError(null);
+    setSaved(false);
     if (!values.name.trim()) {
       setError("Name is required.");
       return;
@@ -68,14 +80,20 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
       setError(result.error?.message ?? "Could not save.");
       return;
     }
-    router.push(`/instituciones/ficha/?id=${result.data.id}`);
+    setSaved(true);
+    router.push(`/instituciones/ficha/?id=${result.data.id}&saved=1`);
   }
 
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {error ? (
-        <div className="md:col-span-2">
+        <div className="md:col-span-2" ref={errorRef}>
           <Notice>{error}</Notice>
+        </div>
+      ) : null}
+      {saved ? (
+        <div className="md:col-span-2" ref={savedRef}>
+          <Notice tone="ok">Saved.</Notice>
         </div>
       ) : null}
       <Field label="Name">

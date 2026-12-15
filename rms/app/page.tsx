@@ -60,7 +60,7 @@ function Stat({
     neutral: "text-muted",
   }[tone];
   return (
-    <Link href={href} className={`rounded-xl border px-4 py-4 ${card}`}>
+    <Link href={href} className={`block rounded-xl border px-4 py-4 ${card}`}>
       <span className="block text-3xl font-medium leading-none tracking-tight text-ink">{value}</span>
       <span className={`mt-2 block text-sm font-medium ${caption}`}>{label}</span>
     </Link>
@@ -129,6 +129,7 @@ export default function DashboardPage() {
   const [lost, setLost] = useState(0);
   const [total, setTotal] = useState(0);
   const [cancelled, setCancelled] = useState(0);
+  const [withoutInteractions, setWithoutInteractions] = useState(0);
 
   useEffect(() => {
     const supabase = getSupabase();
@@ -143,7 +144,7 @@ export default function DashboardPage() {
         .in("status", ["pending", "in_progress"])
         .order("due_at")
         .limit(400),
-      supabase.from("rms_contacts").select("id,full_name").order("full_name"),
+      supabase.from("rms_contacts").select("id,full_name").order("full_name").range(0, 999),
       supabase
         .from("rms_proposals")
         .select("id,title,presentamos,owner_user_id")
@@ -162,7 +163,19 @@ export default function DashboardPage() {
         setError(failure.error.message);
         return;
       }
-      const people = (contacts.data ?? []) as { id: string; full_name: string }[];
+      let people = (contacts.data ?? []) as { id: string; full_name: string }[];
+      if (people.length === 1000) {
+        for (let from = 1000; ; from += 1000) {
+          const more = await supabase.from("rms_contacts").select("id,full_name").order("full_name").range(from, from + 999);
+          if (more.error) {
+            setError(more.error.message);
+            return;
+          }
+          const chunk = (more.data ?? []) as { id: string; full_name: string }[];
+          people = people.concat(chunk);
+          if (chunk.length < 1000) break;
+        }
+      }
       let interactionDates: Record<string, string | null>;
       let scheduled: Set<string>;
       try {
@@ -191,6 +204,7 @@ export default function DashboardPage() {
       setTodayRows(open.filter((row) => dated(row) === today));
       setUpcoming(open.filter((row) => dated(row) > today && dated(row) <= weekKey));
       setStale(stalePeople);
+      setWithoutInteractions(people.filter((person) => interactionDates[person.id] == null).length);
       setActions((proposals.data ?? []) as Proposal[]);
       setOpenCount(openProposals.count ?? 0);
       setWon(wonCount.count ?? 0);
@@ -234,6 +248,7 @@ export default function DashboardPage() {
           <Queue title="Next 7 days" rows={upcoming} empty="Nothing this week." href="/seguimiento/?vista=proximos" />
         </div>
         <div className="space-y-4">
+          <Stat label="Contacts without interactions" value={withoutInteractions} href="/contactos/?interactions=none" />
           <section className="rounded-xl border border-line bg-paper p-4">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <h2 className="text-sm font-medium text-ink">Proposals that need action {actions.length}</h2>
@@ -248,6 +263,7 @@ export default function DashboardPage() {
                   <Link href={`/propuestas/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
                     <span className="block text-sm text-ink">{row.title}</span>
                     <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="text-xs text-muted">Should we apply?</span>
                       <Chip tone="orange">{row.presentamos === "tal vez" ? "Maybe" : "Not set"}</Chip>
                       {row.owner_user_id ? <span className="text-xs text-muted">{memberLabel(members, row.owner_user_id)}</span> : null}
                     </span>

@@ -5,8 +5,8 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
 import { ProposalChip } from "@/components/status";
-import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES, PROPOSAL_STATUS } from "@/lib/options";
+import { Empty, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES, PROPOSAL_STATUS, SUBMITTED, labelOf } from "@/lib/options";
 import { formatDate, memberLabel, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -18,6 +18,7 @@ type Row = {
   amount: number | null;
   currency: string | null;
   owner_user_id: string | null;
+  presentamos: string | null;
   institution_id: string | null;
   rms_institutions: { name: string } | { name: string }[] | null;
 };
@@ -63,7 +64,7 @@ function ProposalsPage() {
   useEffect(() => {
     let query = getSupabase()
       .from("rms_proposals")
-      .select("id,title,proposal_status,proposal_date,amount,currency,owner_user_id,institution_id,rms_institutions(name)", { count: "exact" })
+      .select("id,title,proposal_status,proposal_date,amount,currency,owner_user_id,presentamos,institution_id,rms_institutions(name)", { count: "exact" })
       .order("updated_at", { ascending: false });
     if (status === "open") query = query.in("proposal_status", [...OPEN_PROPOSAL_STATUSES]);
     else if (status === "counted") query = query.in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]);
@@ -86,7 +87,7 @@ function ProposalsPage() {
     <div>
       <PageHeader title="Proposals" action={access === "write" ? { href: "/propuestas/nueva/", label: "New" } : undefined} />
       {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 grid gap-2 md:grid-cols-5">
+      <div className="mb-4 grid items-end gap-2 md:grid-cols-5">
         <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
           <option value="">Status</option>
           <option value="open">In process</option>
@@ -101,8 +102,12 @@ function ProposalsPage() {
           <option value="">Owner</option>
           {members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
         </select>
-        <input className={controlClass} type="date" value={from} onChange={(event) => { setPage(0); setFrom(event.target.value); }} />
-        <input className={controlClass} type="date" value={to} onChange={(event) => { setPage(0); setTo(event.target.value); }} />
+        <Field label="Proposal date from">
+          <input className={controlClass} type="date" value={from} onChange={(event) => { setPage(0); setFrom(event.target.value); }} />
+        </Field>
+        <Field label="Proposal date to">
+          <input className={controlClass} type="date" value={to} onChange={(event) => { setPage(0); setTo(event.target.value); }} />
+        </Field>
       </div>
       {rows.length === 0 ? <Empty>No proposals match that filter.</Empty> : null}
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
@@ -114,7 +119,7 @@ function ProposalsPage() {
                   {row.title}
                   <ProposalChip status={row.proposal_status} />
                 </span>
-                <span className="text-xs text-muted">{institutionName(row)} · {formatDate(row.proposal_date)}</span>
+                <span className="text-xs text-muted">{institutionName(row)} · {formatDate(row.proposal_date)} · Should we apply? {labelOf(SUBMITTED, row.presentamos)}</span>
               </span>
               <span className="text-xs text-muted">{money(row.amount, row.currency)} · {memberLabel(members, row.owner_user_id)}</span>
             </Link>

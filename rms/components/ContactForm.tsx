@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
@@ -56,7 +56,18 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
   const [areas, setAreas] = useState<Area[]>([]);
   const [newArea, setNewArea] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const savedRef = useRef<HTMLDivElement>(null);
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (saved) savedRef.current?.scrollIntoView({ block: "nearest" });
+  }, [saved]);
+
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: "nearest" });
+  }, [error]);
 
   useEffect(() => {
     getSupabase()
@@ -127,6 +138,7 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
 
   async function save() {
     setError(null);
+    setSaved(false);
     if (!values.first_name.trim()) {
       setError("Name is required.");
       return;
@@ -168,15 +180,21 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       setError(result.error?.message ?? "Could not save.");
       return;
     }
+    setSaved(true);
     if (onSaved) onSaved();
-    else router.push(`/contactos/ficha/?id=${result.data.id}`);
+    router.push(`/contactos/ficha/?id=${result.data.id}&saved=1`);
   }
 
   return (
     <div className="grid gap-3 md:grid-cols-2">
       {error ? (
-        <div className="md:col-span-2">
+        <div className="md:col-span-2" ref={errorRef}>
           <Notice>{error}</Notice>
+        </div>
+      ) : null}
+      {saved ? (
+        <div className="md:col-span-2" ref={savedRef}>
+          <Notice tone="ok">Saved.</Notice>
         </div>
       ) : null}
       <p className="md:col-span-2 text-xs font-medium text-muted">Personal</p>
