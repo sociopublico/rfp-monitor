@@ -13,7 +13,7 @@ import { useSession } from "@/components/session";
 import { ProposalChip, RelationshipChip } from "@/components/status";
 import { Button, Empty, Notice, Tabs, controlClass } from "@/components/ui";
 import { engagementOf } from "@/lib/engagement";
-import { FOLLOWUP_STATUS, RELATIONSHIP, labelOf } from "@/lib/options";
+import { FOLLOWUP_STATUS, LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { completeFollowup, postponeFollowup } from "@/lib/followups";
 import { one } from "@/lib/records";
@@ -53,6 +53,14 @@ function institutionOf(contact: Contact) {
   const value = contact.rms_institutions;
   if (!value) return null;
   return Array.isArray(value) ? value[0] ?? null : value;
+}
+
+function LinkedInIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
+      <path d="M4.7 3.4a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.2 9.1h3v11.4h-3V9.1Zm5.2 0h2.9v1.6h.1c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7v6.7h-3v-5.9c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1v6h-3V9.1Z" />
+    </svg>
+  );
 }
 
 function ContactIconLink({
@@ -220,6 +228,7 @@ function Ficha() {
             phone: contact.phone ?? "",
             job_title: contact.job_title ?? "",
             linkedin_url: contact.linkedin_url ?? "",
+            no_linkedin: contact.no_linkedin,
             country: contact.country ?? "",
             city: contact.city ?? "",
             idioma: contact.idioma ?? "",
@@ -290,10 +299,16 @@ function Ficha() {
           ) : null}
           {contact.linkedin_url ? (
             <ContactIconLink href={contact.linkedin_url} label="LinkedIn" external>
-              <svg viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4" aria-hidden="true">
-                <path d="M4.7 3.4a2.1 2.1 0 1 0 0 4.2 2.1 2.1 0 0 0 0-4.2ZM3.2 9.1h3v11.4h-3V9.1Zm5.2 0h2.9v1.6h.1c.4-.8 1.4-1.6 2.9-1.6 3.1 0 3.7 2 3.7 4.7v6.7h-3v-5.9c0-1.4 0-3.2-2-3.2s-2.3 1.5-2.3 3.1v6h-3V9.1Z" />
-              </svg>
+              <LinkedInIcon />
             </ContactIconLink>
+          ) : contact.no_linkedin ? (
+            <span
+              title="No LinkedIn"
+              aria-label="No LinkedIn"
+              className="inline-flex h-8 w-8 cursor-default items-center justify-center rounded-lg border border-line bg-line text-muted"
+            >
+              <LinkedInIcon />
+            </span>
           ) : null}
           {canWrite ? (
             <button
@@ -337,7 +352,7 @@ function Ficha() {
             </div>
             <div>
               <dt className="text-xs text-muted">Language</dt>
-              <dd className="text-ink">{contact.idioma || "—"}</dd>
+              <dd className="text-ink">{labelOf(LANGUAGE, contact.idioma)}</dd>
             </div>
           </dl>
           {contact.notes ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{contact.notes}</p> : null}

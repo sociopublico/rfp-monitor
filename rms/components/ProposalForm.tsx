@@ -28,7 +28,6 @@ export type ProposalValues = {
   presentamos: string;
   notes: string;
   owner_user_id: string;
-  next_follow_up_at: string;
   contact_ids: string[];
   service_ids: string[];
 };
@@ -49,7 +48,6 @@ export const emptyProposal = (institutionId = ""): ProposalValues => ({
   presentamos: "",
   notes: "",
   owner_user_id: "",
-  next_follow_up_at: "",
   contact_ids: [],
   service_ids: [],
 });
@@ -151,7 +149,6 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
         presentamos: values.presentamos || null,
         notes: values.notes.trim() || null,
         owner_user_id: values.owner_user_id || null,
-        next_follow_up_at: values.next_follow_up_at || null,
       };
       if (payload.amount !== null && Number.isNaN(payload.amount)) {
         setError("Budget is not a number.");
@@ -262,9 +259,6 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
             </option>
           ))}
         </select>
-      </Field>
-      <Field label="Next follow-up">
-        <input className={controlClass} type="date" value={values.next_follow_up_at} onChange={(event) => set("next_follow_up_at", event.target.value)} />
       </Field>
       <div className="md:col-span-2">
         <p className="mb-1 text-sm text-muted">Services</p>

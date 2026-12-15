@@ -142,11 +142,11 @@ export function InteractionForm({
       </div>
       <div className="md:col-span-2">
         <p className="mb-1 text-sm text-muted">Contacts</p>
-        <ContactChecks contacts={contacts} selected={selected} onChange={setSelected} />
+        <ContactChecks compact contacts={contacts} selected={selected} onChange={setSelected} />
       </div>
       <div className="grid gap-3 border-t border-line pt-3 md:col-span-2 md:grid-cols-2">
         <div className="md:col-span-2">
-          <p className="text-sm font-medium text-ink">Next step</p>
+          <p className="text-sm font-medium text-ink">Next follow-up</p>
           <p className="text-xs text-muted">Optional. Leave the title empty to log the interaction only.</p>
         </div>
         <Field label="Title">

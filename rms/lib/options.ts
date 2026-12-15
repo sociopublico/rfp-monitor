@@ -17,6 +17,11 @@ export const FINDING_STATUS = [
   ["dismissed", "Dismissed"],
 ] as const;
 
+export const LANGUAGE = [
+  ["spanish", "Spanish"],
+  ["english", "English"],
+] as const;
+
 export const RELATIONSHIP = [
   ["former_client", "Former client"],
   ["potential_client", "Potential client"],

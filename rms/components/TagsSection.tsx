@@ -9,12 +9,18 @@ import { getSupabase } from "@/lib/supabase";
 type Tag = { id: string; name: string };
 type Link = { id: string; tag_id: string };
 
+function sameTagName(left: string, right: string) {
+  return left.trim().toLocaleLowerCase("es") === right.trim().toLocaleLowerCase("es");
+}
+
 export function TagsSection({ institutionId, contactId }: { institutionId?: string; contactId?: string }) {
   const { access } = useSession();
   const canWrite = access === "write";
   const [tags, setTags] = useState<Tag[]>([]);
   const [links, setLinks] = useState<Link[]>([]);
   const [adding, setAdding] = useState(false);
+  const [query, setQuery] = useState("");
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const column = institutionId ? "institution_id" : "contact_id";
   const value = institutionId ?? contactId;
@@ -35,32 +41,112 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
     load().catch((reason: Error) => setError(reason.message));
   }, [load]);
 
-  async function add(tagId: string) {
-    if (!canWrite || !value || !tagId) return;
+  const selected = new Set(links.map((link) => link.tag_id));
+  const applied = tags.filter((tag) => selected.has(tag.id));
+  const available = tags.filter((tag) => !selected.has(tag.id));
+  const trimmed = query.trim();
+  const term = trimmed.toLocaleLowerCase("es");
+  const matches = term ? available.filter((tag) => tag.name.toLocaleLowerCase("es").includes(term)) : available;
+  const exact = trimmed ? tags.find((tag) => sameTagName(tag.name, trimmed)) : undefined;
+  const showCreate = Boolean(trimmed) && !exact;
+
+  async function remove(linkId: string) {
+    if (!canWrite || busy) return;
     setError(null);
+    setBusy(true);
+    try {
+      const result = await getSupabase().from("rms_taggings").delete().eq("id", linkId);
+      if (result.error) {
+        setError(result.error.message);
+        return;
+      }
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not remove the tag.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function linkTag(tagId: string) {
     const result = await getSupabase().from("rms_taggings").insert({ tag_id: tagId, [column]: value });
     if (result.error) {
       setError(result.error.message);
       return;
     }
+    setQuery("");
     setAdding(false);
     await load();
   }
 
-  async function remove(linkId: string) {
-    if (!canWrite) return;
+  async function add(tagId: string) {
+    if (!canWrite || !value || !tagId || busy) return;
     setError(null);
-    const result = await getSupabase().from("rms_taggings").delete().eq("id", linkId);
-    if (result.error) {
-      setError(result.error.message);
-      return;
+    setBusy(true);
+    try {
+      await linkTag(tagId);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not add the tag.");
+    } finally {
+      setBusy(false);
     }
-    await load();
   }
 
-  const selected = new Set(links.map((link) => link.tag_id));
-  const applied = tags.filter((tag) => selected.has(tag.id));
-  const available = tags.filter((tag) => !selected.has(tag.id));
+  async function create(name: string) {
+    const next = name.trim();
+    if (!canWrite || !value || !next || busy) return;
+    setError(null);
+    const known = tags.find((tag) => sameTagName(tag.name, next));
+    if (known) {
+      if (!selected.has(known.id)) await add(known.id);
+      return;
+    }
+    setBusy(true);
+    try {
+      const inserted = await getSupabase().from("rms_tags").insert({ name: next }).select("id").single();
+      let tagId = (inserted.data as { id: string } | null)?.id;
+      if (!tagId && inserted.error?.code === "23505") {
+        const again = await getSupabase().from("rms_tags").select("id,name");
+        if (again.error) {
+          setError(again.error.message);
+          return;
+        }
+        tagId = ((again.data ?? []) as Tag[]).find((tag) => sameTagName(tag.name, next))?.id;
+      }
+      if (!tagId) {
+        setError(inserted.error?.message ?? "Could not add the tag.");
+        return;
+      }
+      const linked = await getSupabase().from("rms_taggings").insert({ tag_id: tagId, [column]: value });
+      if (linked.error) {
+        setError(linked.error.message);
+        await load();
+        return;
+      }
+      setQuery("");
+      setAdding(false);
+      await load();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not add the tag.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function onSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+    if (event.key === "Escape") {
+      setQuery("");
+      setAdding(false);
+      return;
+    }
+    if (event.key !== "Enter" || busy) return;
+    event.preventDefault();
+    if (exact && !selected.has(exact.id)) {
+      void add(exact.id);
+      return;
+    }
+    if (showCreate && matches.length === 0) void create(trimmed);
+  }
 
   return (
     <section className="mt-8">
@@ -70,7 +156,10 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
           <button
             type="button"
             className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy"
-            onClick={() => setAdding((open) => !open)}
+            onClick={() => {
+              setQuery("");
+              setAdding((open) => !open);
+            }}
           >
             Add tag
           </button>
@@ -94,18 +183,47 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
         })}
       </ul>
       {canWrite && adding ? (
-        <select
-          className={`${controlClass} mt-3 max-w-xs`}
-          value=""
-          onChange={(event) => add(event.target.value)}
-        >
-          <option value="">{available.length === 0 ? "No more tags" : "Choose a tag"}</option>
-          {available.map((tag) => (
-            <option key={tag.id} value={tag.id}>
-              {tag.name}
-            </option>
-          ))}
-        </select>
+        <div className="mt-3 max-w-sm">
+          <input
+            className={controlClass}
+            value={query}
+            autoFocus
+            placeholder="Search tags"
+            aria-label="Search tags"
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={onSearchKeyDown}
+          />
+          <div className="mt-1 overflow-hidden rounded-lg border border-line bg-paper">
+            <div className="max-h-48 overflow-auto">
+              {matches.map((tag) => (
+                <button
+                  key={tag.id}
+                  type="button"
+                  disabled={busy}
+                  className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-canvas disabled:opacity-50"
+                  onClick={() => add(tag.id)}
+                >
+                  {tag.name}
+                </button>
+              ))}
+              {matches.length === 0 ? (
+                <p className="px-3 py-2 text-sm text-muted">
+                  {exact && selected.has(exact.id) ? "Already added." : trimmed ? "No matching tags." : "No more tags."}
+                </p>
+              ) : null}
+            </div>
+            {showCreate ? (
+              <button
+                type="button"
+                disabled={busy}
+                className="block w-full border-t border-line px-3 py-2 text-left text-sm text-cyan hover:bg-canvas disabled:opacity-50"
+                onClick={() => create(trimmed)}
+              >
+                {busy ? "Adding…" : `Add "${trimmed}"`}
+              </button>
+            ) : null}
+          </div>
+        </div>
       ) : null}
     </section>
   );

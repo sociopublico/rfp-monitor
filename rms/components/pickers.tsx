@@ -33,10 +33,12 @@ export function ContactChecks({
   contacts,
   selected,
   onChange,
+  compact = false,
 }: {
   contacts: { id: string; full_name: string; email: string | null }[];
   selected: string[];
   onChange: (ids: string[]) => void;
+  compact?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const visible = useMemo(() => {
@@ -59,7 +61,7 @@ export function ContactChecks({
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <div className="mt-2 max-h-40 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2">
+      <div className={`mt-2 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2 ${compact ? "max-h-20" : "max-h-40"}`}>
         {visible.length === 0 ? <p className="text-sm text-muted">No contacts.</p> : null}
         {visible.map((contact) => (
           <label key={contact.id} className="flex items-center gap-2 text-sm">

@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { RELATIONSHIP, labelOf } from "@/lib/options";
+import { LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { getSupabase } from "@/lib/supabase";
@@ -24,6 +24,77 @@ type Row = {
 const PAGE = 25;
 const ID_PAGE = 1000;
 
+function TagFilter({
+  tags,
+  selected,
+  onChange,
+}: {
+  tags: { id: string; name: string }[];
+  selected: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const label = selected.length === 0
+    ? "Tag"
+    : selected.length === 1
+      ? tags.find((tag) => tag.id === selected[0])?.name ?? "1 tag"
+      : `${selected.length} tags`;
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  function toggle(id: string) {
+    onChange(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id]);
+  }
+
+  return (
+    <div className="relative" ref={rootRef}>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-label="Tags"
+        className={`${controlClass} truncate text-left`}
+        onClick={() => setOpen((current) => !current)}
+      >
+        {label}
+      </button>
+      {open ? (
+        <div className="absolute z-20 mt-1 max-h-52 w-full overflow-auto rounded-lg border border-line bg-paper py-1 shadow-sm">
+          <button
+            type="button"
+            className="block w-full px-3 py-1.5 text-left text-sm text-cyan hover:bg-canvas disabled:text-muted"
+            disabled={selected.length === 0}
+            onClick={() => onChange([])}
+          >
+            Clear all
+          </button>
+          {tags.length === 0 ? <p className="px-3 py-2 text-sm text-muted">No tags.</p> : null}
+          {tags.map((tag) => (
+            <label key={tag.id} className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-ink hover:bg-canvas">
+              <input type="checkbox" checked={selected.includes(tag.id)} onChange={() => toggle(tag.id)} />
+              <span className="min-w-0 truncate">{tag.name}</span>
+            </label>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function institutionName(row: Row) {
   const value = row.rms_institutions;
   if (!value) return "No institution";
@@ -38,7 +109,8 @@ function ContactsPage() {
   const [country, setCountry] = useState("");
   const [owner, setOwner] = useState("");
   const [relationship, setRelationship] = useState("");
-  const [tag, setTag] = useState("");
+  const [language, setLanguage] = useState("");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [countries, setCountries] = useState<string[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
@@ -82,8 +154,8 @@ function ContactsPage() {
     async function run() {
       const term = likeTerm(search);
       let allowed: string[] | null = null;
-      if (tag) {
-        const links = await getSupabase().from("rms_taggings").select("contact_id").eq("tag_id", tag).not("contact_id", "is", null);
+      if (selectedTags.length > 0) {
+        const links = await getSupabase().from("rms_taggings").select("contact_id").in("tag_id", selectedTags).not("contact_id", "is", null);
         if (cancelled) return;
         if (links.error) {
           setError(links.error.message);
@@ -115,6 +187,7 @@ function ContactsPage() {
           let idQuery = getSupabase().from("rms_contacts").select("id").order("full_name");
           if (allowed) idQuery = idQuery.in("id", allowed);
           if (country) idQuery = idQuery.eq("country", country);
+          if (language) idQuery = idQuery.eq("idioma", language);
           if (owner) idQuery = idQuery.eq("contact_owner_user_id", owner);
           if (relationship) idQuery = idQuery.eq("relationship", relationship);
           if (searchParts.length) idQuery = idQuery.or(searchParts.join(","));
@@ -163,6 +236,7 @@ function ContactsPage() {
       let query = getSupabase().from("rms_contacts").select(columns, { count: "exact" }).order("full_name");
       if (allowed) query = query.in("id", allowed);
       if (country) query = query.eq("country", country);
+      if (language) query = query.eq("idioma", language);
       if (owner) query = query.eq("contact_owner_user_id", owner);
       if (relationship) query = query.eq("relationship", relationship);
       if (searchParts.length) query = query.or(searchParts.join(","));
@@ -194,22 +268,23 @@ function ContactsPage() {
     return () => {
       cancelled = true;
     };
-  }, [search, country, owner, relationship, tag, interactions, page]);
+  }, [search, country, owner, relationship, language, selectedTags, interactions, page]);
 
   return (
     <div>
       <PageHeader title="Contacts" action={access === "write" ? { href: "/contactos/nueva/", label: "New" } : undefined} />
       {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 grid gap-2 md:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-4 grid gap-2 md:grid-cols-3 xl:grid-cols-4">
         <input className={controlClass} placeholder="Name, email, or institution" value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
         <select className={controlClass} value={country} onChange={(event) => { setPage(0); setCountry(event.target.value); }}>
           <option value="">Country</option>
           {countries.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
-        <select className={controlClass} value={tag} onChange={(event) => { setPage(0); setTag(event.target.value); }}>
-          <option value="">Tag</option>
-          {tags.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        <select className={controlClass} value={language} onChange={(event) => { setPage(0); setLanguage(event.target.value); }}>
+          <option value="">Language</option>
+          {LANGUAGE.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
+        <TagFilter tags={tags} selected={selectedTags} onChange={(ids) => { setPage(0); setSelectedTags(ids); }} />
         <select className={controlClass} value={relationship} onChange={(event) => { setPage(0); setRelationship(event.target.value); }}>
           <option value="">Relationship</option>
           {RELATIONSHIP.map(([key, label]) => <option key={key} value={key}>{label}</option>)}

@@ -31,7 +31,6 @@ type Proposal = {
   presentamos: string | null;
   notes: string | null;
   owner_user_id: string | null;
-  next_follow_up_at: string | null;
   rms_institutions: { id: string; name: string } | { id: string; name: string }[] | null;
 };
 type Contact = { id: string; full_name: string };
@@ -187,7 +186,6 @@ function Ficha() {
       presentamos: proposal.presentamos ?? "",
       notes: proposal.notes ?? "",
       owner_user_id: proposal.owner_user_id ?? "",
-      next_follow_up_at: proposal.next_follow_up_at ?? "",
       contact_ids: contactIds,
       service_ids: serviceIds,
     };
@@ -248,10 +246,7 @@ function Ficha() {
             <p>Institution: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
             <p>Origin: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
             <p>Competitive: {yesNoLabel(proposal.competitiva)}</p>
-            <div className="grid gap-2 md:col-span-2 md:grid-cols-2">
-              <p>Should we apply? {labelOf(SUBMITTED, proposal.presentamos)}</p>
-              <p>Next follow-up: {formatDate(proposal.next_follow_up_at)}</p>
-            </div>
+            <p>Should we apply? {labelOf(SUBMITTED, proposal.presentamos)}</p>
             <p className="md:col-span-2">Services: {serviceNames.length ? serviceNames.join(", ") : "—"}</p>
           </div>
         </section>

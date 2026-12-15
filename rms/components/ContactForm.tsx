@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
-import { RELATIONSHIP } from "@/lib/options";
+import { LANGUAGE, RELATIONSHIP } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = { id: string; name: string };
@@ -19,6 +19,7 @@ export type ContactValues = {
   phone: string;
   job_title: string;
   linkedin_url: string;
+  no_linkedin: boolean;
   country: string;
   city: string;
   idioma: string;
@@ -38,6 +39,7 @@ export const emptyContact: ContactValues = {
   phone: "",
   job_title: "",
   linkedin_url: "",
+  no_linkedin: false,
   country: "",
   city: "",
   idioma: "",
@@ -161,7 +163,8 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       secondary_email: values.secondary_email.trim() || null,
       phone: values.phone.trim() || null,
       job_title: values.job_title.trim() || null,
-      linkedin_url: values.linkedin_url.trim() || null,
+      linkedin_url: values.no_linkedin ? null : values.linkedin_url.trim() || null,
+      no_linkedin: values.no_linkedin,
       country: values.country.trim() || null,
       city: values.city.trim() || null,
       idioma: values.idioma.trim() || null,
@@ -220,14 +223,37 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
         <input className={controlClass} value={values.country} onChange={(event) => set("country", event.target.value)} />
       </Field>
       <Field label="Language">
-        <input className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)} />
+        <select className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)}>
+          <option value="">—</option>
+          {LANGUAGE.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
       </Field>
       <p className="md:col-span-2 mt-2 border-t border-line pt-3 text-xs font-medium text-muted">Work</p>
       <Field label="Job title">
         <input className={controlClass} value={values.job_title} onChange={(event) => set("job_title", event.target.value)} />
       </Field>
       <Field label="LinkedIn">
-        <input className={controlClass} value={values.linkedin_url} onChange={(event) => set("linkedin_url", event.target.value)} />
+        <input
+          className={`${controlClass} disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted`}
+          value={values.linkedin_url}
+          disabled={values.no_linkedin}
+          onChange={(event) => set("linkedin_url", event.target.value)}
+        />
+        <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+          <input
+            type="checkbox"
+            checked={values.no_linkedin}
+            onChange={(event) => {
+              const checked = event.target.checked;
+              setValues((current) => ({ ...current, no_linkedin: checked, linkedin_url: checked ? "" : current.linkedin_url }));
+            }}
+          />
+          No LinkedIn account
+        </label>
       </Field>
       <Field label="Institution">
         <select className={controlClass} value={values.institution_id} onChange={(event) => setInstitution(event.target.value)}>
