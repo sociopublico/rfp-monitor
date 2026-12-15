@@ -11,8 +11,7 @@ function relationshipTone(status: string | null | undefined): ChipTone {
 function proposalTone(status: string | null | undefined): ChipTone {
   if (status === "won") return "green";
   if (status === "lost") return "danger";
-  if (status === "sent" || status === "in_discussion") return "cyan";
-  if (status === "under_review") return "orange";
+  if (status === "in_discussion") return "cyan";
   return "muted";
 }
 

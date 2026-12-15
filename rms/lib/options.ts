@@ -45,16 +45,13 @@ export const INTERACTION_TYPES = [
 
 export const PROPOSAL_STATUS = [
   ["draft", "Draft"],
-  ["sent", "Sent"],
   ["in_discussion", "In discussion"],
-  ["under_review", "In review"],
   ["won", "Won"],
   ["lost", "Lost"],
-  ["paused", "Paused"],
   ["cancelled", "Canceled"],
 ] as const;
 
-export const OPEN_PROPOSAL_STATUSES = ["draft", "sent", "in_discussion", "under_review"] as const;
+export const OPEN_PROPOSAL_STATUSES = ["draft", "in_discussion"] as const;
 
 export const COUNTED_PROPOSAL_STATUSES = [...OPEN_PROPOSAL_STATUSES, "won", "lost"] as const;
 

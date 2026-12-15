@@ -17,7 +17,10 @@ export type ProposalValues = {
   institution_id: string;
   description: string;
   proposal_date: string;
+  submission_deadline: string;
+  questions_deadline: string;
   amount: string;
+  contract_amount: string;
   currency: string;
   proposal_status: string;
   competitiva: string;
@@ -35,7 +38,10 @@ export const emptyProposal = (institutionId = ""): ProposalValues => ({
   institution_id: institutionId,
   description: "",
   proposal_date: "",
+  submission_deadline: "",
+  questions_deadline: "",
   amount: "",
+  contract_amount: "",
   currency: "USD",
   proposal_status: "draft",
   competitiva: "",
@@ -134,7 +140,10 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
         institution_id: values.institution_id || null,
         description: values.description.trim() || null,
         proposal_date: values.proposal_date || null,
+        submission_deadline: values.submission_deadline || null,
+        questions_deadline: values.questions_deadline || null,
         amount: values.amount.trim() ? Number(values.amount) : null,
+        contract_amount: values.contract_amount.trim() ? Number(values.contract_amount) : null,
         currency: values.currency || null,
         proposal_status: values.proposal_status,
         competitiva: yesNoValue(values.competitiva),
@@ -146,6 +155,10 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       };
       if (payload.amount !== null && Number.isNaN(payload.amount)) {
         setError("Budget is not a number.");
+        return;
+      }
+      if (payload.contract_amount !== null && Number.isNaN(payload.contract_amount)) {
+        setError("Budget by contract is not a number.");
         return;
       }
       const result = values.id
@@ -196,8 +209,18 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           {saving ? "Saving…" : "Save"}
         </Button>
       </div>
+      <h2 className="md:col-span-2 mt-2 text-sm font-medium text-ink">Proposal</h2>
       <Field label="Title">
         <input className={controlClass} value={values.title} onChange={(event) => set("title", event.target.value)} />
+      </Field>
+      <Field label="Status">
+        <select className={controlClass} value={values.proposal_status} onChange={(event) => set("proposal_status", event.target.value)}>
+          {PROPOSAL_STATUS.map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
       </Field>
       <Field label="Institution">
         <select className={controlClass} value={values.institution_id} onChange={(event) => set("institution_id", event.target.value)}>
@@ -205,18 +228,6 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           {institutions.map((item) => (
             <option key={item.id} value={item.id}>
               {item.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Date">
-        <input className={controlClass} type="date" value={values.proposal_date} onChange={(event) => set("proposal_date", event.target.value)} />
-      </Field>
-      <Field label="Status">
-        <select className={controlClass} value={values.proposal_status} onChange={(event) => set("proposal_status", event.target.value)}>
-          {PROPOSAL_STATUS.map(([key, label]) => (
-            <option key={key} value={key}>
-              {label}
             </option>
           ))}
         </select>
@@ -241,6 +252,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
+      <UserSelect label="Owner" value={values.owner_user_id} onChange={(value) => set("owner_user_id", value)} />
       <Field label="Should we apply?">
         <select className={controlClass} value={values.presentamos} onChange={(event) => set("presentamos", event.target.value)}>
           <option value="">Not set</option>
@@ -251,6 +263,24 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
+      <Field label="Next follow-up">
+        <input className={controlClass} type="date" value={values.next_follow_up_at} onChange={(event) => set("next_follow_up_at", event.target.value)} />
+      </Field>
+      <div className="md:col-span-2">
+        <p className="mb-1 text-sm text-muted">Services</p>
+        <ServiceChecks services={services} selected={values.service_ids} onChange={(ids) => set("service_ids", ids)} />
+      </div>
+      <h2 className="md:col-span-2 mt-4 border-t border-line pt-4 text-sm font-medium text-ink">Dates</h2>
+      <Field label="Questions deadline">
+        <input className={controlClass} type="date" value={values.questions_deadline} onChange={(event) => set("questions_deadline", event.target.value)} />
+      </Field>
+      <Field label="Submission deadline">
+        <input className={controlClass} type="date" value={values.submission_deadline} onChange={(event) => set("submission_deadline", event.target.value)} />
+      </Field>
+      <Field label="Date">
+        <input className={controlClass} type="date" value={values.proposal_date} onChange={(event) => set("proposal_date", event.target.value)} />
+      </Field>
+      <h2 className="md:col-span-2 mt-4 border-t border-line pt-4 text-sm font-medium text-ink">Money</h2>
       <Field label="Budget">
         <input className={controlClass} inputMode="decimal" value={values.amount} onChange={(event) => set("amount", event.target.value)} />
       </Field>
@@ -263,14 +293,11 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           ))}
         </select>
       </Field>
-      <div className="md:col-span-2">
-        <p className="mb-1 text-sm text-muted">Services</p>
-        <ServiceChecks services={services} selected={values.service_ids} onChange={(ids) => set("service_ids", ids)} />
-      </div>
-      <Field label="Next follow-up">
-        <input className={controlClass} type="date" value={values.next_follow_up_at} onChange={(event) => set("next_follow_up_at", event.target.value)} />
-      </Field>
-      <UserSelect label="Owner" value={values.owner_user_id} onChange={(value) => set("owner_user_id", value)} />
+      {values.proposal_status === "won" ? (
+        <Field label="Budget by contract">
+          <input className={controlClass} inputMode="decimal" value={values.contract_amount} onChange={(event) => set("contract_amount", event.target.value)} />
+        </Field>
+      ) : null}
       <div className="md:col-span-2">
         <Field label="Description">
           <textarea className={controlClass} rows={3} value={values.description} onChange={(event) => set("description", event.target.value)} />

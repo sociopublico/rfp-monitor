@@ -15,6 +15,15 @@ export function dateKey(value: string) {
   return date.toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
 }
 
+export function googleCalendarUrl(title: string, isoDate: string, details?: string) {
+  const day = isoDate.slice(0, 10);
+  const start = day.split("-").join("");
+  const end = addDaysKey(day, 1).split("-").join("");
+  const params = new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${start}/${end}` });
+  if (details) params.set("details", details);
+  return `https://calendar.google.com/calendar/render?${params}`;
+}
+
 export function addDaysKey(from: string, days: number) {
   const [year, month, day] = from.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));

@@ -10,7 +10,7 @@ import { ProposalForm, type ProposalValues } from "@/components/ProposalForm";
 import { useSession } from "@/components/session";
 import { Button, Notice } from "@/components/ui";
 import { FOLLOWUP_STATUS, PROPOSAL_ORIGIN, PROPOSAL_STATUS, SUBMITTED, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
-import { formatDate, memberLabel, money } from "@/lib/format";
+import { formatDate, googleCalendarUrl, memberLabel, money } from "@/lib/format";
 import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
@@ -20,7 +20,10 @@ type Proposal = {
   institution_id: string | null;
   description: string | null;
   proposal_date: string | null;
+  submission_deadline: string | null;
+  questions_deadline: string | null;
   amount: number | null;
+  contract_amount: number | null;
   currency: string | null;
   proposal_status: string;
   competitiva: boolean | null;
@@ -35,6 +38,22 @@ type Contact = { id: string; full_name: string };
 type Service = { id: string; name: string };
 type ContactOption = { id: string; full_name: string; email: string | null; institution_id: string | null };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
+
+function DatedValue({ label, value, eventTitle, details }: { label: string; value: string | null; eventTitle: string; details: string }) {
+  return (
+    <p>
+      {label}: {formatDate(value)}
+      {value ? (
+        <>
+          {" "}
+          <a className="text-xs text-cyan" href={googleCalendarUrl(`${eventTitle} — ${label}`, value, details)} target="_blank" rel="noreferrer">
+            Add to calendar
+          </a>
+        </>
+      ) : null}
+    </p>
+  );
+}
 
 function institutionOf(row: Proposal) {
   const value = row.rms_institutions;
@@ -157,7 +176,10 @@ function Ficha() {
       institution_id: proposal.institution_id ?? "",
       description: proposal.description ?? "",
       proposal_date: proposal.proposal_date ?? "",
+      submission_deadline: proposal.submission_deadline ?? "",
+      questions_deadline: proposal.questions_deadline ?? "",
       amount: proposal.amount === null ? "" : String(proposal.amount),
+      contract_amount: proposal.contract_amount === null ? "" : String(proposal.contract_amount),
       currency: proposal.currency ?? "USD",
       proposal_status: proposal.proposal_status,
       competitiva: yesNoKey(proposal.competitiva),
@@ -219,15 +241,36 @@ function Ficha() {
           </button>
         ) : null}
       </div>
-      <div className="grid gap-2 text-sm md:grid-cols-2">
-        <p>Institution: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
-        <p>Date: {formatDate(proposal.proposal_date)}</p>
-        <p>Budget: {money(proposal.amount, proposal.currency)}</p>
-        <p>Origin: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
-        <p>Competitive: {yesNoLabel(proposal.competitiva)}</p>
-        <p>Should we apply? {labelOf(SUBMITTED, proposal.presentamos)}</p>
-        <p>Next follow-up: {formatDate(proposal.next_follow_up_at)}</p>
-        <p>Services: {serviceNames.length ? serviceNames.join(", ") : "—"}</p>
+      <div className="space-y-6">
+        <section>
+          <h2 className="mb-2 text-sm font-medium text-ink">Proposal</h2>
+          <div className="grid gap-2 text-sm md:grid-cols-2">
+            <p>Institution: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
+            <p>Origin: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
+            <p>Competitive: {yesNoLabel(proposal.competitiva)}</p>
+            <div className="grid gap-2 md:col-span-2 md:grid-cols-2">
+              <p>Should we apply? {labelOf(SUBMITTED, proposal.presentamos)}</p>
+              <p>Next follow-up: {formatDate(proposal.next_follow_up_at)}</p>
+            </div>
+            <p className="md:col-span-2">Services: {serviceNames.length ? serviceNames.join(", ") : "—"}</p>
+          </div>
+        </section>
+        <section>
+          <h2 className="mb-2 text-sm font-medium text-ink">Dates</h2>
+          <div className="grid gap-2 text-sm md:grid-cols-2">
+            <DatedValue label="Questions deadline" value={proposal.questions_deadline} eventTitle={proposal.title} details={institution?.name ?? ""} />
+            <DatedValue label="Submission deadline" value={proposal.submission_deadline} eventTitle={proposal.title} details={institution?.name ?? ""} />
+            <p>Date: {formatDate(proposal.proposal_date)}</p>
+          </div>
+        </section>
+        <section>
+          <h2 className="mb-2 text-sm font-medium text-ink">Money</h2>
+          <div className="grid gap-2 text-sm md:grid-cols-2">
+            <p>Budget: {money(proposal.amount, proposal.currency)}</p>
+            <p>Currency: {proposal.currency ?? "—"}</p>
+            {proposal.proposal_status === "won" ? <p>Budget by contract: {money(proposal.contract_amount, proposal.currency)}</p> : null}
+          </div>
+        </section>
       </div>
       {proposal.description ? <p className="mt-3 text-sm">{proposal.description}</p> : null}
       {proposal.notes ? <p className="mt-2 text-sm text-muted">{proposal.notes}</p> : null}
