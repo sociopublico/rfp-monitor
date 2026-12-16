@@ -10,6 +10,7 @@ import { countryStoredValues } from "@/lib/countries";
 import { LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, memberName, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
+import { followupContactIds } from "@/lib/followups";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -106,7 +107,10 @@ function ContactsPage() {
   const params = useSearchParams();
   const { access, members } = useSession();
   const [search, setSearch] = useState("");
-  const [interactions, setInteractions] = useState(() => (params.get("interactions") === "none" ? "none" : ""));
+  const [interactions, setInteractions] = useState(() => {
+    const value = params.get("interactions");
+    return value === "none" || value === "quiet" ? value : "";
+  });
   const [country, setCountry] = useState("");
   const [owner, setOwner] = useState("");
   const [relationship, setRelationship] = useState("");
@@ -178,7 +182,7 @@ function ContactsPage() {
         ? [`full_name.ilike.%${term}%`, `email.ilike.%${term}%`, ...(institutionIds.length ? [`institution_id.in.(${institutionIds.join(",")})`] : [])]
         : [];
 
-      if (interactions === "none") {
+      if (interactions === "none" || interactions === "quiet") {
         const ids: string[] = [];
         for (let from = 0; ; from += ID_PAGE) {
           let idQuery = getSupabase().from("rms_contacts").select("id").order("full_name");
@@ -199,14 +203,18 @@ function ContactsPage() {
           if (chunk.length < ID_PAGE) break;
         }
         let dates: Record<string, string | null>;
+        let withFollowup = new Set<string>();
         try {
-          dates = await lastInteractionDates(ids);
+          [dates, withFollowup] = await Promise.all([
+            lastInteractionDates(ids),
+            interactions === "quiet" ? followupContactIds() : Promise.resolve(new Set<string>()),
+          ]);
         } catch (reason) {
           if (!cancelled) setError(reason instanceof Error ? reason.message : "Could not load interactions.");
           return;
         }
         if (cancelled) return;
-        const without = ids.filter((id) => dates[id] == null);
+        const without = ids.filter((id) => dates[id] == null && !withFollowup.has(id));
         const pageIds = without.slice(page * PAGE, page * PAGE + PAGE);
         setCount(without.length);
         if (pageIds.length === 0) {
@@ -290,6 +298,7 @@ function ContactsPage() {
         <select className={controlClass} value={interactions} onChange={(event) => { setPage(0); setInteractions(event.target.value); }}>
           <option value="">Interactions</option>
           <option value="none">No interactions</option>
+          <option value="quiet">No interactions or follow-ups</option>
         </select>
       </div>
       {rows.length === 0 ? <Empty>No contacts match that filter.</Empty> : null}

@@ -7,7 +7,7 @@ import { RelationshipChip } from "@/components/status";
 import { Chip, Empty, Notice } from "@/components/ui";
 import { engagementOf, type Engagement } from "@/lib/engagement";
 import { addDaysKey, dateKey, deadlinePhrase, deadlineWindow, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
-import { openFollowupContactIds } from "@/lib/followups";
+import { followupContactIds, openFollowupContactIds } from "@/lib/followups";
 import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
 import { followupTarget, one, type FollowupLink } from "@/lib/records";
 import { lastInteractionDates } from "@/lib/last-interaction";
@@ -239,7 +239,7 @@ export default function DashboardPage() {
         .lte("proposal_date", year.to)
         .or('presentamos.is.null,presentamos.eq."tal vez"')
         .order("proposal_date", { ascending: true }),
-      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...OPEN_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
+      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "in_process").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "won").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
@@ -272,10 +272,12 @@ export default function DashboardPage() {
       }
       let interactionDates: Record<string, string | null>;
       let scheduled: Set<string>;
+      let withFollowup: Set<string>;
       try {
-        [interactionDates, scheduled] = await Promise.all([
+        [interactionDates, scheduled, withFollowup] = await Promise.all([
           lastInteractionDates(people.map((person) => person.id)),
           openFollowupContactIds(),
+          followupContactIds(),
         ]);
       } catch (reason) {
         setError(reason instanceof Error ? reason.message : "Could not load interactions.");
@@ -298,7 +300,7 @@ export default function DashboardPage() {
       setTodayRows(open.filter((row) => dated(row) === today));
       setUpcoming(open.filter((row) => dated(row) > today && dated(row) <= weekKey));
       setStale(stalePeople);
-      setWithoutInteractions(people.filter((person) => interactionDates[person.id] == null).length);
+      setWithoutInteractions(people.filter((person) => interactionDates[person.id] == null && !withFollowup.has(person.id)).length);
       setActions((proposals.data ?? []) as Proposal[]);
       setAlerts(deadlineAlerts((deadlineRows.data ?? []) as DeadlineProposal[], today));
       setOpenCount(openProposals.count ?? 0);
@@ -322,7 +324,7 @@ export default function DashboardPage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="In process" value={openCount} href={`/propuestas/?status=open&${yearQuery}`} tone="cyan" />
+          <Stat label="In process" value={openCount} href={`/propuestas/?status=in_process&${yearQuery}`} tone="cyan" />
           <Stat label="Won" value={won} href={`/propuestas/?status=won&${yearQuery}`} tone="green" />
           <Stat label="Lost" value={lost} href={`/propuestas/?status=lost&${yearQuery}`} tone="danger" />
           <Stat label="Total" value={total} href={`/propuestas/?status=counted&${yearQuery}`} />
@@ -344,7 +346,7 @@ export default function DashboardPage() {
           <Queue title="Next 7 days" rows={upcoming} empty="Nothing this week." href="/seguimiento/?vista=proximos" />
         </div>
         <div className="space-y-4">
-          <Stat label="Contacts without interactions" value={withoutInteractions} href="/contactos/?interactions=none" />
+          <Stat label="Contacts without interactions or follow-ups" value={withoutInteractions} href="/contactos/?interactions=quiet" />
           <section className="rounded-xl border border-line bg-paper p-4">
             <div className="mb-3 flex items-baseline justify-between gap-3">
               <h2 className="text-sm font-medium text-ink">Proposals that need action {actions.length}</h2>

@@ -85,7 +85,7 @@ Los deltas de esquema están en `migrations/`. La copia local del esquema (`supa
 | `rms_contacts` | Personas. `institution_id` opcional. Se guardan `first_name` y `last_name`. `full_name` la genera la base. |
 | `rms_interactions` | Actividad (mail, reunión, llamada, etc.). La institución sale de las personas vinculadas. |
 | `rms_interaction_contacts` | N:N interacción–contacto. |
-| `rms_proposals` | Propuestas. `institution_id` opcional. Estados en `rms/lib/options.ts`. |
+| `rms_proposals` | Propuestas. `institution_id` opcional. `proposal_status` puede ser null. Estados en `rms/lib/options.ts`. |
 | `rms_proposal_contacts` | N:N propuesta–contacto. |
 | `rms_services` | Catálogo de servicios. Solo `name`, único. |
 | `rms_proposal_services` | N:N propuesta–servicio. El texto `rms_proposals.services` queda y el CRM no lo escribe. |

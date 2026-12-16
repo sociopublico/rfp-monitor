@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
 import { ProposalChip } from "@/components/status";
 import { Empty, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
-import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES, PROPOSAL_STATUS, SUBMITTED, labelOf } from "@/lib/options";
+import { COUNTED_PROPOSAL_STATUSES, PROPOSAL_STATUS, SUBMITTED, labelOf } from "@/lib/options";
 import { formatDate, memberLabel, memberName, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -32,7 +32,7 @@ function institutionName(row: Row) {
 }
 
 function statusFromQuery(value: string | null) {
-  if (value === "open" || value === "counted") return value;
+  if (value === "counted" || value === "open") return value === "open" ? "in_process" : value;
   if (PROPOSAL_STATUS.some(([key]) => key === value)) return value as string;
   return "";
 }
@@ -66,8 +66,7 @@ function ProposalsPage() {
       .from("rms_proposals")
       .select("id,title,proposal_status,proposal_date,amount,currency,owner_user_id,presentamos,institution_id,rms_institutions(name)", { count: "exact" })
       .order("updated_at", { ascending: false });
-    if (status === "open") query = query.in("proposal_status", [...OPEN_PROPOSAL_STATUSES]);
-    else if (status === "counted") query = query.in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]);
+    if (status === "counted") query = query.in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]);
     else if (status) query = query.eq("proposal_status", status);
     if (institution) query = query.eq("institution_id", institution);
     if (owner) query = query.eq("owner_user_id", owner);
@@ -90,8 +89,7 @@ function ProposalsPage() {
       <div className="mb-4 grid items-end gap-2 md:grid-cols-5">
         <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
           <option value="">Status</option>
-          <option value="open">In process</option>
-          <option value="counted">In process, won, or lost</option>
+          {status === "counted" ? <option value="counted">Draft, in process, won, or lost</option> : null}
           {PROPOSAL_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>

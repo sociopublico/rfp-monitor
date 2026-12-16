@@ -25,7 +25,7 @@ type Proposal = {
   amount: number | null;
   contract_amount: number | null;
   currency: string | null;
-  proposal_status: string;
+  proposal_status: string | null;
   competitiva: boolean | null;
   origen: string | null;
   presentamos: string | null;
@@ -180,7 +180,7 @@ function Ficha() {
       amount: proposal.amount === null ? "" : String(proposal.amount),
       contract_amount: proposal.contract_amount === null ? "" : String(proposal.contract_amount),
       currency: proposal.currency ?? "USD",
-      proposal_status: proposal.proposal_status,
+      proposal_status: proposal.proposal_status ?? "",
       competitiva: yesNoKey(proposal.competitiva),
       origen: proposal.origen ?? "",
       presentamos: proposal.presentamos ?? "",

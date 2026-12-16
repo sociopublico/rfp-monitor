@@ -143,7 +143,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
         amount: values.amount.trim() ? Number(values.amount) : null,
         contract_amount: values.contract_amount.trim() ? Number(values.contract_amount) : null,
         currency: values.currency || null,
-        proposal_status: values.proposal_status,
+        proposal_status: values.proposal_status || null,
         competitiva: yesNoValue(values.competitiva),
         origen: values.origen || null,
         presentamos: values.presentamos || null,
@@ -212,6 +212,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       </Field>
       <Field label="Status">
         <select className={controlClass} value={values.proposal_status} onChange={(event) => set("proposal_status", event.target.value)}>
+          <option value="">—</option>
           {PROPOSAL_STATUS.map(([key, label]) => (
             <option key={key} value={key}>
               {label}
