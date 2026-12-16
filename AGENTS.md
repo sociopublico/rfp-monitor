@@ -32,7 +32,7 @@ npm run build          # export estático en rms/out
 
 Hacen falta `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`rms/.env.example`). En desarrollo esas variables apuntan a la base local (sección Base local). No pongas la service role en el cliente. Redirects de auth que ya están documentados ahí: `http://localhost:3001/rfp-monitor/app/auth/callback/` y `https://sociopublico.github.io/rfp-monitor/app/auth/callback/`.
 
-`pages.yml` corre en cada push a `main` que toque `site/**`, `rms/**` o el propio workflow. Si faltan los secrets de Supabase, publica el monitor y no regenera `/app`.
+`pages.yml` corre en cada push a `main` que toque `site/**`, `rms/**` o el propio workflow. El job `build` arma el sitio y sube el artefacto; `deploy` publica recién cuando ese job terminó. Si faltan los secrets de Supabase, publica el monitor y no regenera `/app`.
 
 ## Base local
 
