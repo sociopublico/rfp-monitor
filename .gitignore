@@ -14,3 +14,6 @@ data/status/*
 !data/status/latest.json
 db-backups/
 .cursor/mcp.json
+supabase/.baseline.sql
+supabase/.temp/
+supabase/.env

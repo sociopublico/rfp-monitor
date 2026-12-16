@@ -12,6 +12,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Next.js 16 con export estático. Antes de usar una API de Next, leé la guía en `node_modules/next/dist/docs/` (el bloque de arriba lo reescribe `next dev`). El contexto del repo entero está en `../AGENTS.md`.
 
+En desarrollo, `getSupabase()` usa `rms/.env.local` y apunta a la base local (`http://127.0.0.1:54321`). Cómo levantarla y cómo subir un cambio de esquema a producción está en `../AGENTS.md`, sección Base local.
+
 ## Páginas
 
 App Router. Todas las páginas son `"use client"`. `components/providers.tsx` envuelve con `SessionProvider` y `Shell`.

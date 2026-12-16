@@ -2,15 +2,16 @@
 name: cambios-de-esquema
 description: >-
   Hace cambios de esquema en el Supabase de este repo con migración versionada
-  y verificación. El backup de datos es diario y automático: no pidas un dump
-  manual. Usala siempre que se agregue, cambie, renombre o elimine una tabla,
-  una columna, un enum, un trigger, una función o una política RLS de
-  Supabase, aunque el cambio parezca chico.
+  y verificación. Se prueban en la base local y producción recibe el SQL a
+  mano. El backup de datos es diario y automático: no pidas un dump manual.
+  Usala siempre que se agregue, cambie, renombre o elimine una tabla, una
+  columna, un enum, un trigger, una función o una política RLS de Supabase,
+  aunque el cambio parezca chico.
 ---
 
 # Cambios de esquema
 
-Producción, sin staging. Un push a `rms/**` redeploya el CRM. Leé `AGENTS.md` y `rms/AGENTS.md` antes de proponer el cambio. No ejecutes SQL de escritura ni edites la app hasta el OK del paso 1.
+No hay staging hosteado. Un push a `rms/**` redeploya el CRM contra la base de producción. El desarrollo escribe en la base local (`AGENTS.md`, sección Base local). Leé `AGENTS.md` y `rms/AGENTS.md` antes de proponer el cambio. No ejecutes SQL de escritura ni edites la app hasta el OK del paso 1.
 
 El proyecto de Supabase es compartido con otras apps. `profiles`, `module_grants` y `module_email_grants` no son solo del CRM.
 
@@ -45,30 +46,38 @@ El cambio de estructura queda en `migrations/` de este repo. No commitees un bac
 
 ## 3. Migración
 
-Carpeta: `migrations/`. Nombre: `YYYYMMDDHHMMSS_descripcion.sql`. Son SQL aplicados a mano. No corras `supabase db push`: este repo no tiene el historial del CLI y la base ya existe, compartida con otras apps.
+Carpeta: `migrations/`. Nombre: `YYYYMMDDHHMMSS_descripcion.sql`. Son SQL aplicados a mano. No corras `supabase db push`: este repo no tiene el historial del CLI y la base ya existe, compartida con otras apps. No conectes la integración de GitHub de Supabase.
 
 Cada archivo lleva `-- migrate: up` y `-- migrate: down`. Si no se puede revertir, el down lo dice en una frase.
 
 La migración no borra datos. Para sacar algo se archiva o se depreca, como en `AGENTS.md`. No desactives `set_updated_at`, `rms_stamp_actor` ni `audit_row`.
 
-No ejecutes el up en Supabase hasta que el archivo esté en el repo. No hace falta un dump manual previo.
-
-## 4. Orden de deploy
-
-- Un push a `rms/**` publica en producción, así que el orden importa.
-- Si el cambio agrega algo (tabla, columna, valor de enum): primero se aplica la migración en Supabase y se verifica, y después se pushea el código que lo usa.
-- Si el cambio saca o renombra algo: primero se pushea el código que deja de usarlo y se verifica en producción, y después se aplica la migración que lo depreca.
-- Un renombre se hace en dos pasos: agregar el nombre nuevo y migrar los datos, pasar el código al nombre nuevo, y recién después deprecar el viejo.
-
-## 5. Código
+## 4. Código
 
 Actualizá en `rms/` los tipos, formularios, listas, filtros, opciones e import que usen el campo. Los enums salen de `lib/options.ts`.
 
 Desde `rms/`, `npm run build` tiene que pasar.
 
-## 6. Verificación
+## 5. Probar en local
 
-Después del deploy a producción (no hay staging; un push a `rms/**` publica el CRM):
+Con el OK del paso 1 y el archivo escrito, aplicá el up en la base local. `node scripts/reset-local-db.js` (desde la raíz) rehace esa base: baseline, migraciones con timestamp mayor a `-- baseline-through`, y el seed. El script solo abre `127.0.0.1:54322`.
+
+Levantá el CRM (`npm run dev` en `rms/`) contra `http://127.0.0.1:54321` y probá la pantalla afectada. Producción no se toca en este paso.
+
+## 6. Subir a producción
+
+El up se aplica en producción recién cuando el archivo está en el repo, a mano, en el SQL editor del proyecto. El mismo texto que se probó en local. No hace falta un dump manual previo.
+
+- Un push a `rms/**` publica en producción, así que el orden importa.
+- Si el cambio agrega algo (tabla, columna, valor de enum): primero se aplica la migración en producción y se verifica, y después se pushea el código que lo usa.
+- Si el cambio saca o renombra algo: primero se pushea el código que deja de usarlo y se verifica en producción, y después se aplica la migración que lo depreca.
+- Un renombre se hace en dos pasos: agregar el nombre nuevo y migrar los datos, pasar el código al nombre nuevo, y recién después deprecar el viejo.
+
+## 7. Verificación
+
+En local, antes de tocar producción: la pantalla afectada carga, el alta o la edición guarda, y la lista o el filtro que usan el campo abren.
+
+Después del deploy a producción (un push a `rms/**` publica el CRM):
 
 - La pantalla afectada carga y se puede leer un registro existente.
 - Con acceso `write`, el alta o la edición del campo nuevo guarda y vuelve a mostrarse.
@@ -76,6 +85,6 @@ Después del deploy a producción (no hay staging; un push a `rms/**` publica el
 - Lista, filtro e import que usan el campo siguen abriendo.
 - Si el cambio tocó `profiles` o los grants, el login y `/accesos/` siguen funcionando.
 
-## 7. Documentación
+## 8. Documentación
 
 En el mismo cambio, actualizá la lista de columnas de `rms/AGENTS.md` y cualquier sección afectada de `AGENTS.md`. No dejes fechas ni resultados de una auditoría: describí cómo queda el sistema.

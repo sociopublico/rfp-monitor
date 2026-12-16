@@ -30,13 +30,54 @@ npm run dev            # http://localhost:3001/rfp-monitor/app
 npm run build          # export estático en rms/out
 ```
 
-Hacen falta `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`rms/.env.example`). No pongas la service role en el cliente. Redirects de auth que ya están documentados ahí: `http://localhost:3001/rfp-monitor/app/auth/callback/` y `https://sociopublico.github.io/rfp-monitor/app/auth/callback/`.
+Hacen falta `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (`rms/.env.example`). En desarrollo esas variables apuntan a la base local (sección Base local). No pongas la service role en el cliente. Redirects de auth que ya están documentados ahí: `http://localhost:3001/rfp-monitor/app/auth/callback/` y `https://sociopublico.github.io/rfp-monitor/app/auth/callback/`.
 
 `pages.yml` corre en cada push a `main` que toque `site/**`, `rms/**` o el propio workflow. Si faltan los secrets de Supabase, publica el monitor y no regenera `/app`.
 
+## Base local
+
+El CRM de desarrollo escribe en un Supabase que corre en Docker, en esta máquina. El CRM publicado en GitHub Pages sigue usando la base de producción. No hay un staging hosteado. La base de producción es compartida con SMS y otras apps: un cambio de esquema se prueba en local y producción recibe después ese mismo SQL, aplicado a mano.
+
+Hacen falta Docker Desktop y el CLI de Supabase (`npx supabase`).
+
+La primera vez, desde la raíz:
+
+```bash
+npx supabase link --project-ref wcblurhmsiicxtcmzwkn
+npx supabase db dump --remote -f supabase/.baseline.sql --schema public,private
+npx supabase start
+node scripts/reset-local-db.js
+npx supabase status
+```
+
+`supabase link` guarda el vínculo en `supabase/.temp/`. El dump es solo el esquema, sin datos, y queda en `supabase/.baseline.sql`. Los dos están en el gitignore. El dump incluye funciones de SMS que viven en el mismo proyecto. No se ejecuta ese archivo en producción.
+
+Si el dump dice que la red no tiene IPv6, el host directo de la base no es alcanzable. Dos caminos: pasar la connection string del pooler (Session, IPv4, en el dashboard) con `npx supabase db dump --remote="<pooler-url>" -f supabase/.baseline.sql --schema public,private`, o, con un access token que pueda hacer `SELECT`, correr `node scripts/dump-baseline.js`. Ese script solo lee y escribe el mismo archivo. Hay que correrlo cuando producción ya tiene aplicadas las migraciones de `migrations/`: la línea `-- baseline-through` queda en la más nueva de esa carpeta.
+
+Ese dump no incluye el schema `auth`: lo crea el stack local. Lo único de Auth que hace falta conservar es el trigger de `private.handle_new_user` sobre `auth.users`. Si el dump no lo trae, se agrega al baseline ese `CREATE TRIGGER` y nada más del schema `auth`.
+
+La primera línea del baseline tiene que ser `-- baseline-through: YYYYMMDDHHMMSS`, con el timestamp de la migración más nueva que ya está aplicada en producción. `node scripts/reset-local-db.js` aplica el baseline y, después, solo los `-- migrate: up` de `migrations/` cuyo timestamp es mayor. Así no vuelve a correr deltas que el dump ya tiene. Si producción cambió el esquema fuera de este repo, se vuelve a sacar el dump, se actualiza esa línea y se corre el reset.
+
+El script solo abre `127.0.0.1:54322`. Si el host o el puerto son otros, no corre. Para repetir la base local desde cero, el mismo comando: borra los schemas `public` y `private` de esa instancia, aplica el baseline, las migraciones posteriores y `supabase/seed.sql`. `supabase db reset` no sirve para esto: no aplica el baseline.
+
+`npx supabase status` imprime la publishable key. Va en `rms/.env.local`:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=la-key-de-supabase-status
+```
+
+Antes del primer reset, en `supabase/seed.sql` reemplazá `dev.local@sociopublico.com` por tu mail `@sociopublico.com`. El seed carga una institución, un contacto y una propuesta ficticios, y un `module_email_grants` con `write` para ese mail. En el primer login, el trigger de Auth copia el grant a `module_grants`.
+
+El login del CRM sigue siendo Google. En el cliente de Google hay que autorizar `http://127.0.0.1:54321/auth/v1/callback` para que el Auth local reciba el OAuth. En `supabase/config.toml`, `[auth.external.google]` queda habilitado y lee `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID` y `SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET` del entorno (o de `supabase/.env`, que no se commitea). `private.handle_new_user` acepta solo `@sociopublico.com`.
+
+Para el día a día: `npx supabase start` y, desde `rms/`, `npm run dev`.
+
+Producción recibe solo el SQL de una migración ya escrita en `migrations/`, aplicado a mano en el SQL editor del proyecto, después de probarlo en local. El procedimiento está en la skill `cambios-de-esquema`. Este repo no tiene el historial del CLI: no corras `supabase db push` ni conectes la integración de GitHub de Supabase.
+
 ## Modelo de datos
 
-No hay SQL en el repo. Las columnas de cada tabla están en `rms/AGENTS.md`. Este proyecto de Supabase no es solo del CRM: Auth apunta a la app de SMS y hay otras tablas (proyectos, horas, personas). `profiles`, `module_grants` y `module_email_grants` son compartidas. No las cambies como si fueran solo del RMS. La RLS y el SQL de las funciones viven en Supabase. Si cambiás una tabla, revisalo ahí.
+Los deltas de esquema están en `migrations/`. La copia local del esquema (`supabase/.baseline.sql`) no se commitea. Las columnas de cada tabla están en `rms/AGENTS.md`. Este proyecto de Supabase no es solo del CRM: Auth apunta a la app de SMS y hay otras tablas (proyectos, horas, personas). `profiles`, `module_grants` y `module_email_grants` son compartidas. No las cambies como si fueran solo del RMS. La RLS y el SQL de las funciones viven en Supabase; la copia local los trae en el baseline. Si cambiás una tabla, revisalo ahí.
 
 | Tabla | Para qué |
 | --- | --- |
@@ -79,7 +120,7 @@ CRM: todo `"use client"` (export estático, sin server actions). Alias `@/*`. P�
 
 ## Reglas que no se negocian
 
-- La app está en producción con datos reales. No hay staging.
+- La app está en producción con datos reales. No hay staging hosteado. El CRM publicado habla con la base de producción. El desarrollo escribe en la base local (sección Base local).
 - No se borran registros de negocio. Se archivan o se cancelan. La UI de hoy todavía llama `.delete()` en institución, contacto, propuesta, interacción y seguimiento: no copies ese patrón. Contacto, propuesta e interacción todavía no tienen estado de archivo; agregarlo es un cambio de esquema.
   - Institución: `status = archived`. Sale de la lista por defecto; el filtro de status la sigue mostrando. Contactos, propuestas y fuentes quedan.
   - Contacto: el archivo (`archived`) todavía no es una columna. Cuando exista, sale de listas, búsqueda y selectores; la ficha y la historia quedan. Active, Warm, Cold e Inactive los calcula el front a partir de la última interacción y no se guardan.
