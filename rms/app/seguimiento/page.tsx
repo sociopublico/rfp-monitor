@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { CalendarLink } from "@/components/CalendarLink";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
 import { Button, Chip, Empty, Notice, controlClass } from "@/components/ui";
@@ -128,10 +129,7 @@ function Followups() {
       {access === "write" && creating ? (
         <div className="mb-6">
           <FollowupForm
-            onSaved={() => {
-              setCreating(false);
-              setTick((value) => value + 1);
-            }}
+            onSaved={() => setTick((value) => value + 1)}
             onCancel={() => setCreating(false)}
           />
         </div>
@@ -152,6 +150,7 @@ function Followups() {
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                     {row.priority === "high" ? <Chip tone="orange">High</Chip> : null}
                     <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
+                    <CalendarLink title={row.title} date={row.due_at} details={row.description} />
                     <span className="text-muted">
                       {labelOf(FOLLOWUP_TYPES, row.task_type)} · {memberLabel(members, row.assigned_to)}
                     </span>

@@ -30,13 +30,17 @@ export type Country = {
   aliases: readonly string[]
 }
 
+const NAMES: Record<string, { en: string; es: string }> = {
+  FK: { en: "Islas Malvinas", es: "Islas Malvinas" },
+}
+
 const english = new Intl.DisplayNames(["en"], { type: "region" })
 const spanish = new Intl.DisplayNames(["es"], { type: "region" })
 
 export const COUNTRIES: Country[] = CODES.map((code) => ({
   code,
-  en: english.of(code) ?? code,
-  es: spanish.of(code) ?? code,
+  en: NAMES[code]?.en ?? english.of(code) ?? code,
+  es: NAMES[code]?.es ?? spanish.of(code) ?? code,
   aliases: ALIASES[code] ?? [],
 })).sort((left, right) => left.en.localeCompare(right.en, "en"))
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CalendarLink } from "@/components/CalendarLink";
 import { Button, Empty, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
 import { useSession } from "@/components/session";
@@ -23,20 +24,21 @@ type LinkedFollowup = {
   id: string;
   interaction_id: string;
   title: string;
+  description: string | null;
   due_at: string | null;
   status: string;
 };
 
-type InteractionContact = { id: string; full_name: string; institution_id: string | null };
+type InteractionContact = { id: string; full_name: string };
 
 function AddLinkedFollowup({
   interactionId,
-  fallbackInstitutionId,
+  pinnedContactId,
   onCancel,
   onSaved,
 }: {
   interactionId: string;
-  fallbackInstitutionId?: string | null;
+  pinnedContactId?: string | null;
   onCancel: () => void;
   onSaved: () => void;
 }) {
@@ -51,12 +53,13 @@ function AddLinkedFollowup({
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState<{ title: string; due: string; description: string } | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     getSupabase()
       .from("rms_interaction_contacts")
-      .select("contact_id,rms_contacts(full_name,institution_id)")
+      .select("contact_id,rms_contacts(full_name)")
       .eq("interaction_id", interactionId)
       .then((links) => {
       if (cancelled) return;
@@ -65,9 +68,9 @@ function AddLinkedFollowup({
         return;
       }
       const rows = (links.data ?? []).flatMap((row) => {
-        const person = one(row.rms_contacts as { full_name: string; institution_id: string | null } | { full_name: string; institution_id: string | null }[] | null);
+        const person = one(row.rms_contacts as { full_name: string } | { full_name: string }[] | null);
         const id = row.contact_id as string;
-        return id ? [{ id, full_name: person?.full_name || "Contact", institution_id: person?.institution_id ?? null }] : [];
+        return id ? [{ id, full_name: person?.full_name || "Contact" }] : [];
       });
       setPeople(rows);
       setReady(true);
@@ -83,9 +86,17 @@ function AddLinkedFollowup({
       setError("Title is required.");
       return;
     }
+    const ids = people.map((person) => person.id);
+    if (!pinnedContactId && ids.length === 0) {
+      setError("This interaction has no contact to follow up.");
+      return;
+    }
+    if (!pinnedContactId && ids.length > 1 && !ids.includes(contactId)) {
+      setError("Choose who to follow up with.");
+      return;
+    }
     setSaving(true);
-    const chosen = contactForLinkedFollowup(people.map((person) => person.id), contactId);
-    const person = people.find((item) => item.id === chosen);
+    const chosen = contactForLinkedFollowup(ids, contactId, pinnedContactId);
     const result = await createLinkedFollowup({
       interactionId,
       title,
@@ -93,7 +104,6 @@ function AddLinkedFollowup({
       priority,
       due,
       assignedTo: owner,
-      institutionId: chosen ? (person?.institution_id ?? null) : (fallbackInstitutionId ?? null),
       contactId: chosen,
     });
     setSaving(false);
@@ -101,7 +111,12 @@ function AddLinkedFollowup({
       setError(result.error.message);
       return;
     }
+    const logged = { title: title.trim(), due, description: description.trim() };
+    setTitle("");
+    setDescription("");
+    setSaved(logged.due ? logged : null);
     onSaved();
+    if (!logged.due) onCancel();
   }
 
   if (!ready && !error) return <p className="mt-2 text-xs text-muted">Loading…</p>;
@@ -111,6 +126,13 @@ function AddLinkedFollowup({
       {error ? (
         <div className="md:col-span-2">
           <Notice>{error}</Notice>
+        </div>
+      ) : null}
+      {saved ? (
+        <div className="md:col-span-2">
+          <Notice tone="ok">
+            Follow-up saved. <CalendarLink title={saved.title} date={saved.due} details={saved.description} />
+          </Notice>
         </div>
       ) : null}
       <Field label="Title">
@@ -134,10 +156,10 @@ function AddLinkedFollowup({
           <textarea className={controlClass} rows={2} value={description} onChange={(event) => setDescription(event.target.value)} />
         </Field>
       </div>
-      {people.length > 1 ? (
-        <Field label="Contact">
+      {!pinnedContactId && people.length > 1 ? (
+        <Field label="Follow up with">
           <select className={controlClass} value={people.some((person) => person.id === contactId) ? contactId : ""} onChange={(event) => setContactId(event.target.value)}>
-            <option value="">Institution only</option>
+            <option value="">Select a person</option>
             {people.map((person) => (
               <option key={person.id} value={person.id}>
                 {person.full_name}
@@ -241,7 +263,7 @@ export function ActivityTimeline({
   adding,
   form,
   onEdited,
-  institutionId,
+  contactId,
   withDocuments = false,
 }: {
   items: TimelineItem[];
@@ -250,7 +272,7 @@ export function ActivityTimeline({
   adding?: boolean;
   form?: React.ReactNode;
   onEdited?: () => void;
-  institutionId?: string | null;
+  contactId?: string | null;
   withDocuments?: boolean;
 }) {
   const [type, setType] = useState("");
@@ -272,7 +294,7 @@ export function ActivityTimeline({
     let cancelled = false;
     getSupabase()
       .from("rms_followups")
-      .select("id,interaction_id,title,due_at,status")
+      .select("id,interaction_id,title,description,due_at,status")
       .in("interaction_id", ids)
       .order("due_at")
       .then((result) => {
@@ -349,6 +371,7 @@ export function ActivityTimeline({
                       <span className={dueTextClass(follow.status === "completed" || follow.status === "cancelled" ? "none" : dueTone(follow.due_at))}>
                         {relativeDue(follow.due_at)}
                       </span>{" "}
+                      <CalendarLink title={follow.title} date={follow.due_at} details={follow.description} />{" "}
                       <span className="text-muted">{labelOf(FOLLOWUP_STATUS, follow.status)}</span>
                     </li>
                   ))}
@@ -371,10 +394,9 @@ export function ActivityTimeline({
               {addingFor === item.id ? (
                 <AddLinkedFollowup
                   interactionId={item.id}
-                  fallbackInstitutionId={institutionId}
+                  pinnedContactId={contactId}
                   onCancel={() => setAddingFor(null)}
                   onSaved={() => {
-                    setAddingFor(null);
                     setLinkTick((value) => value + 1);
                     onEdited?.();
                   }}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CalendarLink } from "@/components/CalendarLink";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { InstitutionForm, type InstitutionValues } from "@/components/InstitutionForm";
 import { InteractionForm } from "@/components/InteractionForm";
@@ -71,6 +72,8 @@ function Ficha() {
   const [error, setError] = useState<string | null>(null);
   const [areaError, setAreaError] = useState<string | null>(null);
   const [areaName, setAreaName] = useState("");
+  const [editingAreaId, setEditingAreaId] = useState<string | null>(null);
+  const [areaDraft, setAreaDraft] = useState("");
   const [url, setUrl] = useState("");
   const [watch, setWatch] = useState("si");
   const [findingTitle, setFindingTitle] = useState("");
@@ -78,16 +81,15 @@ function Ficha() {
 
   const load = useCallback(async () => {
     if (!id) return;
-    const [inst, sourceRows, findingRows, contactRows, proposalRows, followupRows, areaRows] = await Promise.all([
+    const [inst, sourceRows, findingRows, contactRows, proposalRows, areaRows] = await Promise.all([
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
       getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship,rms_areas(name)").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
-      getSupabase().from("rms_followups").select("id,title,description,due_at,status").eq("institution_id", id).order("due_at"),
       getSupabase().from("rms_areas").select("id,name").eq("institution_id", id).order("name"),
     ]);
-    const failure = [inst, sourceRows, findingRows, contactRows, proposalRows, followupRows, areaRows].find((item) => item.error);
+    const failure = [inst, sourceRows, findingRows, contactRows, proposalRows, areaRows].find((item) => item.error);
     if (failure?.error) throw new Error(failure.error.message);
     setInstitution(inst.data as Institution | null);
     setSources((sourceRows.data ?? []) as Source[]);
@@ -130,7 +132,17 @@ function Ficha() {
       }
     }
     setInteractions(interactionData);
-    setFollowups((followupRows.data ?? []) as Followup[]);
+    let followupData: Followup[] = [];
+    if (personIds.length > 0) {
+      const followupRows = await getSupabase()
+        .from("rms_followups")
+        .select("id,title,description,due_at,status")
+        .in("contact_id", personIds)
+        .order("due_at");
+      if (followupRows.error) throw new Error(followupRows.error.message);
+      followupData = (followupRows.data ?? []) as Followup[];
+    }
+    setFollowups(followupData);
     setAreas((areaRows.data ?? []) as Area[]);
   }, [id]);
 
@@ -151,6 +163,29 @@ function Ficha() {
     }
     setAreaName("");
     setAddingArea(false);
+    await load();
+  }
+
+  function startEditArea(area: Area) {
+    setAreaError(null);
+    setAddingArea(false);
+    setEditingAreaId(area.id);
+    setAreaDraft(area.name);
+  }
+
+  async function saveArea(area: Area) {
+    const next = areaDraft.trim();
+    setAreaError(null);
+    if (!next || next === area.name) {
+      setEditingAreaId(null);
+      return;
+    }
+    const result = await getSupabase().from("rms_areas").update({ name: next }).eq("id", area.id);
+    if (result.error) {
+      setAreaError(result.error.code === "23505" ? "That area already exists." : result.error.message);
+      return;
+    }
+    setEditingAreaId(null);
     await load();
   }
 
@@ -298,7 +333,10 @@ function Ficha() {
             <button
               type="button"
               className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy"
-              onClick={() => setAddingArea((open) => !open)}
+              onClick={() => {
+                setEditingAreaId(null);
+                setAddingArea((open) => !open);
+              }}
             >
               Add area
             </button>
@@ -309,12 +347,42 @@ function Ficha() {
         <ul className="text-sm">
           {areas.map((area) => (
             <li key={area.id} className="flex items-center justify-between gap-3 py-1">
-              <span>{area.name}</span>
-              {canWrite ? (
-                <button type="button" className="shrink-0 text-xs text-danger" onClick={() => removeArea(area.id)}>
-                  Remove
-                </button>
-              ) : null}
+              {editingAreaId === area.id ? (
+                <form
+                  className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void saveArea(area);
+                  }}
+                >
+                  <input
+                    className={`${controlClass} max-w-sm`}
+                    value={areaDraft}
+                    autoFocus
+                    aria-label="Area name"
+                    onChange={(event) => setAreaDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") setEditingAreaId(null);
+                    }}
+                  />
+                  <Button type="submit">Save</Button>
+                  <Button variant="ghost" onClick={() => setEditingAreaId(null)}>Cancel</Button>
+                </form>
+              ) : (
+                <>
+                  <span>{area.name}</span>
+                  {canWrite ? (
+                    <span className="flex shrink-0 gap-3">
+                      <button type="button" className="text-xs text-cyan" onClick={() => startEditArea(area)}>
+                        Edit
+                      </button>
+                      <button type="button" className="shrink-0 text-xs text-danger" onClick={() => removeArea(area.id)}>
+                        Remove
+                      </button>
+                    </span>
+                  ) : null}
+                </>
+              )}
             </li>
           ))}
         </ul>
@@ -386,15 +454,13 @@ function Ficha() {
           <div className="space-y-8">
             <ActivityTimeline
               items={interactions}
-              institutionId={id}
               canWrite={canWrite}
               onAdd={() => setAddingInteraction((open) => !open)}
               adding={addingInteraction}
               form={
                 <InteractionForm
-                  institutionId={id}
-                  onSaved={() => {
-                    setAddingInteraction(false);
+                  onSaved={(keepOpen) => {
+                    if (!keepOpen) setAddingInteraction(false);
                     load();
                   }}
                 />
@@ -426,6 +492,7 @@ function Ficha() {
                       <div className="flex flex-wrap gap-x-2">
                         <span className="text-ink">{item.title}</span>
                         <span className={dueTextClass(item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
+                        <CalendarLink title={item.title} date={item.due_at} details={item.description} />
                         <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
                       </div>
                       {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-muted">{item.description}</p> : null}
@@ -437,10 +504,7 @@ function Ficha() {
                 <div className="mt-3">
                   <FollowupForm
                     institutionId={id}
-                    onSaved={() => {
-                      setAddingFollowup(false);
-                      load();
-                    }}
+                    onSaved={() => load()}
                     onCancel={() => setAddingFollowup(false)}
                   />
                 </div>

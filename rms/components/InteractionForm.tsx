@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { CalendarLink } from "@/components/CalendarLink";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { ContactChecks, UserSelect } from "@/components/pickers";
 import { useSession } from "@/components/session";
@@ -9,16 +10,16 @@ import { INTERACTION_TYPES, PRIORITIES } from "@/lib/options";
 import { todayKey } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
-type Contact = { id: string; full_name: string; email: string | null; institution_id: string | null };
+type Contact = { id: string; full_name: string; email: string | null };
 
 export function InteractionForm({
-  institutionId,
   contactId,
   onSaved,
+  onLogged,
 }: {
-  institutionId?: string | null;
   contactId?: string | null;
-  onSaved?: () => void;
+  onSaved?: (keepOpen?: boolean) => void;
+  onLogged?: () => void;
 }) {
   const { user } = useSession();
   const [type, setType] = useState("email_sent");
@@ -35,11 +36,12 @@ export function InteractionForm({
   const [nextContact, setNextContact] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
+  const [calendar, setCalendar] = useState<{ title: string; due: string; description: string } | null>(null);
 
   useEffect(() => {
     getSupabase()
       .from("rms_contacts")
-      .select("id,full_name,email,institution_id")
+      .select("id,full_name,email")
       .order("full_name")
       .then(({ data }) => setContacts((data ?? []) as Contact[]));
   }, []);
@@ -50,6 +52,17 @@ export function InteractionForm({
     if (!title.trim()) {
       setError("Title is required.");
       return;
+    }
+    const stepTitle = nextTitle.trim();
+    if (stepTitle && !contactId) {
+      if (selected.length === 0) {
+        setError("Select a contact before adding a follow-up.");
+        return;
+      }
+      if (selected.length > 1 && !selected.includes(nextContact)) {
+        setError("Choose who to follow up with.");
+        return;
+      }
     }
     const created = await getSupabase()
       .from("rms_interactions")
@@ -74,10 +87,8 @@ export function InteractionForm({
         return;
       }
     }
-    const stepTitle = nextTitle.trim();
     if (stepTitle) {
-      const followContactId = contactForLinkedFollowup(selected, nextContact);
-      const person = contacts.find((contact) => contact.id === followContactId);
+      const followContactId = contactForLinkedFollowup(selected, nextContact, contactId);
       const follow = await createLinkedFollowup({
         interactionId: created.data.id,
         title: stepTitle,
@@ -85,7 +96,6 @@ export function InteractionForm({
         priority: nextPriority,
         due: nextDue,
         assignedTo: nextOwner,
-        institutionId: (followContactId ? person?.institution_id : institutionId) || null,
         contactId: followContactId,
       });
       if (follow.error) {
@@ -97,6 +107,7 @@ export function InteractionForm({
         return;
       }
     }
+    const loggedCalendar = stepTitle && nextDue ? { title: stepTitle, due: nextDue, description: nextDescription.trim() } : null;
     setTitle("");
     setDescription("");
     setNextTitle("");
@@ -104,8 +115,10 @@ export function InteractionForm({
     setNextPriority("medium");
     setNextDescription("");
     setNextContact("");
+    setCalendar(loggedCalendar);
     setOk(true);
-    onSaved?.();
+    onSaved?.(Boolean(loggedCalendar));
+    if (!loggedCalendar) onLogged?.();
   }
 
   return (
@@ -117,7 +130,20 @@ export function InteractionForm({
       ) : null}
       {ok ? (
         <div className="md:col-span-2">
-          <Notice tone="ok">Interaction logged.</Notice>
+          <Notice tone="ok">
+            Interaction logged.
+            {calendar ? (
+              <>
+                {" "}
+                <CalendarLink title={calendar.title} date={calendar.due} details={calendar.description} />
+              </>
+            ) : null}
+          </Notice>
+          {calendar && onLogged ? (
+            <div className="mt-2">
+              <Button variant="ghost" onClick={onLogged}>Continue</Button>
+            </div>
+          ) : null}
         </div>
       ) : null}
       <Field label="Type">
@@ -170,10 +196,10 @@ export function InteractionForm({
             <textarea className={controlClass} rows={2} value={nextDescription} onChange={(event) => setNextDescription(event.target.value)} />
           </Field>
         </div>
-        {selected.length > 1 ? (
-          <Field label="Contact">
+        {!contactId && selected.length > 1 ? (
+          <Field label="Follow up with">
             <select className={controlClass} value={selected.includes(nextContact) ? nextContact : ""} onChange={(event) => setNextContact(event.target.value)}>
-              <option value="">Institution only</option>
+              <option value="">Select a person</option>
               {selected.map((id) => {
                 const person = contacts.find((contact) => contact.id === id);
                 return (

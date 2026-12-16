@@ -81,7 +81,7 @@ Los deltas de esquema están en `migrations/`. La copia local del esquema (`supa
 
 | Tabla | Para qué |
 | --- | --- |
-| `rms_institutions` | Organizaciones. `status`: `active`, `paused`, `archived`. Padre de contactos, propuestas, interacciones, seguimientos, áreas, fuentes, hallazgos, documentos y etiquetas. |
+| `rms_institutions` | Organizaciones. `status`: `active`, `paused`, `archived`. Padre de contactos, propuestas, interacciones, áreas, fuentes, hallazgos, documentos y etiquetas. |
 | `rms_contacts` | Personas. `institution_id` opcional. Se guardan `first_name` y `last_name`. `full_name` la genera la base. |
 | `rms_interactions` | Actividad (mail, reunión, llamada, etc.). La institución sale de las personas vinculadas. |
 | `rms_interaction_contacts` | N:N interacción–contacto. |
@@ -89,7 +89,7 @@ Los deltas de esquema están en `migrations/`. La copia local del esquema (`supa
 | `rms_proposal_contacts` | N:N propuesta–contacto. |
 | `rms_services` | Catálogo de servicios. Solo `name`, único. |
 | `rms_proposal_services` | N:N propuesta–servicio. El texto `rms_proposals.services` queda y el CRM no lo escribe. |
-| `rms_followups` | Tareas. Cuelgan de institución, contacto o propuesta, y pueden originarse en una interacción (`interaction_id`, opcional). `status`: `pending`, `in_progress`, `completed`, `cancelled`. |
+| `rms_followups` | Tareas de una persona, o de una propuesta. Pueden originarse en una interacción (`interaction_id`, opcional). No tienen institución. `status`: `pending`, `in_progress`, `completed`, `cancelled`. |
 | `rms_areas` | Áreas de una institución. Nombre único por institución (error `23505`). Un contacto puede apuntar a una, con `rms_contacts.area_id`, y tiene que ser de su misma institución. Si el área tiene contactos, no se borra. |
 | `rms_rfp_sources` | URL a vigilar (`watch_status`: `si`, `otro`, `no`). También lee `monitor_status`, `keywords`, `appeared_between`, `page_date`. El CRM no las escribe. |
 | `rms_rfp_findings` | Hallazgos. `source_id` opcional hacia `rms_rfp_sources`. |

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CalendarLink } from "@/components/CalendarLink";
 import { ActivityTimeline } from "@/components/ActivityTimeline";
 import { ContactForm, type ContactValues } from "@/components/ContactForm";
 import { DocumentsSection } from "@/components/DocumentsSection";
@@ -439,16 +440,15 @@ function Ficha() {
           <div className="space-y-8">
             <ActivityTimeline
               items={interactions}
-              institutionId={contact.institution_id}
+              contactId={id}
               canWrite={canWrite}
               onAdd={() => setAddingInteraction((open) => !open)}
               adding={addingInteraction}
               form={
                 <InteractionForm
-                  institutionId={contact.institution_id}
                   contactId={id}
-                  onSaved={() => {
-                    setAddingInteraction(false);
+                  onSaved={(keepOpen) => {
+                    if (!keepOpen) setAddingInteraction(false);
                     load();
                   }}
                 />
@@ -481,6 +481,7 @@ function Ficha() {
                       <div className="flex flex-wrap gap-x-2">
                         <span className="text-ink">{item.title}</span>
                         <span className={dueTextClass(item.status === "completed" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
+                        <CalendarLink title={item.title} date={item.due_at} details={item.description} />
                         <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
                       </div>
                       {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-muted">{item.description}</p> : null}
@@ -492,11 +493,7 @@ function Ficha() {
                 <div className="mt-3">
                   <FollowupForm
                     contactId={id}
-                    institutionId={contact.institution_id}
-                    onSaved={() => {
-                      setAddingFollowup(false);
-                      load();
-                    }}
+                    onSaved={() => load()}
                     onCancel={() => setAddingFollowup(false)}
                   />
                 </div>

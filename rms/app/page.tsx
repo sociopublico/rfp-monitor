@@ -29,7 +29,7 @@ type Proposal = {
   owner_user_id: string | null;
 };
 const LINK_SELECT =
-  "id,title,description,due_at,status,assigned_to,contact_id,institution_id,proposal_id,rms_contacts(full_name),rms_institutions(name),rms_proposals(title)";
+  "id,title,description,due_at,status,assigned_to,contact_id,proposal_id,rms_contacts(full_name),rms_proposals(title)";
 
 function currentYearRange() {
   const year = todayKey().slice(0, 4);

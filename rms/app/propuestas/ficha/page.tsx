@@ -329,10 +329,7 @@ function Ficha() {
             <FollowupForm
               proposalId={id}
               institutionId={proposal.institution_id}
-              onSaved={() => {
-                setAddingFollowup(false);
-                load();
-              }}
+              onSaved={() => load()}
               onCancel={() => setAddingFollowup(false)}
             />
           </div>
