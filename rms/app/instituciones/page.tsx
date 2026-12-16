@@ -6,7 +6,7 @@ import { useSession } from "@/components/session";
 import { InstitutionChip } from "@/components/status";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
 import { INSTITUTION_STATUS } from "@/lib/options";
-import { likeTerm, memberLabel } from "@/lib/format";
+import { likeTerm, memberLabel, memberName } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -61,7 +61,7 @@ export default function InstitutionsPage() {
         </select>
         <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
           <option value="">Owner</option>
-          {members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
+          {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
         </select>
       </div>
       {rows.length === 0 ? <Empty>No institutions match that filter.</Empty> : null}

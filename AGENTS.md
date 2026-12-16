@@ -102,7 +102,7 @@ Los deltas de esquema están en `migrations/`. La copia local del esquema (`supa
 Permisos, en `rms/components/session.tsx` y `rms/app/accesos/page.tsx`:
 
 - `current_module_access({ p_module: "rms" })` devuelve `read`, `write` o null. Sin `read`/`write` la app manda a `/sin-acceso/`. Si `profiles.app_role` es `admin`, la función devuelve `write` aunque no haya fila en `module_grants`. Por eso `/accesos/` no le deja cargar un grant.
-- `rms_members()` devuelve `{ id, email }[]` de `profiles`, solo si hay sesión y acceso al módulo. Alimenta los selectores de dueño.
+- `rms_members()` devuelve `{ id, email, display_name }[]`. `display_name` es el nombre corto de la persona de SMS vinculada con `profiles.person_id`. Sin vínculo, o si esa persona está borrada, viene null. Solo corre si hay sesión y acceso al módulo. Alimenta los selectores de dueño. La UI muestra el nombre corto y, si no hay, el email. En `/accesos/` sigue el email de la cuenta.
 
 El monitoreo de los lunes sigue leyendo el Google Sheet, no Supabase. En `rms_institutions` y `rms_rfp_sources` hay datos de RFPs cargados de antemano para cuando el sistema se migre a esta app. Cambiar esas filas no cambia lo que el scraper vigila. El CRM lee `monitor_status`, `keywords`, `appeared_between` y `page_date` en `rms_rfp_sources` y no las escribe.
 

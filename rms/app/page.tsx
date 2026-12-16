@@ -6,10 +6,10 @@ import { useSession } from "@/components/session";
 import { RelationshipChip } from "@/components/status";
 import { Chip, Empty, Notice } from "@/components/ui";
 import { engagementOf, type Engagement } from "@/lib/engagement";
-import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
+import { addDaysKey, dateKey, deadlinePhrase, deadlineWindow, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { openFollowupContactIds } from "@/lib/followups";
 import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
-import { followupTarget, type FollowupLink } from "@/lib/records";
+import { followupTarget, one, type FollowupLink } from "@/lib/records";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { getSupabase } from "@/lib/supabase";
 
@@ -28,6 +28,55 @@ type Proposal = {
   presentamos: string | null;
   owner_user_id: string | null;
 };
+type DeadlineProposal = {
+  id: string;
+  title: string;
+  submission_deadline: string | null;
+  questions_deadline: string | null;
+  owner_user_id: string | null;
+  rms_institutions: { name: string } | { name: string }[] | null;
+};
+type DeadlineAlert = {
+  key: string;
+  proposalId: string;
+  title: string;
+  institution: string | null;
+  owner_user_id: string | null;
+  kind: "submission" | "questions";
+  date: string;
+};
+
+function deadlineAlerts(rows: DeadlineProposal[], today: string) {
+  const { from, to } = deadlineWindow(today);
+  const alerts: DeadlineAlert[] = [];
+  for (const row of rows) {
+    const institution = one(row.rms_institutions)?.name ?? null;
+    const dates = [
+      ["submission", row.submission_deadline],
+      ["questions", row.questions_deadline],
+    ] as const;
+    for (const [kind, value] of dates) {
+      if (!value) continue;
+      const date = dateKey(value);
+      if (date < from || date > to) continue;
+      alerts.push({
+        key: `${row.id}-${kind}`,
+        proposalId: row.id,
+        title: row.title,
+        institution,
+        owner_user_id: row.owner_user_id,
+        kind,
+        date,
+      });
+    }
+  }
+  alerts.sort((left, right) => {
+    if (left.date !== right.date) return left.date < right.date ? -1 : 1;
+    if (left.kind !== right.kind) return left.kind === "submission" ? -1 : 1;
+    return left.title.localeCompare(right.title);
+  });
+  return alerts;
+}
 const LINK_SELECT =
   "id,title,description,due_at,status,assigned_to,contact_id,proposal_id,rms_contacts(full_name),rms_proposals(title)";
 
@@ -67,6 +116,42 @@ function Stat({
   );
 }
 
+function ImportantDates({ rows }: { rows: DeadlineAlert[] }) {
+  const { members } = useSession();
+  if (rows.length === 0) return null;
+  const today = todayKey();
+  const past = rows.some((row) => row.date < today);
+  return (
+    <section className={`mb-8 rounded-xl border bg-paper p-4 ${past ? "border-danger" : "border-orange"}`}>
+      <h2 className={`text-sm font-medium ${past ? "text-danger" : "text-ink"}`}>
+        Important dates
+        <span className="ml-2">{rows.length}</span>
+      </h2>
+      <p className="mb-3 mt-1 text-xs text-muted">Submission and questions deadlines, from 10 days before close through 5 days after.</p>
+      <ul className="grid items-start gap-1 md:grid-cols-2">
+        {rows.map((row) => {
+          const tone = dueTone(row.date, today);
+          return (
+            <li key={row.key}>
+              <Link href={`/propuestas/ficha/?id=${row.proposalId}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
+                <span className="block text-sm text-ink">{row.title}</span>
+                <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs">
+                  <span className="text-muted">{row.kind === "submission" ? "Submission deadline" : "Questions deadline"}</span>
+                  <span className={dueTextClass(tone)}>
+                    {deadlinePhrase(row.date, today)} · {formatDate(row.date)}
+                  </span>
+                  {row.institution ? <span className="text-muted">{row.institution}</span> : null}
+                  {row.owner_user_id ? <span className="text-muted">{memberLabel(members, row.owner_user_id)}</span> : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
 function Queue({
   title,
   rows,
@@ -102,10 +187,10 @@ function Queue({
               <Link href={target?.href ?? href} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
                 <span className="block text-sm text-ink">{row.title}</span>
                 {row.description ? <span className="mt-0.5 block whitespace-pre-wrap text-xs text-muted">{row.description}</span> : null}
-                <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs">
+                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
                   <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
                   {target ? <span className="text-cyan">{target.label}</span> : null}
-                  {row.assigned_to ? <span className="text-muted">{memberLabel(members, row.assigned_to)}</span> : null}
+                  {row.assigned_to ? <Chip tone="orange">{memberLabel(members, row.assigned_to)}</Chip> : null}
                 </span>
               </Link>
             </li>
@@ -124,6 +209,7 @@ export default function DashboardPage() {
   const [upcoming, setUpcoming] = useState<Followup[]>([]);
   const [stale, setStale] = useState<Contact[]>([]);
   const [actions, setActions] = useState<Proposal[]>([]);
+  const [alerts, setAlerts] = useState<DeadlineAlert[]>([]);
   const [openCount, setOpenCount] = useState(0);
   const [won, setWon] = useState(0);
   const [lost, setLost] = useState(0);
@@ -136,6 +222,7 @@ export default function DashboardPage() {
     const today = todayKey();
     const weekKey = addDaysKey(today, 7);
     const year = currentYearRange();
+    const deadlines = deadlineWindow(today);
 
     Promise.all([
       supabase
@@ -157,8 +244,15 @@ export default function DashboardPage() {
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "cancelled").gte("proposal_date", year.from).lte("proposal_date", year.to),
-    ]).then(async ([followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount]) => {
-      const failure = [followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount].find((item) => item.error);
+      supabase
+        .from("rms_proposals")
+        .select("id,title,submission_deadline,questions_deadline,owner_user_id,rms_institutions(name)")
+        .in("proposal_status", [...OPEN_PROPOSAL_STATUSES])
+        .or(
+          `and(submission_deadline.gte.${deadlines.from},submission_deadline.lte.${deadlines.to}),and(questions_deadline.gte.${deadlines.from},questions_deadline.lte.${deadlines.to})`,
+        ),
+    ]).then(async ([followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount, deadlineRows]) => {
+      const failure = [followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount, deadlineRows].find((item) => item.error);
       if (failure?.error) {
         setError(failure.error.message);
         return;
@@ -206,6 +300,7 @@ export default function DashboardPage() {
       setStale(stalePeople);
       setWithoutInteractions(people.filter((person) => interactionDates[person.id] == null).length);
       setActions((proposals.data ?? []) as Proposal[]);
+      setAlerts(deadlineAlerts((deadlineRows.data ?? []) as DeadlineProposal[], today));
       setOpenCount(openProposals.count ?? 0);
       setWon(wonCount.count ?? 0);
       setLost(lostCount.count ?? 0);
@@ -239,6 +334,7 @@ export default function DashboardPage() {
         </p>
       </header>
       {error ? <Notice>{error}</Notice> : null}
+      <ImportantDates rows={alerts} />
       <h2 className="text-lg font-medium text-ink">Today</h2>
       <p className="mb-4 mt-1 text-sm text-muted">Follow-ups due now, proposals still to submit, and cold relationships without a follow-up.</p>
       <div className="grid items-start gap-4 lg:grid-cols-3">

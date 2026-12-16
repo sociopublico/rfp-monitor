@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/session";
+import { memberName } from "@/lib/format";
 import { countryLabel, resolveCountry, searchCountries } from "@/lib/countries";
 import { controlClass } from "@/components/ui";
 
@@ -22,7 +23,7 @@ export function UserSelect({
         <option value="">Unassigned</option>
         {members.map((member) => (
           <option key={member.id} value={member.id}>
-            {member.email ?? member.id}
+            {memberName(member)}
           </option>
         ))}
       </select>

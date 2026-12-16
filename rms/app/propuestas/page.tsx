@@ -7,7 +7,7 @@ import { useSession } from "@/components/session";
 import { ProposalChip } from "@/components/status";
 import { Empty, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
 import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES, PROPOSAL_STATUS, SUBMITTED, labelOf } from "@/lib/options";
-import { formatDate, memberLabel, money } from "@/lib/format";
+import { formatDate, memberLabel, memberName, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -100,7 +100,7 @@ function ProposalsPage() {
         </select>
         <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
           <option value="">Owner</option>
-          {members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
+          {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
         </select>
         <Field label="Proposal date from">
           <input className={controlClass} type="date" value={from} onChange={(event) => { setPage(0); setFrom(event.target.value); }} />

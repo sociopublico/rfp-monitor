@@ -117,7 +117,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </nav>
         <div className="shrink-0 border-t border-line px-4 py-3 md:mt-auto">
           <p className="truncate text-xs text-muted">
-            {session.email}
+            {session.members.find((member) => member.id === session.user?.id)?.display_name || session.email}
             {session.access === "read" ? " · read-only" : ""}
           </p>
           <button type="button" className="mt-1 text-xs text-cyan" onClick={() => session.signOut()}>

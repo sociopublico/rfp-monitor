@@ -8,7 +8,7 @@ import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui"
 import { CountrySelect } from "@/components/pickers";
 import { countryStoredValues } from "@/lib/countries";
 import { LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
-import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, relativeDue } from "@/lib/format";
+import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, memberName, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { getSupabase } from "@/lib/supabase";
 
@@ -285,7 +285,7 @@ function ContactsPage() {
         </select>
         <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
           <option value="">Owner</option>
-          {members.map((member) => <option key={member.id} value={member.id}>{member.email}</option>)}
+          {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
         </select>
         <select className={controlClass} value={interactions} onChange={(event) => { setPage(0); setInteractions(event.target.value); }}>
           <option value="">Interactions</option>

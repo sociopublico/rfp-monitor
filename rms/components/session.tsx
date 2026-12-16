@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState } from 
 import type { User } from "@supabase/supabase-js";
 import { getSupabase } from "@/lib/supabase";
 
-export type Member = { id: string; email: string | null };
+export type Member = { id: string; email: string | null; display_name: string | null };
 export type Access = "read" | "write" | null;
 
 type SessionValue = {

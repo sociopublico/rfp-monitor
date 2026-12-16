@@ -24,6 +24,19 @@ export function googleCalendarUrl(title: string, isoDate: string, details?: stri
   return `https://calendar.google.com/calendar/render?${params}`;
 }
 
+export function deadlineWindow(today = todayKey(), before = 10, after = 5) {
+  return { from: addDaysKey(today, -after), to: addDaysKey(today, before) };
+}
+
+export function deadlinePhrase(value: string, today = todayKey()) {
+  const days = Math.round((Date.parse(`${dateKey(value)}T12:00:00Z`) - Date.parse(`${today}T12:00:00Z`)) / 86400000);
+  if (days === 0) return "Today";
+  if (days === 1) return "Tomorrow";
+  if (days === -1) return "Closed yesterday";
+  if (days < 0) return `Closed ${-days} days ago`;
+  return `In ${days} days`;
+}
+
 export function addDaysKey(from: string, days: number) {
   const [year, month, day] = from.split("-").map(Number);
   const date = new Date(Date.UTC(year, month - 1, day));
@@ -72,9 +85,13 @@ export function plusDays(iso: string | null, days: number) {
   return base.toISOString();
 }
 
-export function memberLabel(members: { id: string; email: string | null }[], id: string | null | undefined) {
+export function memberName(member: { email: string | null; display_name?: string | null } | null | undefined) {
+  return member?.display_name || member?.email || "someone on the team";
+}
+
+export function memberLabel(members: { id: string; email: string | null; display_name?: string | null }[], id: string | null | undefined) {
   if (!id) return "—";
-  return members.find((member) => member.id === id)?.email ?? "someone on the team";
+  return memberName(members.find((member) => member.id === id));
 }
 
 export function money(amount: number | string | null | undefined, currency: string | null | undefined) {
