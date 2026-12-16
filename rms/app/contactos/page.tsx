@@ -5,6 +5,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
 import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { CountrySelect } from "@/components/pickers";
+import { countryStoredValues } from "@/lib/countries";
 import { LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
@@ -14,7 +16,6 @@ type Row = {
   id: string;
   full_name: string;
   email: string | null;
-  country: string | null;
   relationship: string | null;
   contact_owner_user_id: string | null;
   institution_id: string | null;
@@ -111,7 +112,6 @@ function ContactsPage() {
   const [relationship, setRelationship] = useState("");
   const [language, setLanguage] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [countries, setCountries] = useState<string[]>([]);
   const [tags, setTags] = useState<{ id: string; name: string }[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [nextDue, setNextDue] = useState<Record<string, string | null>>({});
@@ -121,9 +121,6 @@ function ContactsPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    getSupabase().from("rms_contacts").select("country").not("country", "is", null).then(({ data }) => {
-      setCountries(Array.from(new Set((data ?? []).map((row) => row.country as string))).sort());
-    });
     getSupabase().from("rms_tags").select("id,name").order("name").then(({ data }) => {
       setTags((data ?? []) as { id: string; name: string }[]);
     });
@@ -176,7 +173,7 @@ function ContactsPage() {
         if (cancelled) return;
         institutionIds = (found.data ?? []).map((row) => row.id as string);
       }
-      const columns = "id,full_name,email,country,relationship,contact_owner_user_id,institution_id,rms_institutions(name)";
+      const columns = "id,full_name,email,relationship,contact_owner_user_id,institution_id,rms_institutions(name)";
       const searchParts = term
         ? [`full_name.ilike.%${term}%`, `email.ilike.%${term}%`, ...(institutionIds.length ? [`institution_id.in.(${institutionIds.join(",")})`] : [])]
         : [];
@@ -186,7 +183,7 @@ function ContactsPage() {
         for (let from = 0; ; from += ID_PAGE) {
           let idQuery = getSupabase().from("rms_contacts").select("id").order("full_name");
           if (allowed) idQuery = idQuery.in("id", allowed);
-          if (country) idQuery = idQuery.eq("country", country);
+          if (country) idQuery = idQuery.in("country", countryStoredValues(country));
           if (language) idQuery = idQuery.eq("idioma", language);
           if (owner) idQuery = idQuery.eq("contact_owner_user_id", owner);
           if (relationship) idQuery = idQuery.eq("relationship", relationship);
@@ -235,7 +232,7 @@ function ContactsPage() {
 
       let query = getSupabase().from("rms_contacts").select(columns, { count: "exact" }).order("full_name");
       if (allowed) query = query.in("id", allowed);
-      if (country) query = query.eq("country", country);
+      if (country) query = query.in("country", countryStoredValues(country));
       if (language) query = query.eq("idioma", language);
       if (owner) query = query.eq("contact_owner_user_id", owner);
       if (relationship) query = query.eq("relationship", relationship);
@@ -276,10 +273,7 @@ function ContactsPage() {
       {error ? <Notice>{error}</Notice> : null}
       <div className="mb-4 grid gap-2 md:grid-cols-3 xl:grid-cols-4">
         <input className={controlClass} placeholder="Name, email, or institution" value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
-        <select className={controlClass} value={country} onChange={(event) => { setPage(0); setCountry(event.target.value); }}>
-          <option value="">Country</option>
-          {countries.map((item) => <option key={item} value={item}>{item}</option>)}
-        </select>
+        <CountrySelect value={country} onChange={(code) => { setPage(0); setCountry(code); }} />
         <select className={controlClass} value={language} onChange={(event) => { setPage(0); setLanguage(event.target.value); }}>
           <option value="">Language</option>
           {LANGUAGE.map(([key, label]) => <option key={key} value={key}>{label}</option>)}

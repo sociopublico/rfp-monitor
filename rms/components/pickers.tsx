@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/session";
+import { countryLabel, resolveCountry, searchCountries } from "@/lib/countries";
 import { controlClass } from "@/components/ui";
 
 export function UserSelect({
@@ -111,6 +112,127 @@ export function ServiceChecks({
           </label>
         ))}
       </div>
+    </div>
+  );
+}
+
+export function CountrySelect({
+  value,
+  onChange,
+  placeholder = "Country",
+}: {
+  value: string;
+  onChange: (code: string) => void;
+  placeholder?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const matches = useMemo(() => searchCountries(open ? query : ""), [open, query]);
+
+  useEffect(() => {
+    if (!open) return;
+    rootRef.current?.querySelector("[data-active='true']")?.scrollIntoView({ block: "nearest" });
+  }, [open, active, query]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointer(event: MouseEvent) {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  function choose(code: string) {
+    onChange(code);
+    setQuery(countryLabel(code));
+    setOpen(false);
+  }
+
+  function openList(label: string) {
+    setQuery(label);
+    setOpen(true);
+    const index = searchCountries(label).findIndex((country) => country.code === resolveCountry(value));
+    setActive(index >= 0 ? index : 0);
+  }
+
+  return (
+    <div className="relative" ref={rootRef}>
+      <input
+        className={controlClass}
+        role="combobox"
+        aria-expanded={open}
+        aria-autocomplete="list"
+        aria-label={placeholder}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={placeholder}
+        value={open ? query : countryLabel(value)}
+        onChange={(event) => {
+          setQuery(event.target.value);
+          setActive(0);
+          setOpen(true);
+          if (!event.target.value.trim()) onChange("");
+        }}
+        onFocus={(event) => {
+          const input = event.currentTarget;
+          openList(countryLabel(value));
+          requestAnimationFrame(() => input.select());
+        }}
+        onBlur={() => {
+          const resolved = resolveCountry(query);
+          if (!query.trim()) onChange("");
+          else if (resolved) onChange(resolved);
+          setOpen(false);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setOpen(true);
+            setActive((index) => Math.min(index + 1, Math.max(matches.length - 1, 0)));
+          } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+            setActive((index) => Math.max(index - 1, 0));
+          } else if (event.key === "Enter" && open) {
+            event.preventDefault();
+            const pick = matches[active];
+            if (pick) choose(pick.code);
+          } else if (event.key === "Escape") {
+            setQuery(countryLabel(value));
+            setOpen(false);
+          }
+        }}
+      />
+      {open ? (
+        <div role="listbox" className="absolute z-20 mt-1 max-h-52 w-full min-w-56 overflow-auto rounded-lg border border-line bg-paper py-1 shadow-sm">
+          {matches.length === 0 ? <p className="px-3 py-2 text-sm text-muted">No countries.</p> : null}
+          {matches.map((country, index) => (
+            <button
+              key={country.code}
+              type="button"
+              role="option"
+              aria-selected={country.code === resolveCountry(value)}
+              data-active={index === active ? "true" : undefined}
+              className={`block w-full px-3 py-1.5 text-left text-sm text-ink hover:bg-canvas ${index === active ? "bg-canvas" : ""}`}
+              onMouseDown={(event) => event.preventDefault()}
+              onMouseEnter={() => setActive(index)}
+              onClick={() => choose(country.code)}
+            >
+              {country.en}
+            </button>
+          ))}
+        </div>
+      ) : null}
     </div>
   );
 }

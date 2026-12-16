@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
-import { UserSelect } from "@/components/pickers";
+import { CountrySelect, UserSelect } from "@/components/pickers";
+import { resolveCountry } from "@/lib/countries";
 import { LANGUAGE, RELATIONSHIP } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
@@ -53,7 +54,10 @@ export const emptyContact: ContactValues = {
 
 export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onSaved?: () => void }) {
   const router = useRouter();
-  const [values, setValues] = useState<ContactValues>(initial ?? emptyContact);
+  const [values, setValues] = useState<ContactValues>(() => {
+    const base = initial ?? emptyContact;
+    return { ...base, country: resolveCountry(base.country) ?? base.country };
+  });
   const [institutions, setInstitutions] = useState<Institution[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [newArea, setNewArea] = useState("");
@@ -145,6 +149,10 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       setError("Name is required.");
       return;
     }
+    if (values.country.trim() && !resolveCountry(values.country)) {
+      setError("Choose a country from the list.");
+      return;
+    }
     setSaving(true);
     let areaId: string | null;
     try {
@@ -165,7 +173,7 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       job_title: values.job_title.trim() || null,
       linkedin_url: values.no_linkedin ? null : values.linkedin_url.trim() || null,
       no_linkedin: values.no_linkedin,
-      country: values.country.trim() || null,
+      country: resolveCountry(values.country),
       city: values.city.trim() || null,
       idioma: values.idioma.trim() || null,
       institution_id: values.institution_id || null,
@@ -219,9 +227,10 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       <Field label="City">
         <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
       </Field>
-      <Field label="Country">
-        <input className={controlClass} value={values.country} onChange={(event) => set("country", event.target.value)} />
-      </Field>
+      <div className="block text-sm">
+        <span className="mb-1 block text-muted">Country</span>
+        <CountrySelect value={values.country} onChange={(code) => set("country", code)} placeholder="Search country" />
+      </div>
       <Field label="Language">
         <select className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)}>
           <option value="">—</option>

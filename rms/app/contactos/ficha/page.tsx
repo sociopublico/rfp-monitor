@@ -12,6 +12,7 @@ import { TagsSection } from "@/components/TagsSection";
 import { useSession } from "@/components/session";
 import { ProposalChip, RelationshipChip } from "@/components/status";
 import { Button, Empty, Notice, Tabs, controlClass } from "@/components/ui";
+import { countryLabel } from "@/lib/countries";
 import { engagementOf } from "@/lib/engagement";
 import { FOLLOWUP_STATUS, LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
@@ -348,7 +349,7 @@ function Ficha() {
             </div>
             <div>
               <dt className="text-xs text-muted">Country</dt>
-              <dd className="text-ink">{contact.country || "—"}</dd>
+              <dd className="text-ink">{countryLabel(contact.country) || "—"}</dd>
             </div>
             <div>
               <dt className="text-xs text-muted">Language</dt>
