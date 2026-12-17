@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 :root {
+  /* Nombres anteriores. Siguen hasta que ninguna clase los use. */
   --ink: #16222f;
   --navy: #26394e;
   --muted: #556b80;
@@ -12,6 +13,103 @@
   --line: #dfe4ea;
   --paper: #ffffff;
   --danger: #c93434;
+
+  /* Oficial: neutros */
+  --blanco: #ffffff;
+  --gris-claro: #f0f0f0;
+  --casi-negro: #202020;
+  --gris-oscuro: #9a9a9a;
+
+  /* Oficial: acentos */
+  --verde-frio: #68e299;
+  --azul: #208fff;
+  --amarillo: #ffff00;
+  --naranja: #ff753a;
+  --rosa: #ff75bc;
+  --violeta: #8a5bff;
+  --verde-calido: #83db54;
+  --verde-frio-claro: #bef6d4;
+  --azul-claro: #abe2ff;
+  --amarillo-claro: #fef59c;
+  --naranja-claro: #ffaa8d;
+  --rosa-claro: #ffadd7;
+  --violeta-claro: #c1bbff;
+  --verde-calido-claro: #cbf7a9;
+
+  --font-geist: var(--font-geist-next), "Geist", system-ui, sans-serif;
+  --font-lectura: var(--font-stix-next), "STIX Two Text", Georgia, serif;
+  --font-mono-marca: var(--font-geist-mono-next), "Geist Mono", ui-monospace, monospace;
+
+  --fondo: var(--blanco);
+  --fondo-alt: var(--gris-claro);
+  --superficie: var(--blanco);
+  --texto: var(--casi-negro);
+  --texto-secundario: #5c5c5c;
+  --texto-sobre-color: var(--casi-negro);
+  --texto-sobre-tinta: var(--blanco);
+  --texto-deshabilitado: var(--gris-oscuro);
+
+  --borde: var(--casi-negro);
+  --borde-ancho: 1px;
+  --divisor: var(--gris-oscuro);
+
+  --accion: var(--casi-negro);
+  --accion-texto: var(--blanco);
+  --resaltador: var(--verde-frio-claro);
+
+  --peso-regular: 400;
+  --peso-fuerte: 600;
+  --size-titulo: 28px;
+  --size-subtitulo: 20px;
+  --size-bajada: 18px;
+  --size-ui: 16px;
+  --size-parrafo: 16px;
+  --size-dato: 14px;
+  --size-etiqueta: 12px;
+  --lh-titulo: 1.2;
+  --lh-subtitulo: 1.25;
+  --lh-bajada: 1.4;
+  --lh-ui: 1.4;
+  --lh-parrafo: 1.5;
+  --lh-dato: 20px;
+  --lh-etiqueta: 16px;
+
+  --text-titulo: var(--peso-regular) var(--size-titulo) / var(--lh-titulo) var(--font-geist);
+  --text-subtitulo: var(--peso-regular) var(--size-subtitulo) / var(--lh-subtitulo) var(--font-geist);
+  --text-bajada: var(--peso-regular) var(--size-bajada) / var(--lh-bajada) var(--font-geist);
+  --text-ui: var(--peso-regular) var(--size-ui) / var(--lh-ui) var(--font-geist);
+  --text-ui-fuerte: var(--peso-fuerte) var(--size-ui) / var(--lh-ui) var(--font-geist);
+  --text-parrafo: var(--peso-regular) var(--size-parrafo) / var(--lh-parrafo) var(--font-lectura);
+  --text-dato: var(--peso-regular) var(--size-dato) / var(--lh-dato) var(--font-mono-marca);
+  --text-etiqueta: var(--peso-regular) var(--size-etiqueta) / var(--lh-etiqueta) var(--font-mono-marca);
+  --medida-lectura: 65ch;
+
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+
+  --radio-recto: 0px;
+  --radio-pildora: 999px;
+  --foco: var(--casi-negro);
+  --foco-ancho: 2px;
+  --foco-separacion: 2px;
+  --control-alto: 32px;
+  --vineta: 4px;
+
+  --opacidad-hover: 0.85;
+  --opacidad-activo: 1;
+  --hover-fondo: var(--gris-claro);
+
+  --feedback-info: var(--azul-claro);
+  --feedback-ok: var(--verde-calido-claro);
+  --feedback-aviso: var(--amarillo-claro);
+  --feedback-error: var(--rosa-claro);
+
+  --ancho-compacto: 720px;
 }
 
 @theme inline {
@@ -27,16 +125,68 @@
   --color-paper: var(--paper);
   --color-danger: var(--danger);
   --font-sans: var(--font-work-sans);
+
+  --color-fondo: var(--fondo);
+  --color-fondo-alt: var(--fondo-alt);
+  --color-superficie: var(--superficie);
+  --color-texto: var(--texto);
+  --color-texto-secundario: var(--texto-secundario);
+  --color-texto-sobre-color: var(--texto-sobre-color);
+  --color-texto-sobre-tinta: var(--texto-sobre-tinta);
+  --color-texto-deshabilitado: var(--texto-deshabilitado);
+  --color-borde: var(--borde);
+  --color-divisor: var(--divisor);
+  --color-accion: var(--accion);
+  --color-accion-texto: var(--accion-texto);
+  --color-resaltador: var(--resaltador);
+  --color-feedback-info: var(--feedback-info);
+  --color-feedback-ok: var(--feedback-ok);
+  --color-feedback-aviso: var(--feedback-aviso);
+  --color-feedback-error: var(--feedback-error);
+  --color-gris-claro: var(--gris-claro);
+  --color-gris-oscuro: var(--gris-oscuro);
+  --color-blanco: var(--blanco);
+  --color-casi-negro: var(--casi-negro);
+  --color-verde-frio: var(--verde-frio);
+  --color-azul: var(--azul);
+  --color-amarillo: var(--amarillo);
+  --color-naranja: var(--naranja);
+  --color-rosa: var(--rosa);
+  --color-violeta: var(--violeta);
+  --color-verde-calido: var(--verde-calido);
+  --color-verde-frio-claro: var(--verde-frio-claro);
+  --color-azul-claro: var(--azul-claro);
+  --color-amarillo-claro: var(--amarillo-claro);
+  --color-naranja-claro: var(--naranja-claro);
+  --color-rosa-claro: var(--rosa-claro);
+  --color-violeta-claro: var(--violeta-claro);
+  --color-verde-calido-claro: var(--verde-calido-claro);
 }
 
+.tipo-titulo { font: var(--text-titulo); }
+.tipo-subtitulo { font: var(--text-subtitulo); }
+.tipo-bajada { font: var(--text-bajada); }
+.tipo-ui { font: var(--text-ui); }
+.tipo-ui-fuerte { font: var(--text-ui-fuerte); }
+.tipo-parrafo { font: var(--text-parrafo); max-width: var(--medida-lectura); }
+.tipo-dato { font: var(--text-dato); text-transform: uppercase; }
+.tipo-etiqueta { font: var(--text-etiqueta); text-transform: uppercase; }
+
 body {
-  background: var(--canvas);
-  color: var(--navy);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 
 a {
   text-decoration: none;
+}
+
+.text-link {
+  font: var(--text-ui);
+  color: var(--texto);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 button,
@@ -46,21 +196,29 @@ button,
 
 button:disabled,
 [role="button"][aria-disabled="true"] {
-  cursor: pointer;
+  cursor: default;
 }
 
 select {
   color-scheme: light;
-  background-color: var(--paper);
-  color: var(--ink);
+  background-color: var(--superficie);
+  color: var(--texto);
 }
 
 select option {
-  background-color: var(--paper);
-  color: var(--ink);
+  background-color: var(--superficie);
+  color: var(--texto);
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
+  outline: var(--foco-ancho) solid var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+
+.record-list > li:nth-child(even) {
+  background: var(--fondo-alt);
+}
+
+.record-list > li:nth-child(odd) {
+  background: var(--superficie);
 }

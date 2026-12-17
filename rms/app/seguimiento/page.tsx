@@ -6,9 +6,10 @@ import { useSearchParams } from "next/navigation";
 import { CalendarLink } from "@/components/CalendarLink";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
-import { Button, Chip, Empty, Notice, controlClass } from "@/components/ui";
+import { DueChip, PriorityChip } from "@/components/status";
+import { Button, Empty, Notice, controlClass } from "@/components/ui";
 import { FOLLOWUP_STATUS, FOLLOWUP_TYPES, INTERACTION_TYPES, labelOf } from "@/lib/options";
-import { addDaysKey, dateKey, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
+import { addDaysKey, dateKey, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { completeFollowup, postponeFollowup, setFollowupStatus } from "@/lib/followups";
 import { FOLLOWUP_LINK_SELECT, followupOriginHref, followupTarget, one, type FollowupLink } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
@@ -148,8 +149,8 @@ function Followups() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-ink">{row.title}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                    {row.priority === "high" ? <Chip tone="orange">High</Chip> : null}
-                    <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
+                    {row.priority === "high" ? <PriorityChip priority={row.priority} /> : null}
+                    <DueChip tone={tone}>{relativeDue(row.due_at)}</DueChip>
                     <CalendarLink title={row.title} date={row.due_at} details={row.description} />
                     <span className="text-muted">
                       {labelOf(FOLLOWUP_TYPES, row.task_type)} · {memberLabel(members, row.assigned_to)}

@@ -11,10 +11,11 @@ import { DocumentsSection } from "@/components/DocumentsSection";
 import { TagsSection } from "@/components/TagsSection";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
-import { InstitutionChip, ProposalChip } from "@/components/status";
+import { DueChip, InstitutionChip, ProposalChip } from "@/components/status";
+import { DefinitionList, RecordHeader } from "@/components/page";
 import { Button, Empty, Field, Notice, Tabs, controlClass } from "@/components/ui";
 import { FINDING_STATUS, FOLLOWUP_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
-import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
+import { dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
@@ -254,7 +255,7 @@ function Ficha() {
   if (editing) {
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Back to details</button>
+        <button type="button" className="text-link mb-[var(--espacio-3)]" onClick={closeEditor}>Back to details</button>
         <InstitutionForm
           initial={{
             id: institution.id,
@@ -293,22 +294,22 @@ function Ficha() {
           <Notice tone="ok">Saved.</Notice>
         </div>
       ) : null}
-      <div className="mb-4 flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-medium text-ink">{institution.name}</h1>
-          {institution.alias ? <p className="mt-1 text-sm text-muted">{institution.alias}</p> : null}
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
+      <RecordHeader
+        title={institution.name}
+        meta={(
+          <span className="flex flex-wrap items-center gap-[var(--espacio-2)]">
+            {institution.alias ? <span>{institution.alias}</span> : null}
             <InstitutionChip status={institution.status} />
             <span>{memberLabel(members, institution.owner_user_id)}</span>
-          </p>
-        </div>
-        {canWrite ? (
+          </span>
+        )}
+        actions={canWrite ? (
           <button
             type="button"
             aria-label="Edit"
             title="Edit"
             onClick={() => setEditing(true)}
-            className="shrink-0 rounded-lg p-2 text-muted hover:bg-canvas hover:text-navy"
+            className="inline-flex h-[var(--control-alto)] w-[var(--control-alto)] shrink-0 items-center justify-center border border-borde text-texto hover:bg-fondo-alt"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
@@ -316,12 +317,17 @@ function Ficha() {
             </svg>
           </button>
         ) : null}
-      </div>
-      <div className="grid gap-2 text-sm text-navy md:grid-cols-2">
-        <p>Website: {institution.website ? <a className="text-cyan" href={institution.website}>{institution.website}</a> : "—"}</p>
-        <p>Type: {institution.institution_type || "—"}</p>
-        <p>Sector: {institution.sector || "—"}</p>
-      </div>
+      />
+      <DefinitionList
+        items={[
+          {
+            term: "Website",
+            description: institution.website ? <a className="text-link" href={institution.website}>{institution.website}</a> : "—",
+          },
+          { term: "Type", description: institution.institution_type || "—" },
+          { term: "Sector", description: institution.sector || "—" },
+        ]}
+      />
       {institution.description ? <p className="mt-3 text-sm">{institution.description}</p> : null}
       {institution.notes ? <p className="mt-2 text-sm text-muted">{institution.notes}</p> : null}
       <TagsSection institutionId={id} />
@@ -429,7 +435,7 @@ function Ficha() {
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
                       {contact.relationship ? <span className="text-xs text-muted">{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
-                      <span className={`text-xs ${dueTextClass(tone)}`}>{next ? relativeDue(next.due_at) : "No follow-up"}</span>
+                      {next ? <DueChip tone={tone}>{relativeDue(next.due_at)}</DueChip> : <span className="tipo-ui text-texto-secundario">No follow-up</span>}
                     </span>
                   </Link>
                 </li>
@@ -491,7 +497,7 @@ function Ficha() {
                     <li key={item.id}>
                       <div className="flex flex-wrap gap-x-2">
                         <span className="text-ink">{item.title}</span>
-                        <span className={dueTextClass(item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
+                        <DueChip tone={item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
                         <CalendarLink title={item.title} date={item.due_at} details={item.description} />
                         <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
                       </div>

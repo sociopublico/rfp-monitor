@@ -7,7 +7,8 @@ import { UserSelect } from "@/components/pickers";
 import { useSession } from "@/components/session";
 import { DocumentsSection } from "@/components/DocumentsSection";
 import { contactForLinkedFollowup, createLinkedFollowup } from "@/lib/followups";
-import { dueTextClass, dueTone, formatDate, relativeDue } from "@/lib/format";
+import { DueChip } from "@/components/status";
+import { dueTone, formatDate, relativeDue } from "@/lib/format";
 import { FOLLOWUP_STATUS, INTERACTION_TYPES, PRIORITIES, labelOf } from "@/lib/options";
 import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
@@ -169,7 +170,7 @@ function AddLinkedFollowup({
         </Field>
       ) : null}
       <div className="flex gap-2">
-        <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Create follow-up"}</Button>
+        <Button onClick={save} disabled={saving} loading={saving}>{saving ? "Saving…" : "Create follow-up"}</Button>
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>
     </div>
@@ -249,7 +250,7 @@ function EditInteraction({
       </div>
       {documents ? <div className="md:col-span-2">{documents}</div> : null}
       <div className="flex gap-2">
-        <Button onClick={save} disabled={saving}>{saving ? "Saving…" : "Save"}</Button>
+        <Button onClick={save} disabled={saving} loading={saving}>{saving ? "Saving…" : "Save"}</Button>
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>
     </div>
@@ -352,7 +353,7 @@ export function ActivityTimeline({
           ) : null}
         </Empty>
       ) : null}
-      {items.length > 0 && visible.length === 0 ? <Empty compact>Nothing of this type.</Empty> : null}
+      {items.length > 0 && visible.length === 0 ? <Empty>Nothing of this type.</Empty> : null}
       {visible.length > 0 ? (
         <ol className="space-y-4 border-l border-line pl-4">
           {visible.map((item) => (
@@ -368,9 +369,9 @@ export function ActivityTimeline({
                   {linked.filter((follow) => follow.interaction_id === item.id).map((follow) => (
                     <li key={follow.id} className="text-xs">
                       <span className="text-ink">{follow.title}</span>{" "}
-                      <span className={dueTextClass(follow.status === "completed" || follow.status === "cancelled" ? "none" : dueTone(follow.due_at))}>
+                      <DueChip tone={follow.status === "completed" || follow.status === "cancelled" ? "none" : dueTone(follow.due_at)}>
                         {relativeDue(follow.due_at)}
-                      </span>{" "}
+                      </DueChip>{" "}
                       <CalendarLink title={follow.title} date={follow.due_at} details={follow.description} />{" "}
                       <span className="text-muted">{labelOf(FOLLOWUP_STATUS, follow.status)}</span>
                     </li>

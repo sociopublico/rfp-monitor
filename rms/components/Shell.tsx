@@ -76,28 +76,30 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const current = bare(pathname);
 
   return (
-    <div className="min-h-full md:flex">
-      <aside className="border-b border-line bg-paper md:sticky md:top-0 md:flex md:h-dvh md:max-h-dvh md:w-56 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-        <div className="shrink-0 px-4 py-4">
-          <p className="text-sm font-medium text-ink">RFP Socio Monitor</p>
-          <a href="/rfp-monitor/" className="text-xs text-cyan">
+    <div className="min-h-full min-[720px]:flex">
+      <aside className="border-b border-borde bg-fondo-alt min-[720px]:sticky min-[720px]:top-0 min-[720px]:flex min-[720px]:h-dvh min-[720px]:max-h-dvh min-[720px]:w-56 min-[720px]:shrink-0 min-[720px]:flex-col min-[720px]:border-b-0 min-[720px]:border-r">
+        <div className="shrink-0 px-[var(--espacio-4)] py-[var(--espacio-4)]">
+          <a href="/rfp-monitor/">
+            <img src="/rfp-monitor/app/marca-negro.svg" alt="Sociopúblico" className="h-7 w-auto" />
+          </a>
+          <a href="/rfp-monitor/" className="text-link">
             Back to the monitor
           </a>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-2 pb-3 md:block md:min-h-0 md:flex-1 md:space-y-1 md:overflow-y-auto md:px-2">
+        <nav className="flex flex-wrap gap-[var(--espacio-1)] px-[var(--espacio-2)] pb-[var(--espacio-3)] min-[720px]:block min-[720px]:min-h-0 min-[720px]:flex-1 min-[720px]:space-y-[var(--espacio-1)] min-[720px]:overflow-y-auto min-[720px]:px-[var(--espacio-2)]">
           {NAV.map(([href, label]) => {
             const active = href === "/" ? current === "/" : current.startsWith(bare(href));
             return (
               <Link
                 key={href}
                 href={href}
-                className={`flex items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-sm ${
-                  active ? "bg-canvas font-medium text-cyan" : "text-navy hover:bg-canvas"
+                className={`flex items-center gap-[var(--espacio-2)] whitespace-nowrap border-l-[length:var(--foco-ancho)] px-[var(--espacio-3)] py-[var(--espacio-2)] ${
+                  active ? "tipo-ui-fuerte border-casi-negro text-texto" : "tipo-ui border-transparent text-texto hover:bg-fondo-alt"
                 }`}
               >
                 {label}
                 {href === "/seguimiento/" && attention > 0 ? (
-                  <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 text-xs font-medium text-white">
+                  <span className="tipo-etiqueta inline-flex min-w-5 items-center justify-center bg-feedback-error px-1 text-texto-sobre-color">
                     {attention}
                   </span>
                 ) : null}
@@ -107,26 +109,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {session.isAdmin ? (
             <Link
               href="/accesos/"
-              className={`block whitespace-nowrap rounded-lg px-3 py-2 text-sm ${
-                current.startsWith("/accesos") ? "bg-canvas font-medium text-cyan" : "text-navy hover:bg-canvas"
+              className={`block whitespace-nowrap border-l-[length:var(--foco-ancho)] px-[var(--espacio-3)] py-[var(--espacio-2)] ${
+                current.startsWith("/accesos") ? "tipo-ui-fuerte border-casi-negro text-texto" : "tipo-ui border-transparent text-texto hover:bg-fondo-alt"
               }`}
             >
               Access
             </Link>
           ) : null}
         </nav>
-        <div className="shrink-0 border-t border-line px-4 py-3 md:mt-auto">
-          <p className="truncate text-xs text-muted">
+        <div className="shrink-0 border-t border-borde px-[var(--espacio-4)] py-[var(--espacio-3)] min-[720px]:mt-auto">
+          <p className="tipo-ui truncate text-texto-secundario">
             {session.members.find((member) => member.id === session.user?.id)?.display_name || session.email}
             {session.access === "read" ? " · read-only" : ""}
           </p>
-          <button type="button" className="mt-1 text-xs text-cyan" onClick={() => session.signOut()}>
+          <button type="button" className="text-link mt-[var(--espacio-1)]" onClick={() => session.signOut()}>
             Sign out
           </button>
         </div>
       </aside>
       <div className="min-w-0 flex-1">
-        <main className="mx-auto w-full max-w-6xl px-4 py-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl px-[var(--espacio-4)] py-[var(--espacio-5)] min-[720px]:py-[var(--espacio-6)]">{children}</main>
       </div>
     </div>
   );

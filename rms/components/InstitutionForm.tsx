@@ -132,7 +132,7 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
         </Field>
       </div>
       <div>
-        <Button onClick={save} disabled={saving}>
+        <Button onClick={save} disabled={saving} loading={saving}>
           {saving ? "Saving…" : "Save"}
         </Button>
       </div>

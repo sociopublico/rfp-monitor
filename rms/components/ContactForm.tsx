@@ -313,7 +313,7 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
         </Field>
       </div>
       <div>
-        <Button onClick={save} disabled={saving}>
+        <Button onClick={save} disabled={saving} loading={saving}>
           {saving ? "Saving…" : "Save"}
         </Button>
       </div>
