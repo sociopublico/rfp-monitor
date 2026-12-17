@@ -58,7 +58,7 @@ export const PROPOSAL_STATUS = [
 
 export const OPEN_PROPOSAL_STATUSES = ["draft", "in_process"] as const;
 
-export const COUNTED_PROPOSAL_STATUSES = [...OPEN_PROPOSAL_STATUSES, "won", "lost"] as const;
+export const COUNTED_PROPOSAL_STATUSES = [...OPEN_PROPOSAL_STATUSES, "won", "lost", "cancelled"] as const;
 
 export const YES_NO = [
   ["si", "Yes"],

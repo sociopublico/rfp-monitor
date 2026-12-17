@@ -7,7 +7,7 @@ import { useSession } from "@/components/session";
 import { ProposalChip } from "@/components/status";
 import { Empty, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
 import { COUNTED_PROPOSAL_STATUSES, PROPOSAL_STATUS, SUBMITTED, labelOf } from "@/lib/options";
-import { formatDate, memberLabel, memberName, money } from "@/lib/format";
+import { formatDate, likeTerm, memberLabel, memberName, money } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -45,6 +45,7 @@ function ProposalsPage() {
   const params = useSearchParams();
   const { access, members } = useSession();
   const [status, setStatus] = useState(() => statusFromQuery(params.get("status")));
+  const [search, setSearch] = useState("");
   const [institution, setInstitution] = useState("");
   const [owner, setOwner] = useState("");
   const [from, setFrom] = useState(() => dateFromQuery(params.get("from")));
@@ -52,6 +53,7 @@ function ProposalsPage() {
   const [institutions, setInstitutions] = useState<{ id: string; name: string }[]>([]);
   const [rows, setRows] = useState<Row[]>([]);
   const [count, setCount] = useState(0);
+  const [countedFor, setCountedFor] = useState("");
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,34 +64,53 @@ function ProposalsPage() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     let query = getSupabase()
       .from("rms_proposals")
       .select("id,title,proposal_status,proposal_date,amount,currency,owner_user_id,presentamos,institution_id,rms_institutions(name)", { count: "exact" })
       .order("updated_at", { ascending: false });
+    const term = likeTerm(search);
     if (status === "counted") query = query.in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]);
     else if (status) query = query.eq("proposal_status", status);
+    if (term) query = query.ilike("title", `%${term}%`);
     if (institution) query = query.eq("institution_id", institution);
     if (owner) query = query.eq("owner_user_id", owner);
     if (from) query = query.gte("proposal_date", from);
     if (to) query = query.lte("proposal_date", to);
     query.range(page * PAGE, page * PAGE + PAGE - 1).then((result) => {
+      if (!active) return;
       if (result.error) {
         setError(result.error.message);
         return;
       }
+      setError(null);
       setRows((result.data ?? []) as unknown as Row[]);
       setCount(result.count ?? 0);
+      setCountedFor([status, term, institution, owner, from, to].join("|"));
     });
-  }, [status, institution, owner, from, to, page]);
+    return () => {
+      active = false;
+    };
+  }, [status, search, institution, owner, from, to, page]);
+
+  const term = likeTerm(search);
+  const filtered = Boolean(status || term || institution || owner || from || to);
+  const countReady = countedFor === [status, term, institution, owner, from, to].join("|");
 
   return (
     <div>
       <PageHeader title="Proposals" action={access === "write" ? { href: "/propuestas/nueva/", label: "New" } : undefined} />
       {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 grid items-end gap-2 md:grid-cols-5">
+      <div className="mb-4 grid items-end gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <input
+          className={controlClass}
+          placeholder="Search by name"
+          value={search}
+          onChange={(event) => { setPage(0); setSearch(event.target.value); }}
+        />
         <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
           <option value="">Status</option>
-          {status === "counted" ? <option value="counted">Draft, in process, won, or lost</option> : null}
+          {status === "counted" ? <option value="counted">Draft, in process, won, lost, or canceled</option> : null}
           {PROPOSAL_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
         </select>
         <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
@@ -107,6 +128,7 @@ function ProposalsPage() {
           <input className={controlClass} type="date" value={to} onChange={(event) => { setPage(0); setTo(event.target.value); }} />
         </Field>
       </div>
+      {filtered && countReady ? <p className="mb-3 text-sm text-muted">{count === 1 ? "1 proposal" : `${count} proposals`}</p> : null}
       {rows.length === 0 ? <Empty>No proposals match that filter.</Empty> : null}
       <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
         {rows.map((row) => (
