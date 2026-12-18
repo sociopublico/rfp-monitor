@@ -14,7 +14,7 @@ Next.js 16 con export estático. Antes de usar una API de Next, leé la guía en
 
 En desarrollo, `getSupabase()` usa `rms/.env.local` y apunta a la base local (`http://127.0.0.1:54321`). Cómo levantarla y cómo subir un cambio de esquema a producción está en `../AGENTS.md`, sección Base local.
 
-Identidad visual, en la rama `identidad-visual`: la auditoría para implementarla está en `docs/identidad-visual/auditoria.md`. Es de trabajo. Cuando las recomendaciones estén incorporadas, se borra esa carpeta y este párrafo.
+Identidad visual: antes de un cambio de piel, leé `docs/ui/marca.md`, `docs/ui/ui-interna.md` y `docs/ui/tokens.css`. Esos tres archivos son la referencia. La auditoría de trabajo está en `docs/identidad-visual/auditoria.md`. Cuando las recomendaciones de la auditoría estén incorporadas, se borra esa carpeta y la mención a ella. La carpeta `docs/ui/` se queda.
 
 ## Páginas
 
@@ -55,11 +55,11 @@ Import (`/importar/`, `lib/import-plan.ts`): CSV a instituciones, fuentes, conta
 
 ## Estilos
 
-Tailwind v4, único CSS en `app/globals.css`. Tokens de la guía: `fondo`, `fondo-alt`, `superficie`, `texto`, `texto-secundario`, `borde`, `accion`, `feedback-info`, `feedback-ok`, `feedback-aviso`, `feedback-error`. Tipo en clases `.tipo-titulo`, `.tipo-subtitulo`, `.tipo-bajada`, `.tipo-ui`, `.tipo-ui-fuerte`, `.tipo-parrafo`, `.tipo-dato`, `.tipo-etiqueta`. Fuentes: Geist, Geist Mono y STIX Two Text (`next/font` en `app/layout.tsx`). Work Sans sigue cargada mientras queden clases `font-sans`.
+Tailwind v4, único CSS en `app/globals.css`. Los valores salen de `docs/ui/tokens.css`. Tokens de la guía: `fondo`, `fondo-alt`, `superficie`, `texto`, `texto-secundario`, `borde`, `accion`, `feedback-info`, `feedback-ok`, `feedback-aviso`, `feedback-error`. Tipo en clases `.tipo-titulo`, `.tipo-subtitulo`, `.tipo-bajada`, `.tipo-ui`, `.tipo-ui-fuerte`, `.tipo-parrafo`, `.tipo-dato`, `.tipo-etiqueta`. Fuentes: Geist, Geist Mono y STIX Two Text (`next/font` en `app/layout.tsx`). Work Sans sigue cargada mientras queden clases `font-sans`.
 
 Los nombres viejos (`ink`, `navy`, `muted`, `cyan`, `blue`, `green`, `orange`, `canvas`, `line`, `paper`, `danger`) siguen en `:root` con sus hex anteriores. Se borran cuando ninguna clase los use.
 
-Primitivas en `components/ui/` (el import sigue siendo `@/components/ui`): `Button` (`primary` / `secondary`; `ghost` es alias de `secondary` / `danger`), `IconButton` (acción chica de una fila, con `PencilIcon` o `RemoveIcon`), `TextLink`, `Field`, `controlClass`, `Notice`, `Empty`, `Chip`, `Tabs`, `PageHeader`, `Pager`. El tono de un estado de negocio sale solo de `components/status.tsx` (`RelationshipChip`, `ProposalChip`, `InstitutionChip`, `FollowupChip`, `PriorityChip`, `DueChip`). En el inicio, el chip de la persona asignada a un seguimiento usa `violet` (`--violeta-claro`). Los conteos que van en un título se escriben entre paréntesis, al lado y en `--texto-secundario`. Piezas de vista en `components/page/`: `Section`, `RecordHeader`, `DefinitionList`, `RecordList`, `FilterBar`, `NameCatalog`. La referencia interna es `/ui-kit/`, dentro del shell y fuera del menú.
+Primitivas en `components/ui/` (el import sigue siendo `@/components/ui`): `Button` (`primary` / `secondary`; `ghost` es alias de `secondary` / `danger`), `IconButton` (acción chica de una fila, con `PencilIcon` o `RemoveIcon`), `TextLink`, `Field`, `controlClass`, `Notice`, `Empty`, `Chip`, `Tabs`, `PageHeader`, `Pager`. El tono de un estado de negocio sale solo de `components/status.tsx` (`RelationshipChip`, `ProposalChip`, `InstitutionChip`, `FollowupChip`, `PriorityChip`, `DueChip`). En el inicio, el chip de la persona asignada a un seguimiento usa `violet` (`--violeta-claro`). Los conteos que van en un título se escriben entre paréntesis, al lado y en `--texto-secundario`. Piezas de vista en `components/page/`: `Section`, `RecordHeader`, `DefinitionList`, `RecordList`, `FilterBar`, `NameCatalog`. `/ui-kit/` muestra los componentes, dentro del shell y fuera del menú. Las reglas de marca y de interfaz están en `docs/ui/`.
 
 La copy de la UI está en inglés. Las fechas se muestran en `dd-mm-yyyy`, en `America/Argentina/Buenos_Aires` (`lib/format.ts`). Un seguimiento guarda `due_at` como ISO del mediodía `-03:00`.
 

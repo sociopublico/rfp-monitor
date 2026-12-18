@@ -2,10 +2,10 @@
 
 Documento de trabajo de la rama `identidad-visual`. Sirve para implementar la identidad visual nueva en el CRM. Cuando las recomendaciones de este archivo estén incorporadas, se borra esta carpeta y la nota que la apunta en `rms/AGENTS.md`.
 
-No es una especificación permanente. El criterio de marca y de interfaz está en el repo `ui-interna-socio`:
+No es una especificación permanente. El criterio de marca y de interfaz está en `rms/docs/ui/`:
 
 - `marca.md`
-- `css-tokens.css`
+- `tokens.css`
 - `ui-interna.md`
 
 Auditoría hecha el 16 de diciembre de 2026 sobre el CRM en marcha (`http://localhost:3001/rfp-monitor/app/`). Se recorrieron la home, Proposals (incluido el vacío que aparece antes de cargar las filas), una ficha de propuesta y la home a 768 px. El análisis de home anterior queda absorbido acá donde sigue vigente. Lo marcado como comportamiento de la home no se mezcla con el cambio de piel.
@@ -30,7 +30,7 @@ Rutas, con `basePath` `/rfp-monitor/app`. Todas son `"use client"`.
 
 Componentes compartidos: `Shell`, `ui.tsx` (`Button`, `Field`, `controlClass`, `Notice`, `Empty`, `Chip`, `Tabs`, `PageHeader`, `Pager`), `status.tsx`, `pickers.tsx`, los formularios, `ActivityTimeline`, `DocumentsSection`, `TagsSection`, `CalendarLink`.
 
-Tokens actuales en `rms/app/globals.css`: `ink #16222f`, `navy #26394e`, `muted #556b80`, `cyan #006b94`, `green #5bc89c`, `orange #e8893a`, `canvas #f3f6fa`, `line #dfe4ea`, `danger #c93434`. Fuente: Work Sans. Ningún hex coincide con `css-tokens.css`.
+Tokens actuales en `rms/app/globals.css`: `ink #16222f`, `navy #26394e`, `muted #556b80`, `cyan #006b94`, `green #5bc89c`, `orange #e8893a`, `canvas #f3f6fa`, `line #dfe4ea`, `danger #c93434`. Fuente: Work Sans. Ningún hex coincide con `tokens.css`.
 
 ## Informe
 
@@ -40,7 +40,7 @@ La distancia es de sistema, no de un acento. La página es gris azulado y las ta
 
 El texto de “vence hoy” es `#e8893a` sobre blanco, cerca de 2,6:1. En la home se lee lavado, en “Today” de Due today y en la fecha de Important dates. El aviso de error es texto rojo. La guía pide tinta sobre `--rosa-claro`, con un rótulo. El badge de Follow-ups es blanco sobre `#c93434`. La guía no usa ese rojo, y el texto sobre un relleno de la paleta va en casi negro.
 
-La marca del shell y del login es la frase “RFP Socio Monitor” en Work Sans. La guía pide el SVG en Abril (`Marca_Negro.svg`) y el avatar del punto para el favicon. Esos archivos están en `ui-interna-socio/fuentes/artifact/assets/`.
+La marca del shell y del login es la frase “RFP Socio Monitor” en Work Sans. La guía pide el SVG en Abril (`Marca_Negro.svg`) y el avatar del punto para el favicon. En este repo, la marca del shell es `public/marca-negro.svg`.
 
 ### 2. Usabilidad
 
@@ -88,7 +88,7 @@ Lo que no es de la guía y no se mezcla con el cambio de piel: el orden de la ho
 
 Un solo lugar para el aspecto. Las vistas dejan de elegir color, radio y tamaño. Del paso 1 al 5 no cambia qué datos se leen ni qué se puede crear.
 
-1. **Tokens.** Sustituir las variables de `globals.css` por las de `css-tokens.css` y registrarlas en el `@theme` de Tailwind, con nombres de la guía (`fondo`, `texto`, `accion`). Cargar las tres fuentes. Todavía no se redibuja cada vista: se ve qué se rompe.
+1. **Tokens.** Sustituir las variables de `globals.css` por las de `tokens.css` y registrarlas en el `@theme` de Tailwind, con nombres de la guía (`fondo`, `texto`, `accion`). Cargar las tres fuentes. Todavía no se redibuja cada vista: se ve qué se rompe.
 2. **Primitivas en `ui.tsx`.** `Button` (también como link), `Field`, `controlClass`, `Notice`, `Empty`, `Chip`, `Tabs`, `PageHeader`, `Pager`, y un `Link` de texto. `status.tsx` solo elige el claro (`verde-frio-claro`, `azul-claro`, `naranja-claro`, `rosa-claro`, `gris-claro`) y el rótulo.
 3. **Shell y login.** SVG, estado actual, badge, nav bajo 720 px.
 4. **Piezas de página.** `FilterBar`, `RecordList`, `RecordHeader`, `Section`, `DefinitionList`, `NameCatalog`. Recién ahí se tocan listas, fichas, servicios y etiquetas, sin cambiar queries.

@@ -1,0 +1,133 @@
+/**
+ * Sociopúblico — tokens para aplicaciones internas.
+ *
+ * Oficial: libro de marca, septiembre 2026. El hex de cada muestra.
+ *   Verde frío: el impreso lista B 156; el hex y la muestra son #68e299.
+ * Funcional: decisión de UI. No es un valor de marca.
+ *
+ * Tema único: claro. Sin sombras.
+ */
+
+:root {
+  /* ——— Oficial: neutros ——— */
+  --blanco: #ffffff;
+  --gris-claro: #f0f0f0;
+  --casi-negro: #202020;
+
+  /* ——— Oficial: desaturado de la paleta de acentos ——— */
+  --gris-oscuro: #9a9a9a;
+
+  /* ——— Oficial: acentos saturados (etiquetas, líneas, nodos) ——— */
+  --verde-frio: #68e299;
+  --azul: #208fff;
+  --amarillo: #ffff00;
+  --naranja: #ff753a;
+  --rosa: #ff75bc;
+  --violeta: #8a5bff;
+  --verde-calido: #83db54;
+
+  /* ——— Oficial: acentos claros (fondos y uso alternativo) ——— */
+  --verde-frio-claro: #bef6d4;
+  --azul-claro: #abe2ff;
+  --amarillo-claro: #fef59c;
+  --naranja-claro: #ffaa8d;
+  --rosa-claro: #ffadd7;
+  --violeta-claro: #c1bbff;
+  --verde-calido-claro: #cbf7a9;
+
+  /* ——— Oficial: familias ———
+     Geist: títulos, subtítulos, destacados y bajadas.
+     STIX Two Text: párrafos largos y descripciones.
+     Geist Mono: datos, información técnica y etiquetas; siempre en mayúsculas.
+     Las tres están en Google Fonts. Abril solo vive en el archivo de la marca. */
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-serif: "STIX Two Text", Georgia, serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  /* ——— Funcional: superficies, texto, bordes, acciones ———
+     --texto-secundario no está en el libro. */
+  --fondo: var(--blanco);
+  --fondo-alt: var(--gris-claro);
+  --superficie: var(--blanco);
+  --texto: var(--casi-negro);
+  --texto-secundario: #5c5c5c;
+  --texto-sobre-color: var(--casi-negro);
+  --texto-sobre-tinta: var(--blanco);
+  --texto-deshabilitado: var(--gris-oscuro);
+
+  --borde: var(--casi-negro);
+  --borde-ancho: 1px;
+  --divisor: var(--gris-oscuro);
+
+  --accion: var(--casi-negro);
+  --accion-texto: var(--blanco);
+
+  /* Resaltador: ejemplo de la p. 28, verde frío claro detrás de tinta. */
+  --resaltador: var(--verde-frio-claro);
+
+  /* ——— Funcional: tipo ———
+     El libro no fija tamaños ni pesos. Peso 600 solo en la capa de interfaz. */
+  --peso-regular: 400;
+  --peso-fuerte: 600;
+
+  --size-titulo: 28px;
+  --size-subtitulo: 20px;
+  --size-bajada: 18px;
+  --size-ui: 16px;
+  --size-parrafo: 16px;
+  --size-dato: 14px;
+  --size-etiqueta: 12px;
+
+  --lh-titulo: 1.2;
+  --lh-subtitulo: 1.25;
+  --lh-bajada: 1.4;
+  --lh-ui: 1.4;
+  --lh-parrafo: 1.5;
+  --lh-dato: 20px;
+  --lh-etiqueta: 16px;
+
+  --text-titulo: var(--peso-regular) var(--size-titulo) / var(--lh-titulo) var(--font-sans);
+  --text-subtitulo: var(--peso-regular) var(--size-subtitulo) / var(--lh-subtitulo) var(--font-sans);
+  --text-bajada: var(--peso-regular) var(--size-bajada) / var(--lh-bajada) var(--font-sans);
+  --text-ui: var(--peso-regular) var(--size-ui) / var(--lh-ui) var(--font-sans);
+  --text-ui-fuerte: var(--peso-fuerte) var(--size-ui) / var(--lh-ui) var(--font-sans);
+  --text-parrafo: var(--peso-regular) var(--size-parrafo) / var(--lh-parrafo) var(--font-serif);
+  --text-dato: var(--peso-regular) var(--size-dato) / var(--lh-dato) var(--font-mono);
+  --text-etiqueta: var(--peso-regular) var(--size-etiqueta) / var(--lh-etiqueta) var(--font-mono);
+
+  --medida-lectura: 65ch;
+
+  /* ——— Funcional: espacio ——— */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+
+  /* ——— Funcional: radio y foco ———
+     El libro admite etiqueta rectangular o redondeada. El resto de la UI es recto. */
+  --radio-recto: 0px;
+  --radio-pildora: 999px;
+  --foco: var(--casi-negro);
+  --foco-ancho: 2px;
+  --foco-separacion: 2px;
+  --control-alto: 32px;
+  --vineta: 4px;
+
+  /* ——— Funcional: estados ——— */
+  --opacidad-hover: 0.85;
+  --opacidad-activo: 1;
+  --hover-fondo: var(--gris-claro);
+
+  /* ——— Funcional: avisos ———
+     Claros de la paleta. El significado lo da el rótulo, no el color. */
+  --feedback-info: var(--azul-claro);
+  --feedback-ok: var(--verde-calido-claro);
+  --feedback-aviso: var(--amarillo-claro);
+  --feedback-error: var(--rosa-claro);
+
+  /* ——— Funcional: responsive ——— */
+  --ancho-compacto: 720px;
+}
