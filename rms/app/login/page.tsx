@@ -30,10 +30,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-full items-center justify-center px-6 py-16">
-      <div className="w-full max-w-md rounded-3xl border border-line bg-paper p-10">
-        <h1 className="text-2xl font-medium tracking-tight text-ink">RFP Socio Monitor</h1>
-        <p className="mt-2 text-sm text-muted">Sign in with your @sociopublico.com Google account.</p>
+    <div className="flex min-h-full items-center justify-center bg-fondo px-[var(--espacio-5)] py-[var(--espacio-7)]">
+      <div className="w-full max-w-md border border-borde bg-superficie p-[var(--espacio-6)]">
+        <img src="/rfp-monitor/app/marca-negro.svg" alt="Sociopúblico" className="h-8 w-auto" />
+        <h1 className="tipo-titulo mt-[var(--espacio-4)] text-texto">RFP Socio Monitor</h1>
+        <p className="tipo-ui mt-[var(--espacio-2)] text-texto-secundario">Sign in with your @sociopublico.com Google account.</p>
         {error ? (
           <div className="mt-4">
             <Notice>{error}</Notice>

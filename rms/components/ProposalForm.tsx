@@ -202,7 +202,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
         </div>
       ) : null}
       <div className="md:col-span-2">
-        <Button onClick={save} disabled={saving}>
+        <Button onClick={save} disabled={saving} loading={saving}>
           {saving ? "Saving…" : "Save"}
         </Button>
       </div>
@@ -308,7 +308,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
         <ContactChecks contacts={visibleContacts} selected={values.contact_ids} onChange={(ids) => set("contact_ids", ids)} />
       </div>
       <div>
-        <Button onClick={save} disabled={saving}>
+        <Button onClick={save} disabled={saving} loading={saving}>
           {saving ? "Saving…" : "Save"}
         </Button>
       </div>

@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CalendarLink } from "@/components/CalendarLink";
@@ -11,12 +10,13 @@ import { FollowupForm } from "@/components/FollowupForm";
 import { InteractionForm } from "@/components/InteractionForm";
 import { TagsSection } from "@/components/TagsSection";
 import { useSession } from "@/components/session";
-import { ProposalChip, RelationshipChip } from "@/components/status";
-import { Button, Empty, Notice, Tabs, controlClass } from "@/components/ui";
+import { DueChip, ProposalChip, RelationshipChip } from "@/components/status";
+import { DefinitionList, RecordHeader } from "@/components/page";
+import { Button, Empty, Notice, Tabs, TextLink, controlClass } from "@/components/ui";
 import { countryLabel } from "@/lib/countries";
 import { engagementOf } from "@/lib/engagement";
 import { FOLLOWUP_STATUS, LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
-import { dueTextClass, dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
+import { dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { completeFollowup, postponeFollowup } from "@/lib/followups";
 import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
@@ -219,7 +219,7 @@ function Ficha() {
   if (editing) {
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Back to details</button>
+        <button type="button" className="text-link mb-[var(--espacio-3)]" onClick={closeEditor}>Back to details</button>
         <ContactForm
           initial={{
             id: contact.id,
@@ -279,17 +279,19 @@ function Ficha() {
 
   return (
     <div>
-      <div className="sticky top-0 z-10 -mx-4 -mt-6 mb-4 flex items-start gap-3 border-b border-line bg-canvas px-4 pb-3 pt-6">
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-medium text-ink">{contact.full_name}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
-            {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "No institution"}
-            {area ? <span>{area.name}</span> : null}
-            {contact.relationship ? <span>{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
-            {engagement ? <RelationshipChip status={engagement} /> : null}
-            {contact.contact_owner_user_id ? <span>{memberLabel(members, contact.contact_owner_user_id)}</span> : null}
-          </p>
-        </div>
+      <div className="sticky top-0 z-10 -mx-4 -mt-6 mb-4 border-b border-borde bg-fondo px-4 pb-3 pt-6">
+        <RecordHeader
+          title={contact.full_name}
+          meta={(
+            <span className="flex flex-wrap items-center gap-[var(--espacio-2)]">
+              {institution ? <TextLink href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</TextLink> : "No institution"}
+              {area ? <span>{area.name}</span> : null}
+              {contact.relationship ? <span>{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
+              {engagement ? <RelationshipChip status={engagement} /> : null}
+              {contact.contact_owner_user_id ? <span>{memberLabel(members, contact.contact_owner_user_id)}</span> : null}
+            </span>
+          )}
+          actions={(
         <div className="flex shrink-0 items-center gap-1">
           {contact.email ? (
             <ContactIconLink href={`mailto:${contact.email}`} label={`Email ${contact.email}`}>
@@ -307,7 +309,7 @@ function Ficha() {
             <span
               title="No LinkedIn"
               aria-label="No LinkedIn"
-              className="inline-flex h-8 w-8 cursor-default items-center justify-center rounded-lg border border-line bg-line text-muted"
+              className="inline-flex h-[var(--control-alto)] w-[var(--control-alto)] cursor-default items-center justify-center border border-borde bg-fondo-alt text-texto-deshabilitado"
             >
               <LinkedInIcon />
             </span>
@@ -318,7 +320,7 @@ function Ficha() {
               aria-label="Edit"
               title="Edit"
               onClick={() => setEditing(true)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-canvas hover:text-navy"
+              className="inline-flex h-[var(--control-alto)] w-[var(--control-alto)] items-center justify-center border border-borde text-texto hover:bg-fondo-alt"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
@@ -327,6 +329,8 @@ function Ficha() {
             </button>
           ) : null}
         </div>
+          )}
+        />
       </div>
       {params.get("saved") === "1" ? (
         <div className="mb-4">
@@ -335,47 +339,25 @@ function Ficha() {
       ) : null}
       <div className="space-y-3">
         <Disclosure title="Contact details">
-          <dl className="grid gap-3 text-sm md:grid-cols-2">
-            <div>
-              <dt className="text-xs text-muted">Secondary email</dt>
-              <dd className="break-all text-ink">{contact.secondary_email ? <a className="text-cyan" href={`mailto:${contact.secondary_email}`}>{contact.secondary_email}</a> : "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Phone</dt>
-              <dd className="text-ink">{contact.phone ? <a className="text-cyan" href={`tel:${contact.phone}`}>{contact.phone}</a> : "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">City</dt>
-              <dd className="text-ink">{contact.city || "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Country</dt>
-              <dd className="text-ink">{countryLabel(contact.country) || "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Language</dt>
-              <dd className="text-ink">{labelOf(LANGUAGE, contact.idioma)}</dd>
-            </div>
-          </dl>
+          <DefinitionList
+            items={[
+              { term: "Secondary email", description: contact.secondary_email ? <a className="text-link break-all" href={`mailto:${contact.secondary_email}`}>{contact.secondary_email}</a> : "—" },
+              { term: "Phone", description: contact.phone ? <a className="text-link" href={`tel:${contact.phone}`}>{contact.phone}</a> : "—" },
+              { term: "City", description: contact.city || "—" },
+              { term: "Country", description: countryLabel(contact.country) || "—" },
+              { term: "Language", description: labelOf(LANGUAGE, contact.idioma) },
+            ]}
+          />
           {contact.notes ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{contact.notes}</p> : null}
         </Disclosure>
         <Disclosure title="Work">
-          <dl className="grid gap-3 text-sm md:grid-cols-2">
-            <div>
-              <dt className="text-xs text-muted">Job title</dt>
-              <dd className="text-ink">{contact.job_title || "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Institution</dt>
-              <dd className="text-ink">{institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</dd>
-            </div>
-            {institution ? (
-              <div>
-                <dt className="text-xs text-muted">Area</dt>
-                <dd className="text-ink">{area?.name || "—"}</dd>
-              </div>
-            ) : null}
-          </dl>
+          <DefinitionList
+            items={[
+              { term: "Job title", description: contact.job_title || "—" },
+              { term: "Institution", description: institution ? <TextLink href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</TextLink> : "—" },
+              ...(institution ? [{ term: "Area", description: area?.name || "—" }] : []),
+            ]}
+          />
         </Disclosure>
         <Disclosure title="Sociopúblico relationship">
           <dl className="grid gap-3 text-sm md:grid-cols-2">
@@ -408,7 +390,7 @@ function Ficha() {
             <div className="mt-2">
               <p className="text-sm text-ink">{nextFollowup.title}</p>
               {nextFollowup.description ? <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{nextFollowup.description}</p> : null}
-              <p className={`mt-1 text-sm ${dueTextClass(nextTone)}`}>{relativeDue(nextFollowup.due_at)}</p>
+              <p className="mt-1"><DueChip tone={nextTone}>{relativeDue(nextFollowup.due_at)}</DueChip></p>
               {canWrite ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button onClick={() => act(completeFollowup(nextFollowup.id))}>Complete</Button>
@@ -417,7 +399,7 @@ function Ficha() {
               ) : null}
             </div>
           ) : (
-            <Empty compact>
+            <Empty>
               <p>No upcoming follow-up.</p>
               {canWrite ? (
                 <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => { setTab("actividad"); setAddingFollowup(true); }}>
@@ -480,7 +462,7 @@ function Ficha() {
                     <li key={item.id}>
                       <div className="flex flex-wrap gap-x-2">
                         <span className="text-ink">{item.title}</span>
-                        <span className={dueTextClass(item.status === "completed" ? "none" : dueTone(item.due_at))}>{relativeDue(item.due_at)}</span>
+                        <DueChip tone={item.status === "completed" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
                         <CalendarLink title={item.title} date={item.due_at} details={item.description} />
                         <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
                       </div>
@@ -524,7 +506,7 @@ function Ficha() {
             <ul className="space-y-2">
               {proposals.map((item) => (
                 <li key={item.id} className="flex flex-wrap items-center gap-2">
-                  <Link className="text-sm text-cyan" href={`/propuestas/ficha/?id=${item.id}`}>{item.title}</Link>
+                  <TextLink href={`/propuestas/ficha/?id=${item.id}`}>{item.title}</TextLink>
                   <ProposalChip status={item.proposal_status} />
                 </li>
               ))}

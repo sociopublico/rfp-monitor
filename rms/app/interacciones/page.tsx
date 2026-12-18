@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { DocumentsSection } from "@/components/DocumentsSection";
 import { useSession } from "@/components/session";
-import { Button, Empty, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { FilterBar, RecordList } from "@/components/page";
+import { Button, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
 import { INTERACTION_TYPES, labelOf } from "@/lib/options";
 import { formatDate, likeTerm } from "@/lib/format";
 import { one } from "@/lib/records";
@@ -96,6 +97,7 @@ export default function InteractionsPage() {
   const [to, setTo] = useState("");
   const [institutions, setInstitutions] = useState<{ id: string; name: string }[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
   const [tick, setTick] = useState(0);
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -122,6 +124,7 @@ export default function InteractionsPage() {
     if (institution) query = query.eq("rms_interaction_contacts.rms_contacts.institution_id", institution);
     query.range(page * PAGE, page * PAGE + PAGE - 1).then((result) => {
       if (cancelled) return;
+      setReady(true);
       if (result.error) {
         setError(result.error.message);
         return;
@@ -138,31 +141,31 @@ export default function InteractionsPage() {
   return (
     <div>
       <PageHeader title="Interactions" action={canWrite ? { href: "/interacciones/nueva/", label: "New" } : undefined} />
-      {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 grid items-end gap-2 md:grid-cols-5">
-        <input
-          className={controlClass}
-          placeholder="Title or description"
-          value={search}
-          onChange={(event) => { setPage(0); setSearch(event.target.value); }}
-        />
-        <select className={controlClass} value={type} onChange={(event) => { setPage(0); setType(event.target.value); }}>
-          <option value="">Type</option>
-          {INTERACTION_TYPES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-        <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
-          <option value="">Institution</option>
-          {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
+      <FilterBar>
+        <Field label="Search">
+          <input className={controlClass} value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
+        </Field>
+        <Field label="Type">
+          <select className={controlClass} value={type} onChange={(event) => { setPage(0); setType(event.target.value); }}>
+            <option value="">Any</option>
+            {INTERACTION_TYPES.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </Field>
+        <Field label="Institution">
+          <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
+            <option value="">Any</option>
+            {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </Field>
         <Field label="Date from">
           <input className={controlClass} type="date" value={from} onChange={(event) => { setPage(0); setFrom(event.target.value); }} />
         </Field>
         <Field label="Date to">
           <input className={controlClass} type="date" value={to} onChange={(event) => { setPage(0); setTo(event.target.value); }} />
         </Field>
-      </div>
-      {rows.length === 0 ? <Empty>No interactions match that filter.</Empty> : null}
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
+      </FilterBar>
+      {error ? <Notice>{error}</Notice> : null}
+      <RecordList loaded={ready} error={null} empty={!error && rows.length === 0 ? "No interactions match that filter." : undefined}>
         {rows.map((row) => (
           <li key={row.id} className="px-4 py-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -199,7 +202,7 @@ export default function InteractionsPage() {
             )}
           </li>
         ))}
-      </ul>
+      </RecordList>
       <Pager page={page} count={count} pageSize={PAGE} onPage={setPage} />
     </div>
   );

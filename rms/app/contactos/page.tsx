@@ -4,11 +4,13 @@ import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
-import { Empty, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { FilterBar, RecordList } from "@/components/page";
+import { Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
 import { CountrySelect } from "@/components/pickers";
 import { countryStoredValues } from "@/lib/countries";
 import { LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
-import { dueTextClass, dueTone, formatDate, likeTerm, memberLabel, memberName, relativeDue } from "@/lib/format";
+import { DueChip } from "@/components/status";
+import { dueTone, formatDate, likeTerm, memberLabel, memberName, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { followupContactIds } from "@/lib/followups";
 import { getSupabase } from "@/lib/supabase";
@@ -123,6 +125,7 @@ function ContactsPage() {
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     getSupabase().from("rms_tags").select("id,name").order("name").then(({ data }) => {
@@ -269,7 +272,9 @@ function ContactsPage() {
         await followupsFor(ids);
       }
     }
-    run();
+    void run().finally(() => {
+      if (!cancelled) setReady(true);
+    });
     return () => {
       cancelled = true;
     };
@@ -278,34 +283,47 @@ function ContactsPage() {
   return (
     <div>
       <PageHeader title="Contacts" action={access === "write" ? { href: "/contactos/nueva/", label: "New" } : undefined} />
+      <FilterBar>
+        <Field label="Search">
+          <input className={controlClass} value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
+        </Field>
+        <Field label="Country">
+          <CountrySelect value={country} onChange={(code) => { setPage(0); setCountry(code); }} />
+        </Field>
+        <Field label="Language">
+          <select className={controlClass} value={language} onChange={(event) => { setPage(0); setLanguage(event.target.value); }}>
+            <option value="">Any</option>
+            {LANGUAGE.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </Field>
+        <Field label="Tags">
+          <TagFilter tags={tags} selected={selectedTags} onChange={(ids) => { setPage(0); setSelectedTags(ids); }} />
+        </Field>
+        <Field label="Relationship">
+          <select className={controlClass} value={relationship} onChange={(event) => { setPage(0); setRelationship(event.target.value); }}>
+            <option value="">Any</option>
+            {RELATIONSHIP.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </Field>
+        <Field label="Owner">
+          <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
+            <option value="">Any</option>
+            {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
+          </select>
+        </Field>
+        <Field label="Interactions">
+          <select className={controlClass} value={interactions} onChange={(event) => { setPage(0); setInteractions(event.target.value); }}>
+            <option value="">Any</option>
+            <option value="none">No interactions</option>
+            <option value="quiet">No interactions or follow-ups</option>
+          </select>
+        </Field>
+      </FilterBar>
       {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 grid gap-2 md:grid-cols-3 xl:grid-cols-4">
-        <input className={controlClass} placeholder="Name, email, or institution" value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
-        <CountrySelect value={country} onChange={(code) => { setPage(0); setCountry(code); }} />
-        <select className={controlClass} value={language} onChange={(event) => { setPage(0); setLanguage(event.target.value); }}>
-          <option value="">Language</option>
-          {LANGUAGE.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-        <TagFilter tags={tags} selected={selectedTags} onChange={(ids) => { setPage(0); setSelectedTags(ids); }} />
-        <select className={controlClass} value={relationship} onChange={(event) => { setPage(0); setRelationship(event.target.value); }}>
-          <option value="">Relationship</option>
-          {RELATIONSHIP.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-        <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
-          <option value="">Owner</option>
-          {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
-        </select>
-        <select className={controlClass} value={interactions} onChange={(event) => { setPage(0); setInteractions(event.target.value); }}>
-          <option value="">Interactions</option>
-          <option value="none">No interactions</option>
-          <option value="quiet">No interactions or follow-ups</option>
-        </select>
-      </div>
-      {rows.length === 0 ? <Empty>No contacts match that filter.</Empty> : null}
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
+      <RecordList loaded={ready} error={null} empty={!error && rows.length === 0 ? "No contacts match that filter." : undefined}>
         {rows.map((row) => (
           <li key={row.id}>
-            <Link href={`/contactos/ficha/?id=${row.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
+            <Link href={`/contactos/ficha/?id=${row.id}`} className="tipo-ui flex flex-wrap items-center justify-between gap-2 px-[var(--espacio-4)] py-[var(--espacio-3)] text-texto hover:bg-fondo-alt">
               <span>
                 <span className="block text-sm font-medium text-ink">{row.full_name}</span>
                 <span className="text-xs text-muted">
@@ -316,7 +334,7 @@ function ContactsPage() {
               <span className="flex flex-wrap items-center gap-2">
                 {row.relationship ? <span className="text-xs text-muted">{labelOf(RELATIONSHIP, row.relationship)}</span> : null}
                 {nextDue[row.id] !== undefined ? (
-                  <span className={`text-xs ${dueTextClass(dueTone(nextDue[row.id]))}`}>{relativeDue(nextDue[row.id])}</span>
+                  <DueChip tone={dueTone(nextDue[row.id])}>{relativeDue(nextDue[row.id])}</DueChip>
                 ) : null}
                 {row.contact_owner_user_id ? (
                   <span className="text-xs text-muted">{memberLabel(members, row.contact_owner_user_id)}</span>
@@ -325,7 +343,7 @@ function ContactsPage() {
             </Link>
           </li>
         ))}
-      </ul>
+      </RecordList>
       <Pager page={page} count={count} pageSize={PAGE} onPage={setPage} />
     </div>
   );

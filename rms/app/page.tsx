@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useSession } from "@/components/session";
+import { Section } from "@/components/page";
 import { RelationshipChip } from "@/components/status";
-import { Chip, Empty, Notice } from "@/components/ui";
+import { DueChip } from "@/components/status";
+import { Chip, Empty, Notice, TextLink } from "@/components/ui";
 import { engagementOf, type Engagement } from "@/lib/engagement";
-import { addDaysKey, dateKey, deadlinePhrase, deadlineWindow, dueTextClass, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
+import { addDaysKey, dateKey, deadlinePhrase, deadlineWindow, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { followupContactIds, openFollowupContactIds } from "@/lib/followups";
 import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
 import { followupTarget, one, type FollowupLink } from "@/lib/records";
@@ -85,119 +87,108 @@ function currentYearRange() {
   return { year, from: `${year}-01-01`, to: `${year}-12-31` };
 }
 
-function Stat({
-  label,
-  value,
-  href,
-  tone = "neutral",
-}: {
-  label: string;
-  value: number;
-  href: string;
-  tone?: "cyan" | "green" | "danger" | "neutral";
-}) {
-  const card = {
-    cyan: "border-cyan/30 bg-cyan/10 hover:border-cyan",
-    green: "border-green/60 bg-green/20 hover:border-green",
-    danger: "border-danger/30 bg-danger/10 hover:border-danger",
-    neutral: "border-line bg-paper hover:border-navy",
-  }[tone];
-  const caption = {
-    cyan: "text-cyan",
-    green: "text-navy",
-    danger: "text-danger",
-    neutral: "text-muted",
-  }[tone];
-  return (
-    <Link href={href} className={`block rounded-xl border px-4 py-4 ${card}`}>
-      <span className="block text-3xl font-medium leading-none tracking-tight text-ink">{value}</span>
-      <span className={`mt-2 block text-sm font-medium ${caption}`}>{label}</span>
-    </Link>
-  );
-}
-
 function ImportantDates({ rows }: { rows: DeadlineAlert[] }) {
   const { members } = useSession();
   if (rows.length === 0) return null;
   const today = todayKey();
-  const past = rows.some((row) => row.date < today);
   return (
-    <section className={`mb-8 rounded-xl border bg-paper p-4 ${past ? "border-danger" : "border-orange"}`}>
-      <h2 className={`text-sm font-medium ${past ? "text-danger" : "text-ink"}`}>
-        Important dates
-        <span className="ml-2">{rows.length}</span>
-      </h2>
-      <p className="mb-3 mt-1 text-xs text-muted">Submission and questions deadlines, from 10 days before close through 5 days after.</p>
-      <ul className="grid items-start gap-1 md:grid-cols-2">
-        {rows.map((row) => {
+    <Section title={<CountedTitle title="Important dates" count={rows.length} />}>
+      <p className="tipo-ui mb-[var(--espacio-3)] text-texto-secundario">Submission and questions deadlines, from 10 days before close through 5 days after.</p>
+      <ul>
+        {rows.map((row, index) => {
           const tone = dueTone(row.date, today);
           return (
-            <li key={row.key}>
-              <Link href={`/propuestas/ficha/?id=${row.proposalId}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
-                <span className="block text-sm text-ink">{row.title}</span>
-                <span className="mt-0.5 flex flex-wrap gap-x-2 text-xs">
-                  <span className="text-muted">{row.kind === "submission" ? "Submission deadline" : "Questions deadline"}</span>
-                  <span className={dueTextClass(tone)}>
+            <li key={row.key} className={index > 0 ? "border-t border-gris-claro" : ""}>
+              <Link href={`/propuestas/ficha/?id=${row.proposalId}`} className="block px-[var(--espacio-2)] py-[var(--espacio-2)] hover:bg-fondo-alt">
+                <span className="tipo-ui block text-texto">{row.title}</span>
+                <span className="mt-[var(--espacio-1)] flex flex-wrap items-center gap-x-[var(--espacio-2)] gap-y-[var(--espacio-1)]">
+                  <span className="tipo-ui text-texto-secundario">{row.kind === "submission" ? "Submission deadline" : "Questions deadline"}</span>
+                  <DueChip tone={tone}>
                     {deadlinePhrase(row.date, today)} · {formatDate(row.date)}
-                  </span>
-                  {row.institution ? <span className="text-muted">{row.institution}</span> : null}
-                  {row.owner_user_id ? <span className="text-muted">{memberLabel(members, row.owner_user_id)}</span> : null}
+                  </DueChip>
+                  {row.institution ? <span className="tipo-ui text-texto-secundario">{row.institution}</span> : null}
+                  {row.owner_user_id ? <Chip tone="neutral">{memberLabel(members, row.owner_user_id)}</Chip> : null}
                 </span>
               </Link>
             </li>
           );
         })}
       </ul>
-    </section>
+    </Section>
   );
 }
 
-function Queue({
-  title,
-  rows,
-  empty,
+function CountedTitle({ title, count }: { title: string; count: number }) {
+  return (
+    <>
+      {title} <span className="tipo-ui text-texto-secundario">({count})</span>
+    </>
+  );
+}
+
+function YearMetric({
   href,
-  alert,
+  value,
+  label,
+  tone,
 }: {
-  title: string;
-  rows: Followup[];
-  empty: string;
   href: string;
-  alert?: boolean;
+  value: number;
+  label: string;
+  tone?: "info" | "ok" | "error";
+}) {
+  const fill = tone === "info" ? "bg-feedback-info" : tone === "ok" ? "bg-feedback-ok" : tone === "error" ? "bg-feedback-error" : "";
+  return (
+    <Link href={href} className="block border-b border-r border-borde px-[var(--espacio-4)] py-[var(--espacio-3)] hover:bg-fondo-alt">
+      <span className="tipo-subtitulo block text-texto underline decoration-1 underline-offset-2">{value}</span>
+      <span className={`tipo-ui mt-[var(--espacio-1)] inline-block px-[var(--espacio-2)] text-texto ${fill}`}>{label}</span>
+    </Link>
+  );
+}
+
+function Followups({
+  groups,
+}: {
+  groups: { title: string; rows: Followup[]; href: string }[];
 }) {
   const { members } = useSession();
+  const count = groups.reduce((sum, group) => sum + group.rows.length, 0);
+  const visible = groups.filter((group) => group.rows.length > 0);
   return (
-    <section className={`rounded-xl border bg-paper p-4 ${alert && rows.length > 0 ? "border-danger" : "border-line"}`}>
-      <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className={`text-sm font-medium ${alert && rows.length > 0 ? "text-danger" : "text-ink"}`}>
-          {title}
-          <span className="ml-2">{rows.length}</span>
-        </h2>
-        <Link href={href} className="text-xs text-cyan">
-          View follow-ups
-        </Link>
-      </div>
-      {rows.length === 0 ? <Empty compact>{empty}</Empty> : null}
-      <ul>
-        {rows.map((row) => {
-          const target = followupTarget(row);
-          const tone = dueTone(row.due_at);
-          return (
-            <li key={row.id}>
-              <Link href={target?.href ?? href} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
-                <span className="block text-sm text-ink">{row.title}</span>
-                {row.description ? <span className="mt-0.5 block whitespace-pre-wrap text-xs text-muted">{row.description}</span> : null}
-                <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
-                  <span className={dueTextClass(tone)}>{relativeDue(row.due_at)}</span>
-                  {target ? <span className="text-cyan">{target.label}</span> : null}
-                  {row.assigned_to ? <Chip tone="orange">{memberLabel(members, row.assigned_to)}</Chip> : null}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
+    <Section title={<CountedTitle title="Follow-ups" count={count} />}>
+      {visible.length === 0 ? <Empty title="No follow-ups due." /> : (
+        <div className="flex flex-col gap-[var(--espacio-4)]">
+          {visible.map((group) => (
+            <div key={group.title}>
+              <div className="mb-[var(--espacio-2)] flex flex-wrap items-baseline justify-between gap-[var(--espacio-3)]">
+                <h3 className="tipo-ui-fuerte text-texto">
+                  {group.title} <span className="tipo-ui text-texto-secundario">({group.rows.length})</span>
+                </h3>
+                <TextLink href={group.href}>View follow-ups</TextLink>
+              </div>
+              <ul>
+                {group.rows.map((row, index) => {
+                  const target = followupTarget(row);
+                  return (
+                    <li key={row.id} className={index > 0 ? "border-t border-gris-claro" : ""}>
+                      <Link href={target?.href ?? group.href} className="block px-[var(--espacio-2)] py-[var(--espacio-3)] hover:bg-fondo-alt">
+                        <span className="tipo-ui-fuerte block text-texto">{row.title}</span>
+                        <span className="mt-[var(--espacio-1)] flex flex-wrap items-center gap-x-[var(--espacio-2)] gap-y-[var(--espacio-1)]">
+                          <DueChip tone={dueTone(row.due_at)}>{relativeDue(row.due_at)}</DueChip>
+                          {row.assigned_to ? <Chip tone="violet">{memberLabel(members, row.assigned_to)}</Chip> : null}
+                          {target ? <span className="tipo-ui text-texto-secundario">{target.label}</span> : null}
+                        </span>
+                        {row.description ? <span className="tipo-ui mt-[var(--espacio-1)] block whitespace-pre-wrap text-texto-secundario">{row.description}</span> : null}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+    </Section>
   );
 }
 
@@ -316,82 +307,75 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <header className="mb-8">
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h1 className="text-2xl font-medium tracking-tight text-ink">{year.year} proposals</h1>
-          <Link href={`/propuestas/?${yearQuery}`} className="text-xs text-cyan">
-            View all
-          </Link>
-        </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="In process" value={openCount} href={`/propuestas/?status=in_process&${yearQuery}`} tone="cyan" />
-          <Stat label="Won" value={won} href={`/propuestas/?status=won&${yearQuery}`} tone="green" />
-          <Stat label="Lost" value={lost} href={`/propuestas/?status=lost&${yearQuery}`} tone="danger" />
-          <Stat label="Total" value={total} href={`/propuestas/?status=counted&${yearQuery}`} />
-        </div>
-        <p className="mt-3 text-xs text-muted">
-          <Link href={`/propuestas/?status=cancelled&${yearQuery}`} className="hover:text-ink">
-            {cancelled} canceled
-          </Link>
-        </p>
+      <header className="mb-[var(--espacio-5)]">
+        <h1 className="tipo-titulo text-texto">Today</h1>
       </header>
       {error ? <Notice>{error}</Notice> : null}
-      <ImportantDates rows={alerts} />
-      <h2 className="text-lg font-medium text-ink">Today</h2>
-      <p className="mb-4 mt-1 text-sm text-muted">Follow-ups due now, proposals still to submit, and cold relationships without a follow-up.</p>
-      <div className="grid items-start gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
-          <Queue title="Overdue" rows={overdue} empty="Nothing overdue." href="/seguimiento/?vista=vencidas" alert />
-          <Queue title="Due today" rows={todayRows} empty="Nothing due today." href="/seguimiento/?vista=hoy" />
-          <Queue title="Next 7 days" rows={upcoming} empty="Nothing this week." href="/seguimiento/?vista=proximos" />
+      <section className="mb-[var(--espacio-5)]">
+        <h2 className="tipo-subtitulo mb-[var(--espacio-3)] text-texto">{year.year} proposals</h2>
+        <div className="overflow-x-auto">
+        <div className="grid min-w-[36rem] grid-cols-5 border-l border-t border-borde">
+          <YearMetric href={`/propuestas/?status=counted&${yearQuery}`} value={total} label="Total" />
+          <YearMetric href={`/propuestas/?status=in_process&${yearQuery}`} value={openCount} label="In process" tone="info" />
+          <YearMetric href={`/propuestas/?status=won&${yearQuery}`} value={won} label="Won" tone="ok" />
+          <YearMetric href={`/propuestas/?status=lost&${yearQuery}`} value={lost} label="Lost" tone="error" />
+          <YearMetric href={`/propuestas/?status=cancelled&${yearQuery}`} value={cancelled} label="Canceled" />
         </div>
-        <div className="space-y-4">
-          <Stat label="Contacts without interactions or follow-ups" value={withoutInteractions} href="/contactos/?interactions=quiet" />
-          <section className="rounded-xl border border-line bg-paper p-4">
-            <div className="mb-3 flex items-baseline justify-between gap-3">
-              <h2 className="text-sm font-medium text-ink">Proposals that need action {actions.length}</h2>
-              <Link href={`/propuestas/?${yearQuery}`} className="text-xs text-cyan">
-                View all
-              </Link>
-            </div>
-            {actions.length === 0 ? <Empty compact>Nothing left to decide.</Empty> : null}
+        </div>
+      </section>
+      <div className="grid items-start gap-[var(--espacio-5)] min-[1100px]:grid-cols-2">
+        <Followups
+          groups={[
+            { title: "Overdue", rows: overdue, href: "/seguimiento/?vista=vencidas" },
+            { title: "Due today", rows: todayRows, href: "/seguimiento/?vista=hoy" },
+            { title: "Next 7 days", rows: upcoming, href: "/seguimiento/?vista=proximos" },
+          ]}
+        />
+        <div className="flex flex-col gap-[var(--espacio-5)]">
+          <ImportantDates rows={alerts} />
+          <Section title={<CountedTitle title="Proposals that need action" count={actions.length} />} action={<TextLink href={`/propuestas/?${yearQuery}`}>View all</TextLink>}>
+            {actions.length === 0 ? <Empty title="Nothing left to decide." /> : null}
             <ul>
-              {actions.slice(0, 8).map((row) => (
-                <li key={row.id}>
-                  <Link href={`/propuestas/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
-                    <span className="block text-sm text-ink">{row.title}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <span className="text-xs text-muted">Should we apply?</span>
-                      <Chip tone="orange">{row.presentamos === "tal vez" ? "Maybe" : "Not set"}</Chip>
-                      {row.owner_user_id ? <span className="text-xs text-muted">{memberLabel(members, row.owner_user_id)}</span> : null}
+              {actions.slice(0, 8).map((row, index) => (
+                <li key={row.id} className={index > 0 ? "border-t border-gris-claro" : ""}>
+                  <Link href={`/propuestas/ficha/?id=${row.id}`} className="block px-[var(--espacio-2)] py-[var(--espacio-2)] hover:bg-fondo-alt">
+                    <span className="tipo-ui block text-texto">{row.title}</span>
+                    <span className="mt-[var(--espacio-1)] flex flex-wrap items-center gap-x-[var(--espacio-2)] gap-y-[var(--espacio-1)]">
+                      <span className="tipo-ui text-texto-secundario">Should we apply?</span>
+                      <Chip tone={row.presentamos === "tal vez" ? "aviso" : "neutral"}>{row.presentamos === "tal vez" ? "Maybe" : "Not set"}</Chip>
+                      {row.owner_user_id ? <Chip tone="neutral">{memberLabel(members, row.owner_user_id)}</Chip> : null}
                     </span>
                   </Link>
                 </li>
               ))}
             </ul>
-          </section>
-          <section className="rounded-xl border border-line bg-paper p-4">
-            <h2 className="mb-3 text-sm font-medium text-ink">
-              Cold relationships without follow-up
-              <span className="ml-2">{stale.length}</span>
-            </h2>
-            {stale.length === 0 ? <Empty compact>No cold relationships without a follow-up.</Empty> : null}
-            <ul>
-              {stale.map((row) => (
-                <li key={row.id}>
-                  <Link href={`/contactos/ficha/?id=${row.id}`} className="block rounded-lg px-2 py-1.5 hover:bg-canvas">
-                    <span className="block text-sm text-ink">{row.full_name}</span>
-                    <span className="mt-1 flex flex-wrap items-center gap-2">
-                      <RelationshipChip status={row.engagement} />
-                      <span className="text-xs text-muted">Last {formatDate(row.last_interaction_at)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          </Section>
         </div>
       </div>
+      <section className="mt-[var(--espacio-6)]">
+        <h2 className="tipo-subtitulo text-texto">Relationships</h2>
+        <p className="tipo-ui mt-[var(--espacio-2)]">
+          <TextLink href="/contactos/?interactions=quiet">{withoutInteractions} contacts without interactions or follow-ups</TextLink>
+        </p>
+        <h3 className="tipo-ui-fuerte mt-[var(--espacio-4)] text-texto">
+          Cold relationships without follow-up <span className="tipo-ui text-texto-secundario">({stale.length})</span>
+        </h3>
+        {stale.length === 0 ? <p className="tipo-ui mt-[var(--espacio-2)] text-texto-secundario">No cold relationships without a follow-up.</p> : (
+          <ul className="mt-[var(--espacio-2)]">
+            {stale.map((row) => (
+              <li key={row.id}>
+                <Link href={`/contactos/ficha/?id=${row.id}`} className="block px-[var(--espacio-2)] py-[var(--espacio-2)] hover:bg-fondo-alt">
+                  <span className="tipo-ui block text-texto">{row.full_name}</span>
+                  <span className="mt-[var(--espacio-1)] flex flex-wrap items-center gap-[var(--espacio-2)]">
+                    <RelationshipChip status={row.engagement} />
+                    <span className="tipo-ui text-texto-secundario">Last interaction {formatDate(row.last_interaction_at)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
