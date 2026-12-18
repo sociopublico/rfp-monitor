@@ -11,11 +11,11 @@ import { DocumentsSection } from "@/components/DocumentsSection";
 import { TagsSection } from "@/components/TagsSection";
 import { FollowupForm } from "@/components/FollowupForm";
 import { useSession } from "@/components/session";
-import { DueChip, InstitutionChip, ProposalChip } from "@/components/status";
-import { DefinitionList, RecordHeader } from "@/components/page";
-import { Button, Empty, Field, Notice, Tabs, controlClass } from "@/components/ui";
+import { DueChip, FollowupChip, InstitutionChip, ProposalChip } from "@/components/status";
+import { DefinitionList, RecordHeader, Section } from "@/components/page";
+import { Button, Field, IconButton, Notice, PencilIcon, RemoveIcon, Tabs, TextLink, controlClass } from "@/components/ui";
 import { httpUrlError, messageForSaveError } from "@/lib/http-url";
-import { FINDING_STATUS, FOLLOWUP_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
+import { FINDING_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
 import { dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { one } from "@/lib/records";
@@ -46,6 +46,14 @@ type Proposal = { id: string; title: string; proposal_status: string };
 type Interaction = { id: string; title: string; description: string | null; interaction_date: string; interaction_type: string };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
 type Area = { id: string; name: string };
+
+function counted(title: string, count: number) {
+  return (
+    <>
+      {title} <span className="tipo-ui text-texto-secundario">({count})</span>
+    </>
+  );
+}
 
 function Ficha() {
   const params = useSearchParams();
@@ -258,7 +266,13 @@ function Ficha() {
 
   if (!id) return <Notice>Missing institution id.</Notice>;
   if (error) return <Notice>{error}</Notice>;
-  if (!institution) return <p className="text-sm text-muted">Loading…</p>;
+  if (!institution) {
+    return (
+      <div className="min-h-24 bg-fondo-alt px-[var(--espacio-4)] py-[var(--espacio-4)]" aria-busy="true">
+        <p className="tipo-ui text-texto-secundario">Loading…</p>
+      </div>
+    );
+  }
 
   if (editing) {
     return (
@@ -278,11 +292,11 @@ function Ficha() {
             owner_user_id: institution.owner_user_id ?? "",
           }}
         />
-        <section className="mt-10 border-t border-line pt-6">
+        <section className="mt-[var(--espacio-6)] border-t border-borde pt-[var(--espacio-5)]">
           {confirmingDelete ? (
             <div>
-              <p className="text-sm text-muted">This deletes this institution and its RFP sites. This cannot be undone.</p>
-              <div className="mt-3 flex gap-2">
+              <p className="tipo-ui text-texto-secundario">This deletes this institution and its RFP sites. This cannot be undone.</p>
+              <div className="mt-[var(--espacio-3)] flex flex-wrap gap-[var(--espacio-2)]">
                 <Button variant="danger" onClick={remove}>Yes, delete</Button>
                 <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
               </div>
@@ -296,12 +310,8 @@ function Ficha() {
   }
 
   return (
-    <div>
-      {params.get("saved") === "1" ? (
-        <div className="mb-4">
-          <Notice tone="ok">Saved.</Notice>
-        </div>
-      ) : null}
+    <div className="flex flex-col gap-[var(--espacio-5)]">
+      {params.get("saved") === "1" ? <Notice tone="ok">Saved.</Notice> : null}
       <RecordHeader
         title={institution.name}
         meta={(
@@ -330,119 +340,112 @@ function Ficha() {
         items={[
           {
             term: "Website",
-            description: institution.website ? <a className="text-link" href={institution.website}>{institution.website}</a> : "—",
+            description: institution.website ? <a className="text-link break-all" href={institution.website}>{institution.website}</a> : "—",
           },
           { term: "Type", description: institution.institution_type || "—" },
           { term: "Sector", description: institution.sector || "—" },
         ]}
       />
-      {institution.description ? <p className="mt-3 text-sm">{institution.description}</p> : null}
-      {institution.notes ? <p className="mt-2 text-sm text-muted">{institution.notes}</p> : null}
+      {institution.description || institution.notes ? (
+        <div>
+          {institution.description ? <p className="tipo-parrafo whitespace-pre-wrap">{institution.description}</p> : null}
+          {institution.notes ? <p className="tipo-ui mt-[var(--espacio-2)] whitespace-pre-wrap text-texto-secundario">{institution.notes}</p> : null}
+        </div>
+      ) : null}
       <TagsSection institutionId={id} />
 
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium text-ink">Areas</h2>
-          {canWrite ? (
-            <button
-              type="button"
-              className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy"
-              onClick={() => {
-                setEditingAreaId(null);
-                setAddingArea((open) => !open);
-              }}
-            >
-              Add area
-            </button>
-          ) : null}
-        </div>
+      <Section boxed={false}
+        title={counted("Areas", areas.length)}
+        action={canWrite ? (
+          <Button
+            variant="secondary"
+            onClick={() => {
+              setEditingAreaId(null);
+              setAddingArea((open) => !open);
+            }}
+          >
+            Add area
+          </Button>
+        ) : undefined}
+      >
         {areaError ? <Notice>{areaError}</Notice> : null}
-        {areas.length === 0 ? <p className="text-sm text-muted">No areas yet.</p> : null}
-        <ul className="text-sm">
-          {areas.map((area) => (
-            <li key={area.id} className="flex items-center justify-between gap-3 py-1">
-              {editingAreaId === area.id ? (
-                <form
-                  className="flex min-w-0 flex-1 flex-wrap items-center gap-2"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void saveArea(area);
-                  }}
-                >
-                  <input
-                    className={`${controlClass} max-w-sm`}
-                    value={areaDraft}
-                    autoFocus
-                    aria-label="Area name"
-                    onChange={(event) => setAreaDraft(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Escape") setEditingAreaId(null);
+        {areas.length === 0 ? <p className="tipo-ui text-texto-secundario">No areas yet.</p> : (
+          <ul className="record-list">
+            {areas.map((area) => (
+              <li key={area.id} className="flex flex-wrap items-center justify-between gap-[var(--espacio-3)] py-[var(--espacio-3)]">
+                {editingAreaId === area.id ? (
+                  <form
+                    className="flex min-w-0 flex-1 flex-wrap items-center gap-[var(--espacio-2)]"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      void saveArea(area);
                     }}
-                  />
-                  <Button type="submit">Save</Button>
-                  <Button variant="ghost" onClick={() => setEditingAreaId(null)}>Cancel</Button>
-                </form>
-              ) : (
-                <>
-                  <span>{area.name}</span>
-                  {canWrite ? (
-                    <span className="flex shrink-0 gap-3">
-                      <button type="button" className="text-xs text-cyan" onClick={() => startEditArea(area)}>
-                        Edit
-                      </button>
-                      <button type="button" className="shrink-0 text-xs text-danger" onClick={() => removeArea(area.id)}>
-                        Remove
-                      </button>
-                    </span>
-                  ) : null}
-                </>
-              )}
-            </li>
-          ))}
-        </ul>
+                  >
+                    <input
+                      className={`${controlClass} min-w-0 max-w-sm flex-1`}
+                      value={areaDraft}
+                      autoFocus
+                      aria-label="Area name"
+                      onChange={(event) => setAreaDraft(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") setEditingAreaId(null);
+                      }}
+                    />
+                    <Button type="submit">Save</Button>
+                    <Button variant="ghost" onClick={() => setEditingAreaId(null)}>Cancel</Button>
+                  </form>
+                ) : (
+                  <>
+                    <span className="tipo-ui min-w-0 flex-1 text-texto">{area.name}</span>
+                    {canWrite ? (
+                      <span className="flex shrink-0">
+                        <IconButton label="Edit" onClick={() => startEditArea(area)}><PencilIcon /></IconButton>
+                        <IconButton label="Remove" onClick={() => removeArea(area.id)}><RemoveIcon /></IconButton>
+                      </span>
+                    ) : null}
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
         {canWrite && addingArea ? (
-          <div className="mt-3 flex flex-wrap items-end gap-2">
-            <input
-              className={`${controlClass} max-w-sm`}
-              placeholder="Area name"
-              value={areaName}
-              onChange={(event) => setAreaName(event.target.value)}
-            />
+          <div className="mt-[var(--espacio-3)] flex flex-wrap items-end gap-[var(--espacio-2)]">
+            <div className="w-full min-w-0 max-w-sm">
+              <Field label="Area name">
+                <input className={controlClass} value={areaName} onChange={(event) => setAreaName(event.target.value)} />
+              </Field>
+            </div>
             <Button onClick={addArea}>Save area</Button>
           </div>
         ) : null}
-      </section>
+      </Section>
 
-      <section className="mt-8">
-        <h2 className="mb-3 text-lg font-medium text-ink">People</h2>
+      <Section boxed={false} title={counted("People", contacts.length)}>
         {contacts.length === 0 ? (
-          <Empty>
-            <p>No people at this institution.</p>
-            {canWrite ? (
-              <Link href={`/contactos/nueva/?institucion=${id}`} className="mt-2 inline-block text-sm font-medium text-cyan">
-                New contact
-              </Link>
-            ) : null}
-          </Empty>
+          <div>
+            <p className="tipo-ui text-texto-secundario">No people at this institution.</p>
+            {canWrite ? <div className="mt-[var(--espacio-2)]"><Button variant="secondary" href={`/contactos/nueva/?institucion=${id}`}>New contact</Button></div> : null}
+          </div>
         ) : (
-          <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
+          <ul className="record-list">
             {contacts.map((contact) => {
               const next = nextByPerson[contact.id];
               const tone = next ? dueTone(next.due_at) : "none";
               const areaName = one(contact.rms_areas)?.name;
               return (
                 <li key={contact.id}>
-                  <Link href={`/contactos/ficha/?id=${contact.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
-                    <span>
-                      <span className="block text-sm font-medium text-ink">{contact.full_name}</span>
-                      <span className="text-xs text-muted">
+                  <Link href={`/contactos/ficha/?id=${contact.id}`} className="flex flex-wrap items-center justify-between gap-[var(--espacio-2)] py-[var(--espacio-3)] hover:bg-fondo-alt">
+                    <span className="min-w-0">
+                      <span className="tipo-ui-fuerte block text-texto">{contact.full_name}</span>
+                      <span className="tipo-ui text-texto-secundario">
                         {contact.job_title || "No job title"}
                         {areaName ? ` · ${areaName}` : ""}
                         {lastByPerson[contact.id] ? ` · Last ${formatDate(lastByPerson[contact.id])}` : " · No contact"}
                       </span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-2">
-                      {contact.relationship ? <span className="text-xs text-muted">{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
+                    <span className="flex flex-wrap items-center gap-[var(--espacio-2)]">
+                      {contact.relationship ? <span className="tipo-ui text-texto-secundario">{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
                       {next ? <DueChip tone={tone}>{relativeDue(next.due_at)}</DueChip> : <span className="tipo-ui text-texto-secundario">No follow-up</span>}
                     </span>
                   </Link>
@@ -451,9 +454,9 @@ function Ficha() {
             })}
           </ul>
         )}
-      </section>
+      </Section>
 
-      <div className="mt-8">
+      <div>
         <Tabs
           value={tab}
           onChange={setTab}
@@ -465,7 +468,7 @@ function Ficha() {
           ]}
         />
         {tab === "actividad" ? (
-          <div className="space-y-8">
+          <div className="flex flex-col gap-[var(--espacio-5)]">
             <ActivityTimeline
               items={interactions}
               canWrite={canWrite}
@@ -481,41 +484,34 @@ function Ficha() {
               }
               onEdited={() => load()}
             />
-            <section>
-              <div className="mb-2 flex flex-wrap items-center gap-3">
-                <h2 className="text-lg font-medium">Follow-ups</h2>
-                {canWrite && followups.length > 0 ? (
-                  <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingFollowup((open) => !open)}>
-                    New follow-up
-                  </button>
-                ) : null}
-              </div>
+            <Section boxed={false}
+              title={counted("Follow-ups", followups.length)}
+              action={canWrite && followups.length > 0 ? (
+                <Button variant="secondary" onClick={() => setAddingFollowup((open) => !open)}>New follow-up</Button>
+              ) : undefined}
+            >
               {followups.length === 0 ? (
-                <Empty>
-                  <p>No follow-ups.</p>
-                  {canWrite ? (
-                    <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFollowup(true)}>
-                      New follow-up
-                    </button>
-                  ) : null}
-                </Empty>
+                <div>
+                  <p className="tipo-ui text-texto-secundario">No follow-ups.</p>
+                  {canWrite ? <div className="mt-[var(--espacio-2)]"><Button variant="secondary" onClick={() => setAddingFollowup(true)}>New follow-up</Button></div> : null}
+                </div>
               ) : (
-                <ul className="space-y-1 text-sm">
+                <ul className="record-list">
                   {followups.map((item) => (
-                    <li key={item.id}>
-                      <div className="flex flex-wrap gap-x-2">
-                        <span className="text-ink">{item.title}</span>
+                    <li key={item.id} className="py-[var(--espacio-3)]">
+                      <div className="flex flex-wrap items-center gap-x-[var(--espacio-2)] gap-y-[var(--espacio-1)]">
+                        <span className="tipo-ui text-texto">{item.title}</span>
                         <DueChip tone={item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
                         <CalendarLink title={item.title} date={item.due_at} details={item.description} />
-                        <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
+                        <FollowupChip status={item.status} />
                       </div>
-                      {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-muted">{item.description}</p> : null}
+                      {item.description ? <p className="tipo-ui mt-[var(--espacio-1)] whitespace-pre-wrap text-texto-secundario">{item.description}</p> : null}
                     </li>
                   ))}
                 </ul>
               )}
               {canWrite && addingFollowup ? (
-                <div className="mt-3">
+                <div className="mt-[var(--espacio-3)]">
                   <FollowupForm
                     institutionId={id}
                     onSaved={() => load()}
@@ -523,130 +519,120 @@ function Ficha() {
                   />
                 </div>
               ) : null}
-            </section>
+            </Section>
           </div>
         ) : null}
         {tab === "propuestas" ? (
-          <section>
+          <Section boxed={false}
+            title={counted("Proposals", proposals.length)}
+            action={canWrite && proposals.length > 0 ? (
+              <Button variant="secondary" href={`/propuestas/nueva/?institucion=${id}`}>Add proposal</Button>
+            ) : undefined}
+          >
             {proposals.length === 0 ? (
-              <Empty>
-                <p>No proposals.</p>
-                {canWrite ? (
-                  <Link href={`/propuestas/nueva/?institucion=${id}`} className="mt-2 inline-block text-sm font-medium text-cyan">
-                    Add proposal
-                  </Link>
-                ) : null}
-              </Empty>
-            ) : (
-              <div className="mb-3">
-                {canWrite ? (
-                  <Link href={`/propuestas/nueva/?institucion=${id}`} className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy">
-                    Add proposal
-                  </Link>
-                ) : null}
+              <div>
+                <p className="tipo-ui text-texto-secundario">No proposals.</p>
+                {canWrite ? <div className="mt-[var(--espacio-2)]"><Button variant="secondary" href={`/propuestas/nueva/?institucion=${id}`}>Add proposal</Button></div> : null}
               </div>
+            ) : (
+              <ul className="record-list">
+                {proposals.map((proposal) => (
+                  <li key={proposal.id} className="flex flex-wrap items-center gap-[var(--espacio-2)] py-[var(--espacio-3)]">
+                    <TextLink href={`/propuestas/ficha/?id=${proposal.id}`}>{proposal.title}</TextLink>
+                    <ProposalChip status={proposal.proposal_status} />
+                  </li>
+                ))}
+              </ul>
             )}
-            <ul className="space-y-2">
-              {proposals.map((proposal) => (
-                <li key={proposal.id} className="flex flex-wrap items-center gap-2">
-                  <Link className="text-sm text-cyan" href={`/propuestas/ficha/?id=${proposal.id}`}>{proposal.title}</Link>
-                  <ProposalChip status={proposal.proposal_status} />
-                </li>
-              ))}
-            </ul>
-          </section>
+          </Section>
         ) : null}
         {tab === "monitoreo" ? (
-          <div className="space-y-8">
-      <section>
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">RFP sites</h2>
-          {canWrite && sources.length > 0 ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingSource((open) => !open)}>
-              Add site
-            </button>
-          ) : null}
-        </div>
-        {sources.length === 0 ? (
-          <Empty>
-            <p>No sites.</p>
-            {canWrite ? (
-              <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingSource(true)}>
-                Add site
-              </button>
-            ) : null}
-          </Empty>
-        ) : null}
-        <ul className="space-y-2">
-          {sources.map((source) => (
-            <li key={source.id} className="rounded-xl border border-line bg-paper px-3 py-2 text-sm">
-              <a className="text-cyan" href={source.url}>{source.url}</a>
-              <p className="text-xs text-muted">
-                {labelOf(WATCH_STATUS, source.watch_status)}
-                {source.monitor_status ? ` · ${source.monitor_status}` : ""}
-                {source.keywords?.length ? ` · ${source.keywords.join(", ")}` : ""}
-                {source.appeared_between ? ` · ${source.appeared_between}` : ""}
-                {source.page_date ? ` · ${formatDate(source.page_date)}` : ""}
-              </p>
-            </li>
-          ))}
-        </ul>
-        {canWrite && addingSource ? (
-          <div className="mt-3 space-y-2">
-            {sourceError ? <Notice>{sourceError}</Notice> : null}
-            <div className="flex flex-wrap items-end gap-2">
-            <input className={`${controlClass} max-w-lg`} placeholder="https://..." value={url} onChange={(event) => { setUrl(event.target.value); setSourceError(null); }} />
-            <Field label="Has an RFP site">
-              <select className={controlClass} value={watch} onChange={(event) => setWatch(event.target.value)}>
-                {WATCH_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-              </select>
-            </Field>
-            <Button onClick={addSource}>Save site</Button>
-            </div>
-          </div>
-        ) : null}
-      </section>
-
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Possible RFPs</h2>
-          {canWrite && findings.length > 0 ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFinding((open) => !open)}>
-              Add finding
-            </button>
-          ) : null}
-        </div>
-        {findings.length === 0 ? (
-          <Empty>
-            <p>No findings.</p>
-            {canWrite ? (
-              <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFinding(true)}>
-                Add finding
-              </button>
-            ) : null}
-          </Empty>
-        ) : null}
-        <ul className="space-y-2">
-          {findings.map((finding) => (
-            <li key={finding.id} className="text-sm">
-              {finding.title} · {labelOf(FINDING_STATUS, finding.finding_status)}
-              {finding.url ? <a className="ml-2 text-cyan" href={finding.url}>open</a> : null}
-            </li>
-          ))}
-        </ul>
-        {canWrite && addingFinding ? (
-          <div className="mt-3 flex flex-wrap items-end gap-2">
-            <input className={`${controlClass} max-w-sm`} placeholder="Title" value={findingTitle} onChange={(event) => setFindingTitle(event.target.value)} />
-            <Field label="Site">
-              <select className={controlClass} value={findingSource} onChange={(event) => setFindingSource(event.target.value)}>
-                <option value="">No site</option>
-                {sources.map((source) => <option key={source.id} value={source.id}>{source.url}</option>)}
-              </select>
-            </Field>
-            <Button onClick={addFinding}>Save finding</Button>
-          </div>
-        ) : null}
-      </section>
+          <div className="flex flex-col gap-[var(--espacio-5)]">
+            <Section boxed={false}
+              title={counted("RFP sites", sources.length)}
+              action={canWrite && sources.length > 0 ? (
+                <Button variant="secondary" onClick={() => setAddingSource((open) => !open)}>Add site</Button>
+              ) : undefined}
+            >
+              {sources.length === 0 ? (
+                <div>
+                  <p className="tipo-ui text-texto-secundario">No sites.</p>
+                  {canWrite ? <div className="mt-[var(--espacio-2)]"><Button variant="secondary" onClick={() => setAddingSource(true)}>Add site</Button></div> : null}
+                </div>
+              ) : (
+                <ul className="record-list">
+                  {sources.map((source) => (
+                    <li key={source.id} className="py-[var(--espacio-3)]">
+                      <a className="text-link break-all" href={source.url}>{source.url}</a>
+                      <p className="tipo-ui text-texto-secundario">
+                        {labelOf(WATCH_STATUS, source.watch_status)}
+                        {source.monitor_status ? ` · ${source.monitor_status}` : ""}
+                        {source.keywords?.length ? ` · ${source.keywords.join(", ")}` : ""}
+                        {source.appeared_between ? ` · ${source.appeared_between}` : ""}
+                        {source.page_date ? ` · ${formatDate(source.page_date)}` : ""}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canWrite && addingSource ? (
+                <div className="mt-[var(--espacio-3)] flex flex-col gap-[var(--espacio-2)]">
+                  {sourceError ? <Notice>{sourceError}</Notice> : null}
+                  <div className="flex flex-wrap items-end gap-[var(--espacio-2)]">
+                    <div className="w-full min-w-0 max-w-lg">
+                      <Field label="URL">
+                        <input className={controlClass} value={url} onChange={(event) => { setUrl(event.target.value); setSourceError(null); }} placeholder="https://" />
+                      </Field>
+                    </div>
+                    <Field label="Has an RFP site">
+                      <select className={controlClass} value={watch} onChange={(event) => setWatch(event.target.value)}>
+                        {WATCH_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                      </select>
+                    </Field>
+                    <Button onClick={addSource}>Save site</Button>
+                  </div>
+                </div>
+              ) : null}
+            </Section>
+            <Section boxed={false}
+              title={counted("Possible RFPs", findings.length)}
+              action={canWrite && findings.length > 0 ? (
+                <Button variant="secondary" onClick={() => setAddingFinding((open) => !open)}>Add finding</Button>
+              ) : undefined}
+            >
+              {findings.length === 0 ? (
+                <div>
+                  <p className="tipo-ui text-texto-secundario">No findings.</p>
+                  {canWrite ? <div className="mt-[var(--espacio-2)]"><Button variant="secondary" onClick={() => setAddingFinding(true)}>Add finding</Button></div> : null}
+                </div>
+              ) : (
+                <ul className="record-list">
+                  {findings.map((finding) => (
+                    <li key={finding.id} className="flex flex-wrap items-baseline gap-x-[var(--espacio-2)] gap-y-[var(--espacio-1)] py-[var(--espacio-3)]">
+                      <span className="tipo-ui text-texto">{finding.title}</span>
+                      <span className="tipo-ui text-texto-secundario">{labelOf(FINDING_STATUS, finding.finding_status)}</span>
+                      {finding.url ? <a className="text-link" href={finding.url}>open</a> : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canWrite && addingFinding ? (
+                <div className="mt-[var(--espacio-3)] flex flex-wrap items-end gap-[var(--espacio-2)]">
+                  <div className="w-full min-w-0 max-w-sm">
+                    <Field label="Title">
+                      <input className={controlClass} value={findingTitle} onChange={(event) => setFindingTitle(event.target.value)} />
+                    </Field>
+                  </div>
+                  <Field label="Site">
+                    <select className={controlClass} value={findingSource} onChange={(event) => setFindingSource(event.target.value)}>
+                      <option value="">No site</option>
+                      {sources.map((source) => <option key={source.id} value={source.id}>{source.url}</option>)}
+                    </select>
+                  </Field>
+                  <Button onClick={addFinding}>Save finding</Button>
+                </div>
+              ) : null}
+            </Section>
           </div>
         ) : null}
         {tab === "documentos" ? <DocumentsSection institutionId={id} deferForm embedded /> : null}
@@ -657,7 +643,7 @@ function Ficha() {
 
 export default function InstitutionFichaPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+    <Suspense fallback={<div className="min-h-24 bg-fondo-alt px-[var(--espacio-4)] py-[var(--espacio-4)]" aria-busy="true"><p className="tipo-ui text-texto-secundario">Loading…</p></div>}>
       <Ficha />
     </Suspense>
   );

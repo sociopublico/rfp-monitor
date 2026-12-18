@@ -1,4 +1,5 @@
 export { Button } from "@/components/ui/button";
+export { IconButton, PencilIcon, RemoveIcon } from "@/components/ui/icon-button";
 export { TextLink } from "@/components/ui/text-link";
 export { Field, controlClass } from "@/components/ui/field";
 export { Notice } from "@/components/ui/notice";

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/session";
-import { Notice, controlClass } from "@/components/ui";
+import { Button, IconButton, Notice, RemoveIcon, controlClass } from "@/components/ui";
 import { fail } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -149,39 +149,41 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
   }
 
   return (
-    <section className="mt-8">
-      <div className="mb-2 flex flex-wrap items-center gap-3">
-        <h2 className="text-lg font-medium text-ink">Tags</h2>
+    <section>
+      <div className="mb-[var(--espacio-3)] flex flex-wrap items-baseline justify-between gap-[var(--espacio-3)]">
+        <h2 className="tipo-subtitulo text-texto">
+          Tags <span className="tipo-ui text-texto-secundario">({applied.length})</span>
+        </h2>
         {canWrite ? (
-          <button
-            type="button"
-            className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy"
+          <Button
+            variant="secondary"
             onClick={() => {
               setQuery("");
               setAdding((open) => !open);
             }}
           >
             Add tag
-          </button>
+          </Button>
         ) : null}
       </div>
       {error ? <Notice>{error}</Notice> : null}
-      {applied.length === 0 ? <p className="text-sm text-muted">No tags yet.</p> : null}
-      <ul className="text-sm">
-        {applied.map((tag) => {
-          const link = links.find((item) => item.tag_id === tag.id);
-          return (
-            <li key={tag.id} className="flex items-center justify-between gap-3 py-1">
-              <span>{tag.name}</span>
-              {canWrite && link ? (
-                <button type="button" className="shrink-0 text-xs text-danger" onClick={() => remove(link.id)}>
-                  Remove
-                </button>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+      {applied.length === 0 ? <p className="tipo-ui text-texto-secundario">No tags yet.</p> : (
+        <ul>
+          {applied.map((tag) => {
+            const link = links.find((item) => item.tag_id === tag.id);
+            return (
+              <li key={tag.id} className="flex items-center justify-between gap-[var(--espacio-3)] py-[var(--espacio-2)]">
+                <span className="tipo-ui text-texto">{tag.name}</span>
+                {canWrite && link ? (
+                  <IconButton label="Remove" disabled={busy} onClick={() => remove(link.id)}>
+                    <RemoveIcon />
+                  </IconButton>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       {canWrite && adding ? (
         <div className="mt-3 max-w-sm">
           <input

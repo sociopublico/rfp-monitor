@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { DefinitionList, FilterBar, NameCatalog, RecordHeader, RecordList, Section } from "@/components/page";
 import { DueChip, FollowupChip, InstitutionChip, PriorityChip, ProposalChip, RelationshipChip } from "@/components/status";
-import { Button, Chip, Empty, Field, Notice, PageHeader, Pager, Tabs, TextLink, controlClass } from "@/components/ui";
+import { Button, Chip, Empty, Field, IconButton, Notice, PageHeader, Pager, PencilIcon, RemoveIcon, Tabs, TextLink, controlClass } from "@/components/ui";
 
 const NEUTRALS = [
   ["blanco", "var(--blanco)"],
@@ -98,6 +98,8 @@ function Catalog() {
           <Button loading>Saving…</Button>
           <Button href="/ui-kit/">Link</Button>
           <Button label="Edit">+</Button>
+          <IconButton label="Edit"><PencilIcon /></IconButton>
+          <IconButton label="Remove"><RemoveIcon /></IconButton>
         </div>
       </section>
       <section>

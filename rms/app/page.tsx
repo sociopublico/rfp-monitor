@@ -160,9 +160,9 @@ function Followups({
         <div className="flex flex-col gap-[var(--espacio-4)]">
           {visible.map((group) => (
             <div key={group.title}>
-              <div className="mb-[var(--espacio-2)] flex flex-wrap items-baseline justify-between gap-[var(--espacio-3)]">
-                <h3 className="tipo-ui-fuerte text-texto">
-                  {group.title} <span className="tipo-ui text-texto-secundario">({group.rows.length})</span>
+              <div className="-mx-[var(--espacio-5)] mb-[var(--espacio-2)] flex flex-wrap items-center justify-between gap-[var(--espacio-3)] bg-fondo-alt px-[var(--espacio-5)] py-[var(--espacio-2)]">
+                <h3 className="tipo-etiqueta text-texto">
+                  {group.title} <span className="text-texto-secundario">({group.rows.length})</span>
                 </h3>
                 <TextLink href={group.href}>View follow-ups</TextLink>
               </div>
