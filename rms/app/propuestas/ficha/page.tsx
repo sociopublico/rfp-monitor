@@ -45,9 +45,9 @@ function DatedValue({ label, value, eventTitle, details }: { label: string; valu
       {value ? (
         <>
           {" "}
-          <a className="text-link" href={googleCalendarUrl(`${eventTitle} — ${label}`, value, details)} target="_blank" rel="noreferrer">
+          <TextLink href={googleCalendarUrl(`${eventTitle} — ${label}`, value, details)} target="_blank" rel="noreferrer">
             Add to calendar
-          </a>
+          </TextLink>
         </>
       ) : null}
     </>

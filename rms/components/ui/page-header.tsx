@@ -1,3 +1,6 @@
+"use client";
+
+import { PageHeader as UiPageHeader } from "@sociopublico/ui-interna";
 import { Button } from "@/components/ui/button";
 
 export function PageHeader({
@@ -8,13 +11,8 @@ export function PageHeader({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-[var(--espacio-4)] flex flex-wrap items-center justify-between gap-[var(--espacio-3)]">
-      <h1 className="tipo-titulo text-texto">{title}</h1>
-      {action ? (
-        <Button href={action.href} variant="primary">
-          {action.label}
-        </Button>
-      ) : null}
+    <div className="mb-[var(--espacio-4)]">
+      <UiPageHeader title={title} action={action ? <Button href={action.href}>{action.label}</Button> : undefined} />
     </div>
   );
 }

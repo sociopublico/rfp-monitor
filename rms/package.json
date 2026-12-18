@@ -10,6 +10,7 @@
     "build": "next build"
   },
   "dependencies": {
+    "@sociopublico/ui-interna": "github:sociopublico/socio-ui-interna#main",
     "@supabase/supabase-js": "^2.112.3",
     "next": "16.4.5",
     "react": "19.2.8",

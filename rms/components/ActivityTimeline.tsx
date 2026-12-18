@@ -344,16 +344,16 @@ export function ActivityTimeline({
       {linkError ? <Notice>{linkError}</Notice> : null}
       {adding ? <div className="mb-4">{form}</div> : null}
       {items.length === 0 ? (
-        <Empty>
-          <p>No interactions.</p>
+        <div>
+          <Empty title="No interactions." />
           {canWrite && onAdd ? (
-            <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={onAdd}>
-              Log interaction
-            </button>
+            <div className="mt-[var(--espacio-2)]">
+              <Button variant="secondary" onClick={onAdd}>Log interaction</Button>
+            </div>
           ) : null}
-        </Empty>
+        </div>
       ) : null}
-      {items.length > 0 && visible.length === 0 ? <Empty>Nothing of this type.</Empty> : null}
+      {items.length > 0 && visible.length === 0 ? <Empty title="Nothing of this type." /> : null}
       {visible.length > 0 ? (
         <ol className="space-y-4 border-l border-line pl-4">
           {visible.map((item) => (

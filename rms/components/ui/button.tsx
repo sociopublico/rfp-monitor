@@ -1,17 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { Button as UiButton, buttonClassName, type ButtonVariant as UiButtonVariant } from "@sociopublico/ui-interna";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-
-const buttonClass: Record<Exclude<ButtonVariant, "ghost">, string> = {
-  primary:
-    "border border-accion bg-accion text-accion-texto tipo-ui-fuerte hover:opacity-[var(--opacidad-hover)] active:opacity-[var(--opacidad-activo)]",
-  secondary:
-    "border border-borde bg-transparent text-texto tipo-ui hover:bg-fondo-alt",
-  danger:
-    "border border-borde bg-feedback-error text-texto-sobre-color tipo-ui hover:opacity-[var(--opacidad-hover)]",
-};
+export type ButtonVariant = UiButtonVariant | "ghost";
 
 export function Button({
   children,
@@ -32,26 +24,21 @@ export function Button({
   href?: string;
   label?: string;
 }) {
-  const look = buttonClass[variant === "ghost" ? "secondary" : variant];
-  const className = `inline-flex min-h-[var(--control-alto)] items-center justify-center px-[var(--espacio-3)] py-[var(--espacio-2)] disabled:bg-fondo-alt disabled:text-texto-deshabilitado disabled:opacity-100 disabled:hover:bg-fondo-alt disabled:hover:opacity-100 ${look}`;
-  const off = Boolean(disabled || loading);
-  if (href && !off) {
+  const look: UiButtonVariant = variant === "ghost" ? "secondary" : variant;
+  if (href && !disabled && !loading) {
     return (
-      <Link href={href} className={className} aria-label={label} onClick={onClick}>
-        {children}
-      </Link>
+      <UiButton
+        link={
+          <Link href={href} className={buttonClassName(look)} aria-label={label} onClick={onClick}>
+            {children}
+          </Link>
+        }
+      />
     );
   }
   return (
-    <button
-      type={type}
-      disabled={off}
-      aria-busy={loading || undefined}
-      aria-label={label}
-      onClick={onClick}
-      className={className}
-    >
+    <UiButton variant={look} type={type} disabled={disabled} loading={loading} label={label} onClick={onClick}>
       {children}
-    </button>
+    </UiButton>
   );
 }

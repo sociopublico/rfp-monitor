@@ -26,7 +26,10 @@ const stix = STIX_Two_Text({
 });
 
 export const metadata: Metadata = {
-  title: "RFP Socio Monitor",
+  title: {
+    default: "Today | CRM Socio",
+    template: "%s | CRM Socio",
+  },
   description: "Institutions, contacts, and proposals for sociopúblico",
 };
 

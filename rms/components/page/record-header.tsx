@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { PageHeader } from "@sociopublico/ui-interna";
 
 export function RecordHeader({
   title,
@@ -10,12 +13,8 @@ export function RecordHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-[var(--espacio-4)] flex items-start gap-[var(--espacio-3)]">
-      <div className="min-w-0 flex-1">
-        <h1 className="tipo-titulo break-words text-texto">{title}</h1>
-        {meta ? <div className="tipo-ui mt-[var(--espacio-1)] text-texto-secundario">{meta}</div> : null}
-      </div>
-      {actions}
+    <div className="mb-[var(--espacio-4)]">
+      <PageHeader title={title} description={meta} action={actions} />
     </div>
   );
 }

@@ -16,7 +16,7 @@ import { DefinitionList, RecordHeader, Section } from "@/components/page";
 import { Button, Field, IconButton, Notice, PencilIcon, RemoveIcon, Tabs, TextLink, controlClass } from "@/components/ui";
 import { httpUrlError, messageForSaveError } from "@/lib/http-url";
 import { FINDING_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
-import { dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
+import { dueTone, formatDate, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
@@ -59,7 +59,7 @@ function Ficha() {
   const params = useSearchParams();
   const router = useRouter();
   const id = params.get("id");
-  const { access, members } = useSession();
+  const { access } = useSession();
   const canWrite = access === "write";
   const [editing, setEditing] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -277,7 +277,9 @@ function Ficha() {
   if (editing) {
     return (
       <div>
-        <button type="button" className="text-link mb-[var(--espacio-3)]" onClick={closeEditor}>Back to details</button>
+        <div className="mb-[var(--espacio-3)]">
+          <Button variant="ghost" onClick={closeEditor}>Back to details</Button>
+        </div>
         <InstitutionForm
           initial={{
             id: institution.id,
@@ -289,7 +291,6 @@ function Ficha() {
             description: institution.description ?? "",
             notes: institution.notes ?? "",
             status: institution.status,
-            owner_user_id: institution.owner_user_id ?? "",
           }}
         />
         <section className="mt-[var(--espacio-6)] border-t border-borde pt-[var(--espacio-5)]">
@@ -318,43 +319,36 @@ function Ficha() {
           <span className="flex flex-wrap items-center gap-[var(--espacio-2)]">
             {institution.alias ? <span>{institution.alias}</span> : null}
             <InstitutionChip status={institution.status} />
-            <span>{memberLabel(members, institution.owner_user_id)}</span>
           </span>
         )}
         actions={canWrite ? (
-          <button
-            type="button"
-            aria-label="Edit"
-            title="Edit"
-            onClick={() => setEditing(true)}
-            className="inline-flex h-[var(--control-alto)] w-[var(--control-alto)] shrink-0 items-center justify-center border border-borde text-texto hover:bg-fondo-alt"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
-              <path strokeLinecap="round" strokeLinejoin="round" d="M14.25 6.1 17.9 9.75" />
-            </svg>
-          </button>
+          <IconButton label="Edit" onClick={() => setEditing(true)}><PencilIcon /></IconButton>
         ) : null}
       />
-      <DefinitionList
-        items={[
-          {
-            term: "Website",
-            description: institution.website ? <a className="text-link break-all" href={institution.website}>{institution.website}</a> : "—",
-          },
-          { term: "Type", description: institution.institution_type || "—" },
-          { term: "Sector", description: institution.sector || "—" },
-        ]}
-      />
-      {institution.description || institution.notes ? (
-        <div>
-          {institution.description ? <p className="tipo-parrafo whitespace-pre-wrap">{institution.description}</p> : null}
-          {institution.notes ? <p className="tipo-ui mt-[var(--espacio-2)] whitespace-pre-wrap text-texto-secundario">{institution.notes}</p> : null}
-        </div>
-      ) : null}
+      <div className="flex flex-col gap-[var(--espacio-3)]">
+        <DefinitionList
+          items={[
+            {
+              term: "Website",
+              description: institution.website ? <TextLink href={institution.website} className="break-all" target="_blank" rel="noreferrer">{institution.website}</TextLink> : "—",
+            },
+            { term: "Type", description: institution.institution_type || "—" },
+            { term: "Sector", description: institution.sector || "—" },
+          ]}
+        />
+        {institution.description || institution.notes ? (
+          <div>
+            {institution.description ? <p className="tipo-parrafo whitespace-pre-wrap">{institution.description}</p> : null}
+            {institution.notes ? (
+              <p className={`tipo-ui whitespace-pre-wrap text-texto-secundario${institution.description ? " mt-[var(--espacio-2)]" : ""}`}>{institution.notes}</p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      <div className="grid items-start gap-[var(--espacio-5)] min-[720px]:grid-cols-2">
       <TagsSection institutionId={id} />
 
-      <Section boxed={false}
+      <Section boxed={false} cluster
         title={counted("Areas", areas.length)}
         action={canWrite ? (
           <Button
@@ -370,19 +364,19 @@ function Ficha() {
       >
         {areaError ? <Notice>{areaError}</Notice> : null}
         {areas.length === 0 ? <p className="tipo-ui text-texto-secundario">No areas yet.</p> : (
-          <ul className="record-list">
+          <ul className="flex flex-col items-start gap-[var(--espacio-2)]">
             {areas.map((area) => (
-              <li key={area.id} className="flex flex-wrap items-center justify-between gap-[var(--espacio-3)] py-[var(--espacio-3)]">
+              <li key={area.id} className="max-w-full">
                 {editingAreaId === area.id ? (
                   <form
-                    className="flex min-w-0 flex-1 flex-wrap items-center gap-[var(--espacio-2)]"
+                    className="flex w-full min-w-0 max-w-sm flex-wrap items-center gap-[var(--espacio-2)]"
                     onSubmit={(event) => {
                       event.preventDefault();
                       void saveArea(area);
                     }}
                   >
                     <input
-                      className={`${controlClass} min-w-0 max-w-sm flex-1`}
+                      className={`${controlClass} min-w-0 flex-1`}
                       value={areaDraft}
                       autoFocus
                       aria-label="Area name"
@@ -395,15 +389,15 @@ function Ficha() {
                     <Button variant="ghost" onClick={() => setEditingAreaId(null)}>Cancel</Button>
                   </form>
                 ) : (
-                  <>
-                    <span className="tipo-ui min-w-0 flex-1 text-texto">{area.name}</span>
+                  <span className="inline-flex max-w-full flex-wrap items-center gap-[var(--espacio-1)]">
+                    <span className="tipo-ui min-w-0 break-words text-texto">{area.name}</span>
                     {canWrite ? (
                       <span className="flex shrink-0">
-                        <IconButton label="Edit" onClick={() => startEditArea(area)}><PencilIcon /></IconButton>
-                        <IconButton label="Remove" onClick={() => removeArea(area.id)}><RemoveIcon /></IconButton>
+                        <IconButton label={`Edit ${area.name}`} onClick={() => startEditArea(area)}><PencilIcon /></IconButton>
+                        <IconButton label={`Remove ${area.name}`} onClick={() => removeArea(area.id)}><RemoveIcon /></IconButton>
                       </span>
                     ) : null}
-                  </>
+                  </span>
                 )}
               </li>
             ))}
@@ -420,6 +414,7 @@ function Ficha() {
           </div>
         ) : null}
       </Section>
+      </div>
 
       <Section boxed={false} title={counted("People", contacts.length)}>
         {contacts.length === 0 ? (
@@ -563,7 +558,7 @@ function Ficha() {
                 <ul className="record-list">
                   {sources.map((source) => (
                     <li key={source.id} className="py-[var(--espacio-3)]">
-                      <a className="text-link break-all" href={source.url}>{source.url}</a>
+                      <TextLink href={source.url} className="break-all" target="_blank" rel="noreferrer">{source.url}</TextLink>
                       <p className="tipo-ui text-texto-secundario">
                         {labelOf(WATCH_STATUS, source.watch_status)}
                         {source.monitor_status ? ` · ${source.monitor_status}` : ""}
@@ -611,7 +606,7 @@ function Ficha() {
                     <li key={finding.id} className="flex flex-wrap items-baseline gap-x-[var(--espacio-2)] gap-y-[var(--espacio-1)] py-[var(--espacio-3)]">
                       <span className="tipo-ui text-texto">{finding.title}</span>
                       <span className="tipo-ui text-texto-secundario">{labelOf(FINDING_STATUS, finding.finding_status)}</span>
-                      {finding.url ? <a className="text-link" href={finding.url}>open</a> : null}
+                      {finding.url ? <TextLink href={finding.url} target="_blank" rel="noreferrer">open</TextLink> : null}
                     </li>
                   ))}
                 </ul>

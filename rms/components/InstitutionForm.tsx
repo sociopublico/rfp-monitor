@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
-import { UserSelect } from "@/components/pickers";
 import { httpUrlError, messageForSaveError } from "@/lib/http-url";
 import { INSTITUTION_STATUS } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
@@ -18,7 +17,6 @@ export type InstitutionValues = {
   description: string;
   notes: string;
   status: string;
-  owner_user_id: string;
 };
 
 export const emptyInstitution: InstitutionValues = {
@@ -30,7 +28,6 @@ export const emptyInstitution: InstitutionValues = {
   description: "",
   notes: "",
   status: "active",
-  owner_user_id: "",
 };
 
 export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
@@ -76,7 +73,6 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
       description: values.description.trim() || null,
       notes: values.notes.trim() || null,
       status: values.status,
-      owner_user_id: values.owner_user_id || null,
     };
     const result = values.id
       ? await getSupabase().from("rms_institutions").update(payload).eq("id", values.id).select("id").single()
@@ -126,7 +122,6 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
           ))}
         </select>
       </Field>
-      <UserSelect label="Owner" value={values.owner_user_id} onChange={(value) => set("owner_user_id", value)} />
       <div className="md:col-span-2">
         <Field label="Description">
           <textarea className={controlClass} rows={3} value={values.description} onChange={(event) => set("description", event.target.value)} />

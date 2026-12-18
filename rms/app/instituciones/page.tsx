@@ -7,7 +7,7 @@ import { InstitutionChip } from "@/components/status";
 import { FilterBar, RecordList } from "@/components/page";
 import { Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
 import { INSTITUTION_STATUS } from "@/lib/options";
-import { likeTerm, memberLabel, memberName } from "@/lib/format";
+import { likeTerm } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -16,16 +16,14 @@ type Row = {
   alias: string | null;
   sector: string | null;
   status: string;
-  owner_user_id: string | null;
 };
 
 const PAGE = 25;
 
 export default function InstitutionsPage() {
-  const { access, members } = useSession();
+  const { access } = useSession();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
-  const [owner, setOwner] = useState("");
   const [rows, setRows] = useState<Row[]>([]);
   const [count, setCount] = useState(0);
   const [page, setPage] = useState(0);
@@ -36,11 +34,10 @@ export default function InstitutionsPage() {
     const term = likeTerm(search);
     let query = getSupabase()
       .from("rms_institutions")
-      .select("id,name,alias,sector,status,owner_user_id", { count: "exact" })
+      .select("id,name,alias,sector,status", { count: "exact" })
       .order("name");
     if (term) query = query.or(`name.ilike.%${term}%,alias.ilike.%${term}%`);
     if (status) query = query.eq("status", status);
-    if (owner) query = query.eq("owner_user_id", owner);
     query.range(page * PAGE, page * PAGE + PAGE - 1).then((result) => {
       setReady(true);
       if (result.error) {
@@ -51,7 +48,7 @@ export default function InstitutionsPage() {
       setRows((result.data ?? []) as Row[]);
       setCount(result.count ?? 0);
     });
-  }, [search, status, owner, page]);
+  }, [search, status, page]);
 
   return (
     <div>
@@ -64,12 +61,6 @@ export default function InstitutionsPage() {
           <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
             <option value="">Any</option>
             {INSTITUTION_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </Field>
-        <Field label="Owner">
-          <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
-            <option value="">Any</option>
-            {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
           </select>
         </Field>
       </FilterBar>
@@ -85,10 +76,7 @@ export default function InstitutionsPage() {
                 </span>
                 {row.sector ? <span className="text-xs text-muted">{row.sector}</span> : null}
               </span>
-              <span className="flex flex-wrap items-center gap-2">
-                <InstitutionChip status={row.status} />
-                <span className="text-xs text-muted">{memberLabel(members, row.owner_user_id)}</span>
-              </span>
+              <InstitutionChip status={row.status} />
             </Link>
           </li>
         ))}

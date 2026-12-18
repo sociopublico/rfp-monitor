@@ -341,8 +341,8 @@ function Ficha() {
         <Disclosure title="Contact details">
           <DefinitionList
             items={[
-              { term: "Secondary email", description: contact.secondary_email ? <a className="text-link break-all" href={`mailto:${contact.secondary_email}`}>{contact.secondary_email}</a> : "—" },
-              { term: "Phone", description: contact.phone ? <a className="text-link" href={`tel:${contact.phone}`}>{contact.phone}</a> : "—" },
+              { term: "Secondary email", description: contact.secondary_email ? <TextLink href={`mailto:${contact.secondary_email}`} className="break-all">{contact.secondary_email}</TextLink> : "—" },
+              { term: "Phone", description: contact.phone ? <TextLink href={`tel:${contact.phone}`}>{contact.phone}</TextLink> : "—" },
               { term: "City", description: contact.city || "—" },
               { term: "Country", description: countryLabel(contact.country) || "—" },
               { term: "Language", description: labelOf(LANGUAGE, contact.idioma) },
@@ -399,14 +399,16 @@ function Ficha() {
               ) : null}
             </div>
           ) : (
-            <Empty>
-              <p>No upcoming follow-up.</p>
+            <div>
+              <Empty title="No upcoming follow-up." />
               {canWrite ? (
-                <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => { setTab("actividad"); setAddingFollowup(true); }}>
-                  New follow-up
-                </button>
+                <div className="mt-[var(--espacio-2)]">
+                  <Button variant="secondary" onClick={() => { setTab("actividad"); setAddingFollowup(true); }}>
+                    New follow-up
+                  </Button>
+                </div>
               ) : null}
-            </Empty>
+            </div>
           )}
         </section>
         <Tabs
@@ -448,14 +450,14 @@ function Ficha() {
                 ) : null}
               </div>
               {followups.length === 0 ? (
-                <Empty>
-                  <p>No follow-ups.</p>
+                <div>
+                  <Empty title="No follow-ups." />
                   {canWrite ? (
-                    <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingFollowup(true)}>
-                      New follow-up
-                    </button>
+                    <div className="mt-[var(--espacio-2)]">
+                      <Button variant="secondary" onClick={() => setAddingFollowup(true)}>New follow-up</Button>
+                    </div>
                   ) : null}
-                </Empty>
+                </div>
               ) : (
                 <ul className="space-y-1 text-sm">
                   {followups.map((item) => (
@@ -486,14 +488,14 @@ function Ficha() {
         {tab === "propuestas" ? (
           <section>
             {proposals.length === 0 ? (
-              <Empty>
-                <p>No proposals.</p>
+              <div>
+                <Empty title="No proposals." />
                 {canWrite ? (
-                  <button type="button" className="mt-2 text-sm font-medium text-cyan" onClick={() => setAddingProposal(true)}>
-                    Add proposal
-                  </button>
+                  <div className="mt-[var(--espacio-2)]">
+                    <Button variant="secondary" onClick={() => setAddingProposal(true)}>Add proposal</Button>
+                  </div>
                 ) : null}
-              </Empty>
+              </div>
             ) : (
               <div className="mb-3">
                 {canWrite ? (

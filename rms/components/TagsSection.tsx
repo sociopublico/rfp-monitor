@@ -150,7 +150,7 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
 
   return (
     <section>
-      <div className="mb-[var(--espacio-3)] flex flex-wrap items-baseline justify-between gap-[var(--espacio-3)]">
+      <div className="mb-[var(--espacio-3)] flex flex-wrap items-center gap-[var(--espacio-3)]">
         <h2 className="tipo-subtitulo text-texto">
           Tags <span className="tipo-ui text-texto-secundario">({applied.length})</span>
         </h2>
@@ -168,17 +168,19 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
       </div>
       {error ? <Notice>{error}</Notice> : null}
       {applied.length === 0 ? <p className="tipo-ui text-texto-secundario">No tags yet.</p> : (
-        <ul>
+        <ul className="flex flex-wrap gap-[var(--espacio-2)]">
           {applied.map((tag) => {
             const link = links.find((item) => item.tag_id === tag.id);
             return (
-              <li key={tag.id} className="flex items-center justify-between gap-[var(--espacio-3)] py-[var(--espacio-2)]">
-                <span className="tipo-ui text-texto">{tag.name}</span>
-                {canWrite && link ? (
-                  <IconButton label="Remove" disabled={busy} onClick={() => remove(link.id)}>
-                    <RemoveIcon />
-                  </IconButton>
-                ) : null}
+              <li key={tag.id} className="max-w-full">
+                <span className="inline-flex max-w-full items-center gap-[var(--espacio-1)] bg-fondo-alt py-[var(--espacio-1)] pl-[var(--espacio-2)] pr-[var(--espacio-1)]">
+                  <span className="tipo-ui min-w-0 break-words text-texto">{tag.name}</span>
+                  {canWrite && link ? (
+                    <IconButton label={`Remove ${tag.name}`} disabled={busy} onClick={() => remove(link.id)}>
+                      <RemoveIcon />
+                    </IconButton>
+                  ) : null}
+                </span>
               </li>
             );
           })}
@@ -195,21 +197,21 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={onSearchKeyDown}
           />
-          <div className="mt-1 overflow-hidden rounded-lg border border-line bg-paper">
+          <div className="mt-[var(--espacio-1)] overflow-hidden border border-borde bg-superficie">
             <div className="max-h-48 overflow-auto">
               {matches.map((tag) => (
                 <button
                   key={tag.id}
                   type="button"
                   disabled={busy}
-                  className="block w-full px-3 py-2 text-left text-sm text-ink hover:bg-canvas disabled:opacity-50"
+                  className="tipo-ui block w-full px-[var(--espacio-3)] py-[var(--espacio-2)] text-left text-texto hover:bg-fondo-alt disabled:text-texto-deshabilitado"
                   onClick={() => add(tag.id)}
                 >
                   {tag.name}
                 </button>
               ))}
               {matches.length === 0 ? (
-                <p className="px-3 py-2 text-sm text-muted">
+                <p className="tipo-ui px-[var(--espacio-3)] py-[var(--espacio-2)] text-texto-secundario">
                   {exact && selected.has(exact.id) ? "Already added." : trimmed ? "No matching tags." : "No more tags."}
                 </p>
               ) : null}
@@ -218,7 +220,7 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
               <button
                 type="button"
                 disabled={busy}
-                className="block w-full border-t border-line px-3 py-2 text-left text-sm text-cyan hover:bg-canvas disabled:opacity-50"
+                className="tipo-ui block w-full border-t border-borde px-[var(--espacio-3)] py-[var(--espacio-2)] text-left text-texto hover:bg-fondo-alt disabled:text-texto-deshabilitado"
                 onClick={() => create(trimmed)}
               >
                 {busy ? "Adding…" : `Add "${trimmed}"`}

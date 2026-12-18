@@ -29,7 +29,7 @@ const userColumns = {
   rms_contacts: ["contact_owner_user_id", "created_by", "updated_by"],
   rms_documents: ["linked_by"],
   rms_followups: ["assigned_to", "created_by", "updated_by"],
-  rms_institutions: ["created_by", "owner_user_id", "updated_by"],
+  rms_institutions: ["created_by", "updated_by"],
   rms_interactions: ["created_by", "updated_by"],
   rms_proposal_services: ["created_by"],
   rms_proposals: ["created_by", "owner_user_id", "updated_by"],

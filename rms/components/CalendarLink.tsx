@@ -1,5 +1,6 @@
 "use client";
 
+import { TextLink } from "@/components/ui";
 import { googleCalendarUrl } from "@/lib/format";
 
 export function CalendarLink({
@@ -13,8 +14,8 @@ export function CalendarLink({
 }) {
   if (!date) return null;
   return (
-    <a className="text-xs text-cyan" href={googleCalendarUrl(title, date, details || undefined)} target="_blank" rel="noreferrer">
+    <TextLink href={googleCalendarUrl(title, date, details || undefined)} target="_blank" rel="noreferrer">
       Add to calendar
-    </a>
+    </TextLink>
   );
 }
