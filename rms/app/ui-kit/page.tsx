@@ -32,15 +32,28 @@ function Swatch({ name, color }: { name: string; color: string }) {
   );
 }
 
+function KitHeading({ title, origin, note }: { title: string; origin: "library" | "app"; note?: string }) {
+  return (
+    <div className="mb-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="tipo-subtitulo">{title}</h2>
+        <Chip tone={origin === "library" ? "info" : "neutral"}>{origin === "library" ? "Library" : "App"}</Chip>
+      </div>
+      {note ? <p className="tipo-ui mt-1 text-texto-secundario">{note}</p> : null}
+    </div>
+  );
+}
+
 export default function UiKitPage() {
   return (
     <div className="space-y-8 bg-fondo text-texto">
       <header>
         <h1 className="tipo-titulo">UI kit</h1>
-        <p className="tipo-bajada mt-2 text-texto-secundario">Muestras de la identidad. No está en el menú.</p>
+        <p className="tipo-bajada mt-2 text-texto-secundario">Muestras de la identidad. No está en el menú. Cada bloque dice si sale de la librería @sociopublico/ui-interna o si es de esta app.</p>
       </header>
+      <p className="tipo-etiqueta text-texto-secundario">From the library</p>
       <section>
-        <h2 className="tipo-subtitulo mb-3">Neutros</h2>
+        <KitHeading title="Neutros" origin="library" note="Tokens de la librería." />
         <div className="grid grid-cols-2 gap-3 min-[720px]:grid-cols-5">
           {NEUTRALS.map(([name, color]) => (
             <Swatch key={name} name={name} color={color} />
@@ -48,7 +61,7 @@ export default function UiKitPage() {
         </div>
       </section>
       <section>
-        <h2 className="tipo-subtitulo mb-3">Acentos</h2>
+        <KitHeading title="Acentos" origin="library" note="Tokens de la librería." />
         <div className="grid grid-cols-2 gap-3 min-[720px]:grid-cols-4">
           {ACCENTS.map(([name, saturated, light]) => (
             <div key={name}>
@@ -62,7 +75,7 @@ export default function UiKitPage() {
         </div>
       </section>
       <section>
-        <h2 className="tipo-subtitulo mb-3">Tipo</h2>
+        <KitHeading title="Tipo" origin="library" note="Clases de la librería. Las familias las carga esta app." />
         <p className="tipo-titulo">Título Geist</p>
         <p className="tipo-subtitulo">Subtítulo Geist</p>
         <p className="tipo-bajada">Bajada Geist</p>
@@ -88,7 +101,7 @@ function Catalog() {
   return (
     <div className="space-y-8">
       <section>
-        <h2 className="tipo-subtitulo mb-3">Button</h2>
+        <KitHeading title="Button" origin="library" note="Ghost es el alias de esta app para secondary." />
         <div className="flex flex-wrap items-center gap-3">
           <Button>Primary</Button>
           <Button variant="secondary">Secondary</Button>
@@ -101,7 +114,7 @@ function Catalog() {
         </div>
       </section>
       <section>
-        <h2 className="tipo-subtitulo mb-3">Field</h2>
+        <KitHeading title="Field" origin="library" />
         <div className="grid max-w-xl gap-3">
           <Field label="Default">
             <input className={controlClass} placeholder="Placeholder" />
@@ -118,7 +131,7 @@ function Catalog() {
         </div>
       </section>
       <section>
-        <h2 className="tipo-subtitulo mb-3">Notice, Empty, Chip, TextLink</h2>
+        <KitHeading title="Notice, Empty, Chip, TextLink" origin="library" />
         <div className="flex flex-col gap-3">
           <Notice tone="info" label="Info">Information.</Notice>
           <Notice tone="ok" label="Ok">Saved.</Notice>
@@ -137,7 +150,14 @@ function Catalog() {
         </div>
       </section>
       <section>
-        <h2 className="tipo-subtitulo mb-3">Status</h2>
+        <KitHeading title="Tabs, PageHeader, Pager" origin="library" />
+        <Tabs tabs={[{ id: "one", label: "One", count: 2 }, { id: "two", label: "Two" }]} value={tab} onChange={setTab} />
+        <PageHeader title="Page title" action={{ href: "/ui-kit/", label: "New" }} />
+        <Pager page={page} count={25} pageSize={10} onPage={setPage} />
+      </section>
+      <p className="tipo-etiqueta text-texto-secundario">From the app</p>
+      <section>
+        <KitHeading title="Status" origin="app" note="Usan Chip de la librería. El tono de cada estado lo decide esta app." />
         <div className="flex flex-wrap gap-2">
           <ProposalChip status="won" />
           <ProposalChip status="in_process" />
@@ -164,29 +184,42 @@ function Catalog() {
         </div>
       </section>
       <section>
-        <h2 className="tipo-subtitulo mb-3">Tabs, PageHeader, Pager</h2>
-        <Tabs tabs={[{ id: "one", label: "One", count: 2 }, { id: "two", label: "Two" }]} value={tab} onChange={setTab} />
-        <PageHeader title="Page title" action={{ href: "/ui-kit/", label: "New" }} />
-        <Pager page={page} count={25} pageSize={10} onPage={setPage} />
+        <KitHeading title="Section" origin="app" />
+        <Section title="Section" action={<TextLink href="/ui-kit/">Action</TextLink>}>
+          <p className="tipo-ui">Section body.</p>
+        </Section>
       </section>
-      <Section title="Section" action={<TextLink href="/ui-kit/">Action</TextLink>}>
-        <p className="tipo-ui">Section body.</p>
-      </Section>
-      <RecordHeader title="Record" meta="Secondary meta" actions={<Button variant="secondary" label="Edit">Edit</Button>} />
-      <DefinitionList items={[{ term: "Institution", description: "Example" }, { term: "Date", description: "15 Dec 2026" }]} />
-      <FilterBar>
-        <Field label="Status">
-          <select className={controlClass} defaultValue=""><option value="">Any</option></select>
-        </Field>
-      </FilterBar>
-      <RecordList loaded={false} />
-      <RecordList loaded error="Could not load." />
-      <RecordList loaded empty="No rows." />
-      <RecordList loaded>
-        <li className="px-4 py-3">First row</li>
-        <li className="px-4 py-3">Second row</li>
-      </RecordList>
-      <NameCatalog
+      <section>
+        <KitHeading title="RecordHeader" origin="app" />
+        <RecordHeader title="Record" meta="Secondary meta" actions={<Button variant="secondary" label="Edit">Edit</Button>} />
+      </section>
+      <section>
+        <KitHeading title="DefinitionList" origin="app" />
+        <DefinitionList items={[{ term: "Institution", description: "Example" }, { term: "Date", description: "15 Dec 2026" }]} />
+      </section>
+      <section>
+        <KitHeading title="FilterBar" origin="app" />
+        <FilterBar>
+          <Field label="Status">
+            <select className={controlClass} defaultValue=""><option value="">Any</option></select>
+          </Field>
+        </FilterBar>
+      </section>
+      <section>
+        <KitHeading title="RecordList" origin="app" />
+        <div className="space-y-3">
+          <RecordList loaded={false} />
+          <RecordList loaded error="Could not load." />
+          <RecordList loaded empty="No rows." />
+          <RecordList loaded>
+            <li className="px-4 py-3">First row</li>
+            <li className="px-4 py-3">Second row</li>
+          </RecordList>
+        </div>
+      </section>
+      <section>
+        <KitHeading title="NameCatalog" origin="app" />
+        <NameCatalog
         title="Catalog"
         createLabel="New item"
         nameLabel="Item name"
@@ -227,6 +260,7 @@ function Catalog() {
         onCancelRemove={() => setDeletingId(null)}
         error={null}
       />
+      </section>
     </div>
   );
 }

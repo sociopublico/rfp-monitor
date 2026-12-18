@@ -1,3 +1,5 @@
+import { Empty as UiEmpty } from "@sociopublico/ui-interna";
+
 export function Empty({
   title,
   detail,
@@ -7,11 +9,5 @@ export function Empty({
   detail?: React.ReactNode;
   children?: React.ReactNode;
 }) {
-  return (
-    <div>
-      {title ? <p className="tipo-subtitulo text-texto">{title}</p> : null}
-      {detail ? <p className="tipo-ui mt-[var(--espacio-1)] text-texto-secundario">{detail}</p> : null}
-      {children ? <div className={title ? "tipo-ui mt-[var(--espacio-2)] text-texto" : "tipo-subtitulo text-texto"}>{children}</div> : null}
-    </div>
-  );
+  return <UiEmpty title={title ?? children ?? ""} detail={detail} />;
 }
