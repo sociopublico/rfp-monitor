@@ -1,3 +1,5 @@
+import { HTTP_URL_ERROR, httpUrlError } from "@/lib/http-url";
+
 export const IMPORT_FIELDS = [
   ["institution_name", "Institution"],
   ["website", "Website"],
@@ -149,23 +151,36 @@ export function buildImportPlan(
 
     if (key) {
       const known = seenInstitutions.has(key);
+      const website = mapped.website?.trim() ?? "";
+      const websiteError = httpUrlError(website);
       if (!known && !queuedInstitutions.has(key)) {
-        queuedInstitutions.add(key);
-        seenInstitutions.set(key, "");
-        items.push({
-          kind: "institution",
-          label: name,
-          create: true,
-          reason: "New",
-          rowNumber,
-          payload: {
-            name,
-            website: mapped.website?.trim() || null,
-            institution_type: mapped.institution_type?.trim() || null,
-            sector: mapped.sector?.trim() || null,
-            notes: mapped.institution_notes?.trim() || null,
-          },
-        });
+        if (websiteError) {
+          items.push({
+            kind: "institution",
+            label: name,
+            create: false,
+            reason: websiteError,
+            rowNumber,
+            payload: { name },
+          });
+        } else {
+          queuedInstitutions.add(key);
+          seenInstitutions.set(key, "");
+          items.push({
+            kind: "institution",
+            label: name,
+            create: true,
+            reason: "New",
+            rowNumber,
+            payload: {
+              name,
+              website: website || null,
+              institution_type: mapped.institution_type?.trim() || null,
+              sector: mapped.sector?.trim() || null,
+              notes: mapped.institution_notes?.trim() || null,
+            },
+          });
+        }
       } else if (known && !queuedInstitutions.has(key)) {
         items.push({
           kind: "institution",
@@ -184,9 +199,9 @@ export function buildImportPlan(
       const watch = watchRaw ? normalizeWatch(watchRaw) : "si";
       let reason = "New site";
       let create = true;
-      if (!/^https?:\/\//i.test(url)) {
+      if (httpUrlError(url)) {
         create = false;
-        reason = "The URL must start with http:// or https://.";
+        reason = HTTP_URL_ERROR;
       } else if (!watch) {
         create = false;
         reason = "“Has an RFP site” must be YES, OTHER, or NO.";
