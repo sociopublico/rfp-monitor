@@ -13,7 +13,7 @@ export function RecordHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-[var(--espacio-4)]">
+    <div className="record-header mb-[var(--espacio-4)]">
       <PageHeader title={title} description={meta} action={actions} />
     </div>
   );

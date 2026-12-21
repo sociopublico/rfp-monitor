@@ -197,7 +197,7 @@ function Catalog() {
         </Section>
       </section>
       <section>
-        <KitHeading title="RecordHeader" origin="app" note="Usa PageHeader de la librería, con la meta en la bajada." />
+        <KitHeading title="RecordHeader" origin="app" note="Usa PageHeader de la librería, con la meta en la bajada. Las acciones quedan arriba a la derecha." />
         <RecordHeader title="Record" meta="Secondary meta" actions={<Button variant="secondary" label="Edit">Edit</Button>} />
       </section>
       <section>

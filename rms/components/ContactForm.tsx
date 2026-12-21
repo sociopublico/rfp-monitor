@@ -205,7 +205,7 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
   }
 
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-[var(--espacio-3)] md:grid-cols-2">
       {error ? (
         <div className="md:col-span-2" ref={errorRef}>
           <Notice>{error}</Notice>
@@ -216,7 +216,7 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
           <Notice tone="ok">Saved.</Notice>
         </div>
       ) : null}
-      <p className="md:col-span-2 text-xs font-medium text-muted">Personal</p>
+      <p className="tipo-etiqueta md:col-span-2 text-texto">Personal</p>
       <Field label="First name">
         <input className={controlClass} value={values.first_name} onChange={(event) => set("first_name", event.target.value)} />
       </Field>
@@ -235,10 +235,9 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       <Field label="City">
         <input className={controlClass} value={values.city} onChange={(event) => set("city", event.target.value)} />
       </Field>
-      <div className="block text-sm">
-        <span className="mb-1 block text-muted">Country</span>
+      <Field label="Country">
         <CountrySelect value={values.country} onChange={(code) => set("country", code)} placeholder="Search country" />
-      </div>
+      </Field>
       <Field label="Language">
         <select className={controlClass} value={values.idioma} onChange={(event) => set("idioma", event.target.value)}>
           <option value="">—</option>
@@ -249,19 +248,20 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
           ))}
         </select>
       </Field>
-      <p className="md:col-span-2 mt-2 border-t border-line pt-3 text-xs font-medium text-muted">Work</p>
+      <p className="tipo-etiqueta md:col-span-2 mt-[var(--espacio-2)] border-t border-borde pt-[var(--espacio-3)] text-texto">Work</p>
       <Field label="Job title">
         <input className={controlClass} value={values.job_title} onChange={(event) => set("job_title", event.target.value)} />
       </Field>
       <Field label="LinkedIn">
         <input
-          className={`${controlClass} disabled:cursor-not-allowed disabled:bg-canvas disabled:text-muted`}
+          className={`${controlClass} disabled:cursor-not-allowed disabled:bg-fondo-alt disabled:text-texto-deshabilitado`}
           value={values.linkedin_url}
           disabled={values.no_linkedin}
           onChange={(event) => set("linkedin_url", event.target.value)}
         />
-        <label className="mt-2 flex items-center gap-2 text-sm text-muted">
+        <label className="tipo-ui mt-[var(--espacio-2)] flex items-center gap-[var(--espacio-2)] text-texto">
           <input
+            className="ui-check"
             type="checkbox"
             checked={values.no_linkedin}
             onChange={(event) => {
@@ -293,14 +293,14 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
             ))}
           </select>
           <input
-            className={`${controlClass} mt-2`}
+            className={`${controlClass} mt-[var(--espacio-2)]`}
             placeholder="Add an area"
             value={newArea}
             onChange={(event) => setNewArea(event.target.value)}
           />
         </Field>
       ) : null}
-      <p className="md:col-span-2 mt-2 border-t border-line pt-3 text-xs font-medium text-muted">Sociopúblico relationship</p>
+      <p className="tipo-etiqueta md:col-span-2 mt-[var(--espacio-2)] border-t border-borde pt-[var(--espacio-3)] text-texto">Sociopúblico relationship</p>
       <Field label="Relationship">
         <select className={controlClass} value={values.relationship} onChange={(event) => set("relationship", event.target.value)}>
           <option value="">—</option>

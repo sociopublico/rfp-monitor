@@ -148,6 +148,19 @@ select option {
   background-color: var(--fondo-alt);
 }
 
+.record-header .ui-page-header {
+  flex-wrap: nowrap;
+}
+
+.record-header .ui-page-header > :first-child {
+  min-width: 0;
+  flex: 1;
+}
+
+.record-header .ui-page-header > :last-child:not(:first-child) {
+  flex-shrink: 0;
+}
+
 .record-list > li:nth-child(even) {
   background: var(--fondo-alt);
 }

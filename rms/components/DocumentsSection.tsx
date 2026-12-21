@@ -119,14 +119,14 @@ export function DocumentsSection({
 
   const formVisible = canWrite && (showForm !== undefined ? showForm : addButton ? adding : (!deferForm || adding));
   const list = (
-    <ul className="space-y-2">
+    <ul className="flex flex-col gap-[var(--espacio-2)]">
       {rows.map((row) => (
-        <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 py-2">
+        <li key={row.id} className="flex flex-wrap items-center justify-between gap-[var(--espacio-2)] border border-borde bg-superficie px-[var(--espacio-3)] py-[var(--espacio-2)]">
           <div>
-            <a href={row.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-cyan">
+            <a href={row.url} target="_blank" rel="noreferrer" className="text-link">
               {row.file_name}
             </a>
-            <p className="text-xs text-muted">
+            <p className="tipo-ui text-texto-secundario">
               {labelOf(DOCUMENT_TYPES, row.document_type)} · {formatDate(row.created_at)}
               {row.description ? ` · ${row.description}` : ""}
             </p>
@@ -141,7 +141,7 @@ export function DocumentsSection({
     </ul>
   );
   const form = (
-        <div className="mt-3 grid gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
+        <div className="mt-[var(--espacio-3)] grid gap-[var(--espacio-3)] border border-borde bg-superficie p-[var(--espacio-5)] md:grid-cols-2">
           <Field label="Name">
             <input className={controlClass} value={fileName} onChange={(event) => setFileName(event.target.value)} />
           </Field>
@@ -169,10 +169,10 @@ export function DocumentsSection({
   if (hideWhenEmpty && !addButton && rows.length === 0 && !formVisible && !error) return null;
 
   return (
-    <section className={embedded ? "" : "mt-8"}>
+    <section className={embedded ? "" : "mt-[var(--espacio-6)]"}>
       {hideWhenEmpty ? null : (
-        <div className="mb-3 flex flex-wrap items-center gap-3">
-          {embedded ? null : <h2 className="text-lg font-medium text-ink">Documents</h2>}
+        <div className="mb-[var(--espacio-3)] flex flex-wrap items-center gap-[var(--espacio-3)]">
+          {embedded ? null : <h2 className="tipo-subtitulo text-texto">Documents</h2>}
           {canWrite && deferForm && showForm === undefined ? (
             <Button variant="secondary" onClick={() => setAdding((open) => !open)}>
               Add documents
@@ -184,7 +184,7 @@ export function DocumentsSection({
       {hideWhenEmpty ? (
         addButton ? (
           <div>
-            {rows.length > 0 ? <div className="mb-3">{list}</div> : null}
+            {rows.length > 0 ? <div className="mb-[var(--espacio-3)]">{list}</div> : null}
             {canWrite ? (
               <Button variant="secondary" onClick={() => setAdding((open) => !open)}>
                 Add document
@@ -192,9 +192,9 @@ export function DocumentsSection({
             ) : null}
           </div>
         ) : rows.length > 0 ? (
-          <details className="mt-2">
-            <summary className="cursor-pointer text-xs text-cyan">Documents</summary>
-            <div className="mt-2">{list}</div>
+          <details className="mt-[var(--espacio-2)]">
+            <summary className="tipo-ui cursor-pointer text-texto underline underline-offset-[var(--foco-separacion)]">Documents</summary>
+            <div className="mt-[var(--espacio-2)]">{list}</div>
           </details>
         ) : null
       ) : (

@@ -187,7 +187,7 @@ export function TagsSection({ institutionId, contactId }: { institutionId?: stri
         </ul>
       )}
       {canWrite && adding ? (
-        <div className="mt-3 max-w-sm">
+        <div className="mt-[var(--espacio-3)] max-w-sm">
           <input
             className={controlClass}
             value={query}

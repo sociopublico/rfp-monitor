@@ -215,8 +215,8 @@ export function CountrySelect({
         }}
       />
       {open ? (
-        <div role="listbox" className="absolute z-20 mt-1 max-h-52 w-full min-w-56 overflow-auto rounded-lg border border-line bg-paper py-1 shadow-sm">
-          {matches.length === 0 ? <p className="px-3 py-2 text-sm text-muted">No countries.</p> : null}
+        <div role="listbox" className="absolute z-20 mt-[var(--espacio-1)] max-h-52 w-full min-w-56 overflow-auto border border-borde bg-superficie py-[var(--espacio-1)]">
+          {matches.length === 0 ? <p className="tipo-ui px-[var(--espacio-3)] py-[var(--espacio-2)] text-texto-secundario">No countries.</p> : null}
           {matches.map((country, index) => (
             <button
               key={country.code}
@@ -224,7 +224,7 @@ export function CountrySelect({
               role="option"
               aria-selected={country.code === resolveCountry(value)}
               data-active={index === active ? "true" : undefined}
-              className={`block w-full px-3 py-1.5 text-left text-sm text-ink hover:bg-canvas ${index === active ? "bg-canvas" : ""}`}
+              className={`tipo-ui block w-full px-[var(--espacio-3)] py-[var(--espacio-2)] text-left text-texto hover:bg-fondo-alt ${index === active ? "bg-fondo-alt" : ""}`}
               onMouseDown={(event) => event.preventDefault()}
               onMouseEnter={() => setActive(index)}
               onClick={() => choose(country.code)}

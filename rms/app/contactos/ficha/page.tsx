@@ -10,12 +10,12 @@ import { FollowupForm } from "@/components/FollowupForm";
 import { InteractionForm } from "@/components/InteractionForm";
 import { TagsSection } from "@/components/TagsSection";
 import { useSession } from "@/components/session";
-import { DueChip, ProposalChip, RelationshipChip } from "@/components/status";
-import { DefinitionList, RecordHeader } from "@/components/page";
-import { Button, Empty, Notice, Tabs, TextLink, controlClass } from "@/components/ui";
+import { DueChip, FollowupChip, ProposalChip, RelationshipChip } from "@/components/status";
+import { DefinitionList, RecordHeader, Section } from "@/components/page";
+import { Button, Notice, Tabs, TextLink, controlClass } from "@/components/ui";
 import { countryLabel } from "@/lib/countries";
 import { engagementOf } from "@/lib/engagement";
-import { FOLLOWUP_STATUS, LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
+import { LANGUAGE, RELATIONSHIP, labelOf } from "@/lib/options";
 import { dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { completeFollowup, postponeFollowup } from "@/lib/followups";
 import { one } from "@/lib/records";
@@ -31,22 +31,30 @@ type Interaction = { id: string; title: string; description: string | null; inte
 type Proposal = { id: string; title: string; proposal_status: string; institution_id?: string | null };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
 
+function counted(title: string, count: number) {
+  return (
+    <>
+      {title} <span className="tipo-ui text-texto-secundario">({count})</span>
+    </>
+  );
+}
+
 function Disclosure({ title, children }: { title: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(true);
   return (
-    <section className="rounded-xl border border-line bg-paper">
+    <section className="border border-borde bg-superficie">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium text-ink"
+        className="tipo-ui-fuerte flex w-full cursor-pointer items-center justify-between gap-[var(--espacio-3)] px-[var(--espacio-4)] py-[var(--espacio-3)] text-left text-texto"
       >
         <span>{title}</span>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className={`h-4 w-4 shrink-0 text-muted transition ${open ? "rotate-180" : ""}`} aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className={`h-4 w-4 shrink-0 text-texto-secundario ${open ? "rotate-180" : ""}`} aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="m6 9 6 6 6-6" />
         </svg>
       </button>
-      {open ? <div className="border-t border-line px-4 py-3">{children}</div> : null}
+      {open ? <div className="border-t border-borde px-[var(--espacio-4)] py-[var(--espacio-3)]">{children}</div> : null}
     </section>
   );
 }
@@ -83,7 +91,7 @@ function ContactIconLink({
       title={label}
       target={external ? "_blank" : undefined}
       rel={external ? "noreferrer" : undefined}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-paper text-navy hover:border-cyan hover:text-cyan"
+      className="inline-flex h-[var(--control-alto)] w-[var(--control-alto)] items-center justify-center border border-borde text-texto hover:bg-fondo-alt"
     >
       {children}
     </a>
@@ -207,7 +215,13 @@ function Ficha() {
 
   if (!id) return <Notice>Missing contact id.</Notice>;
   if (error) return <Notice>{error}</Notice>;
-  if (!contact) return <p className="text-sm text-muted">Loading…</p>;
+  if (!contact) {
+    return (
+      <div className="min-h-24 bg-fondo-alt px-[var(--espacio-4)] py-[var(--espacio-4)]" aria-busy="true">
+        <p className="tipo-ui text-texto-secundario">Loading…</p>
+      </div>
+    );
+  }
   const institution = institutionOf(contact);
   const area = one(contact.rms_areas);
   const openFollowups = followups
@@ -219,7 +233,9 @@ function Ficha() {
   if (editing) {
     return (
       <div>
-        <button type="button" className="text-link mb-[var(--espacio-3)]" onClick={closeEditor}>Back to details</button>
+        <div className="mb-[var(--espacio-3)]">
+          <Button variant="ghost" onClick={closeEditor}>Back to details</Button>
+        </div>
         <ContactForm
           initial={{
             id: contact.id,
@@ -246,11 +262,11 @@ function Ficha() {
             load();
           }}
         />
-        <section className="mt-10 border-t border-line pt-6">
+        <section className="mt-[var(--espacio-6)] border-t border-borde pt-[var(--espacio-5)]">
           {confirmingDelete ? (
             <div>
-              <p className="text-sm text-muted">This deletes this contact. This cannot be undone.</p>
-              <div className="mt-3 flex gap-2">
+              <p className="tipo-ui text-texto-secundario">This deletes this contact. This cannot be undone.</p>
+              <div className="mt-[var(--espacio-3)] flex flex-wrap gap-[var(--espacio-2)]">
                 <Button variant="danger" onClick={remove}>Yes, delete</Button>
                 <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
               </div>
@@ -278,8 +294,8 @@ function Ficha() {
   const shownProposals = proposalMatches.slice(0, 40);
 
   return (
-    <div>
-      <div className="sticky top-0 z-10 -mx-4 -mt-6 mb-4 border-b border-borde bg-fondo px-4 pb-3 pt-6">
+    <div className="flex flex-col gap-[var(--espacio-5)]">
+      <div className="sticky top-0 z-10 -mx-4 -mt-6 border-b border-borde bg-fondo px-4 pb-[var(--espacio-3)] pt-6">
         <RecordHeader
           title={contact.full_name}
           meta={(
@@ -292,7 +308,7 @@ function Ficha() {
             </span>
           )}
           actions={(
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-[var(--espacio-1)]">
           {contact.email ? (
             <ContactIconLink href={`mailto:${contact.email}`} label={`Email ${contact.email}`}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
@@ -332,12 +348,8 @@ function Ficha() {
           )}
         />
       </div>
-      {params.get("saved") === "1" ? (
-        <div className="mb-4">
-          <Notice tone="ok">Saved.</Notice>
-        </div>
-      ) : null}
-      <div className="space-y-3">
+      {params.get("saved") === "1" ? <Notice tone="ok">Saved.</Notice> : null}
+      <div className="flex flex-col gap-[var(--espacio-3)]">
         <Disclosure title="Contact details">
           <DefinitionList
             items={[
@@ -348,7 +360,7 @@ function Ficha() {
               { term: "Language", description: labelOf(LANGUAGE, contact.idioma) },
             ]}
           />
-          {contact.notes ? <p className="mt-3 border-t border-line pt-3 text-sm text-muted">{contact.notes}</p> : null}
+          {contact.notes ? <p className="tipo-ui mt-[var(--espacio-3)] border-t border-borde pt-[var(--espacio-3)] whitespace-pre-wrap text-texto-secundario">{contact.notes}</p> : null}
         </Disclosure>
         <Disclosure title="Work">
           <DefinitionList
@@ -360,47 +372,38 @@ function Ficha() {
           />
         </Disclosure>
         <Disclosure title="Sociopúblico relationship">
-          <dl className="grid gap-3 text-sm md:grid-cols-2">
-            <div>
-              <dt className="text-xs text-muted">Relationship</dt>
-              <dd className="text-ink">{labelOf(RELATIONSHIP, contact.relationship)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Origin</dt>
-              <dd className="text-ink">{contact.relationship_origin || "—"}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Owner</dt>
-              <dd className="text-ink">{memberLabel(members, contact.contact_owner_user_id)}</dd>
-            </div>
-            <div>
-              <dt className="text-xs text-muted">Last interaction</dt>
-              <dd className="text-ink">{formatDate(lastInteractionAt)}</dd>
-            </div>
-          </dl>
+          <DefinitionList
+            items={[
+              { term: "Relationship", description: labelOf(RELATIONSHIP, contact.relationship) },
+              { term: "Origin", description: contact.relationship_origin || "—" },
+              { term: "Owner", description: memberLabel(members, contact.contact_owner_user_id) },
+              { term: "Last interaction", description: formatDate(lastInteractionAt) },
+            ]}
+          />
         </Disclosure>
+      </div>
+      <div className="pt-[var(--espacio-5)]">
         <TagsSection contactId={id} />
       </div>
 
-      <section className="mt-8 border-t border-line pt-6">
-        <h2 className="mb-4 text-lg font-medium text-ink">Follow-up and activity</h2>
-        <section className={`mb-6 max-w-md rounded-xl border bg-paper p-4 ${nextTone === "overdue" ? "border-danger" : "border-line"}`}>
-          <h3 className="text-sm font-medium text-ink">Next follow-up</h3>
+      <section className="flex flex-col gap-[var(--espacio-5)] pt-[var(--espacio-5)]">
+        <section className="max-w-md border border-borde bg-superficie p-[var(--espacio-5)]">
+          <h2 className="tipo-subtitulo text-texto">Next follow-up</h2>
           {nextFollowup ? (
-            <div className="mt-2">
-              <p className="text-sm text-ink">{nextFollowup.title}</p>
-              {nextFollowup.description ? <p className="mt-1 whitespace-pre-wrap text-sm text-muted">{nextFollowup.description}</p> : null}
-              <p className="mt-1"><DueChip tone={nextTone}>{relativeDue(nextFollowup.due_at)}</DueChip></p>
+            <div className="mt-[var(--espacio-3)] flex flex-col gap-[var(--espacio-2)]">
+              <p className="tipo-ui-fuerte text-texto">{nextFollowup.title}</p>
+              {nextFollowup.description ? <p className="tipo-ui whitespace-pre-wrap text-texto-secundario">{nextFollowup.description}</p> : null}
+              <p className="self-start"><DueChip tone={nextTone}>{relativeDue(nextFollowup.due_at)}</DueChip></p>
               {canWrite ? (
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-[var(--espacio-2)] flex flex-wrap gap-[var(--espacio-2)]">
                   <Button onClick={() => act(completeFollowup(nextFollowup.id))}>Complete</Button>
                   <Button variant="ghost" onClick={() => act(postponeFollowup(nextFollowup.id, nextFollowup.due_at))}>Postpone</Button>
                 </div>
               ) : null}
             </div>
           ) : (
-            <div>
-              <Empty title="No upcoming follow-up." />
+            <div className="mt-[var(--espacio-3)]">
+              <p className="tipo-ui text-texto-secundario">No upcoming follow-up.</p>
               {canWrite ? (
                 <div className="mt-[var(--espacio-2)]">
                   <Button variant="secondary" onClick={() => { setTab("actividad"); setAddingFollowup(true); }}>
@@ -421,7 +424,7 @@ function Ficha() {
           ]}
         />
         {tab === "actividad" ? (
-          <div className="space-y-8">
+          <div className="flex flex-col gap-[var(--espacio-5)]">
             <ActivityTimeline
               items={interactions}
               contactId={id}
@@ -441,18 +444,16 @@ function Ficha() {
               onEdited={() => load()}
               withDocuments
             />
-            <section>
-              <div className="mb-2 flex flex-wrap items-center gap-3">
-                <h2 className="text-lg font-medium">Follow-ups</h2>
-                {canWrite && followups.length > 0 ? (
-                  <Button variant="secondary" onClick={() => setAddingFollowup((open) => !open)}>
-                    New follow-up
-                  </Button>
-                ) : null}
-              </div>
+            <div className="pt-[var(--espacio-5)]">
+            <Section boxed={false}
+              title={counted("Follow-ups", followups.length)}
+              action={canWrite && followups.length > 0 ? (
+                <Button variant="secondary" onClick={() => setAddingFollowup((open) => !open)}>New follow-up</Button>
+              ) : undefined}
+            >
               {followups.length === 0 ? (
                 <div>
-                  <Empty title="No follow-ups." />
+                  <p className="tipo-ui text-texto-secundario">No follow-ups.</p>
                   {canWrite ? (
                     <div className="mt-[var(--espacio-2)]">
                       <Button variant="secondary" onClick={() => setAddingFollowup(true)}>New follow-up</Button>
@@ -460,22 +461,28 @@ function Ficha() {
                   ) : null}
                 </div>
               ) : (
-                <ul className="space-y-1 text-sm">
+                <ul className="flex flex-col gap-[var(--espacio-2)]">
                   {followups.map((item) => (
-                    <li key={item.id}>
-                      <div className="flex flex-wrap gap-x-2">
-                        <span className="text-ink">{item.title}</span>
-                        <DueChip tone={item.status === "completed" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
-                        <CalendarLink title={item.title} date={item.due_at} details={item.description} />
-                        <span className="text-muted">{labelOf(FOLLOWUP_STATUS, item.status)}</span>
-                      </div>
-                      {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-muted">{item.description}</p> : null}
+                    <li key={item.id} className="flex flex-col gap-[var(--espacio-1)] py-[var(--espacio-2)]">
+                      <span className="flex items-start justify-between gap-[var(--espacio-2)]">
+                        <span className="tipo-ui-fuerte min-w-0 text-texto">{item.title}</span>
+                        <FollowupChip status={item.status} />
+                      </span>
+                      {item.description ? <span className="tipo-ui whitespace-pre-wrap text-texto-secundario">{item.description}</span> : null}
+                      <span className="self-start">
+                        <DueChip tone={item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
+                      </span>
+                      {item.due_at ? (
+                        <span>
+                          <CalendarLink title={item.title} date={item.due_at} details={item.description} />
+                        </span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
               )}
               {canWrite && addingFollowup ? (
-                <div className="mt-3">
+                <div className="mt-[var(--espacio-3)]">
                   <FollowupForm
                     contactId={id}
                     onSaved={() => load()}
@@ -483,14 +490,20 @@ function Ficha() {
                   />
                 </div>
               ) : null}
-            </section>
+            </Section>
+            </div>
           </div>
         ) : null}
         {tab === "propuestas" ? (
-          <section>
+          <Section boxed={false}
+            title={counted("Proposals", proposals.length)}
+            action={canWrite && proposals.length > 0 ? (
+              <Button variant="secondary" onClick={() => setAddingProposal((open) => !open)}>Add proposal</Button>
+            ) : undefined}
+          >
             {proposals.length === 0 ? (
               <div>
-                <Empty title="No proposals." />
+                <p className="tipo-ui text-texto-secundario">No proposals.</p>
                 {canWrite ? (
                   <div className="mt-[var(--espacio-2)]">
                     <Button variant="secondary" onClick={() => setAddingProposal(true)}>Add proposal</Button>
@@ -498,27 +511,21 @@ function Ficha() {
                 ) : null}
               </div>
             ) : (
-              <div className="mb-3">
-                {canWrite ? (
-                  <Button variant="secondary" onClick={() => setAddingProposal((open) => !open)}>
-                    Add proposal
-                  </Button>
-                ) : null}
-              </div>
+              <ul className="flex flex-col gap-[var(--espacio-2)]">
+                {proposals.map((item) => (
+                  <li key={item.id} className="flex flex-wrap items-center gap-[var(--espacio-2)] py-[var(--espacio-2)]">
+                    <TextLink href={`/propuestas/ficha/?id=${item.id}`}>{item.title}</TextLink>
+                    <ProposalChip status={item.proposal_status} />
+                  </li>
+                ))}
+              </ul>
             )}
-            <ul className="space-y-2">
-              {proposals.map((item) => (
-                <li key={item.id} className="flex flex-wrap items-center gap-2">
-                  <TextLink href={`/propuestas/ficha/?id=${item.id}`}>{item.title}</TextLink>
-                  <ProposalChip status={item.proposal_status} />
-                </li>
-              ))}
-            </ul>
             {canWrite && addingProposal ? (
-              <div ref={proposalFormRef} className="mt-3 max-w-xl scroll-mt-28 scroll-mb-6">
+              <div ref={proposalFormRef} className="mt-[var(--espacio-3)] max-w-xl scroll-mt-28 scroll-mb-6">
                 <input
                   className={controlClass}
                   placeholder="Search proposals"
+                  aria-label="Search proposals"
                   value={proposalQuery}
                   onChange={(event) => {
                     const next = event.target.value;
@@ -527,8 +534,8 @@ function Ficha() {
                     if (!picked || picked.title !== next) setPickedProposal("");
                   }}
                 />
-                <ul className="mt-2 max-h-48 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2">
-                  {shownProposals.length === 0 ? <li className="px-2 py-1 text-sm text-muted">No proposals match.</li> : null}
+                <ul className="mt-[var(--espacio-2)] flex max-h-48 flex-col gap-[var(--espacio-1)] overflow-auto border border-borde bg-superficie p-[var(--espacio-2)]">
+                  {shownProposals.length === 0 ? <li className="tipo-ui px-[var(--espacio-2)] py-[var(--espacio-1)] text-texto-secundario">No proposals match.</li> : null}
                   {shownProposals.map((item) => (
                     <li key={item.id}>
                       <button
@@ -537,17 +544,17 @@ function Ficha() {
                           setPickedProposal(item.id);
                           setProposalQuery(item.title);
                         }}
-                        className={`w-full rounded-lg px-2 py-1.5 text-left text-sm break-words ${pickedProposal === item.id ? "bg-canvas text-ink" : "text-navy hover:bg-canvas"}`}
+                        className={`tipo-ui w-full px-[var(--espacio-2)] py-[var(--espacio-2)] text-left break-words ${pickedProposal === item.id ? "bg-fondo-alt text-texto" : "text-texto hover:bg-fondo-alt"}`}
                       >
                         {item.title}
                       </button>
                     </li>
                   ))}
                   {proposalMatches.length > shownProposals.length ? (
-                    <li className="px-2 py-1 text-xs text-muted">Keep typing to see {proposalMatches.length - shownProposals.length} more.</li>
+                    <li className="tipo-ui px-[var(--espacio-2)] py-[var(--espacio-1)] text-texto-secundario">Keep typing to see {proposalMatches.length - shownProposals.length} more.</li>
                   ) : null}
                 </ul>
-                <div className="mt-2 flex gap-2">
+                <div className="mt-[var(--espacio-2)] flex gap-[var(--espacio-2)]">
                   <Button onClick={linkProposal} disabled={!pickedProposal}>Link</Button>
                   <Button
                     variant="ghost"
@@ -562,7 +569,7 @@ function Ficha() {
                 </div>
               </div>
             ) : null}
-          </section>
+          </Section>
         ) : null}
         {tab === "documentos" ? (
           <DocumentsSection contactId={id} institutionId={contact.institution_id || undefined} deferForm embedded />
@@ -574,7 +581,7 @@ function Ficha() {
 
 export default function ContactFichaPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+    <Suspense fallback={<div className="min-h-24 bg-fondo-alt px-[var(--espacio-4)] py-[var(--espacio-4)]" aria-busy="true"><p className="tipo-ui text-texto-secundario">Loading…</p></div>}>
       <Ficha />
     </Suspense>
   );
