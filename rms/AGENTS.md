@@ -27,7 +27,8 @@ Rutas (con barra final; el `basePath` `/rfp-monitor/app` lo agrega Next):
 - `/contactos/`, `/contactos/nueva/`, `/contactos/ficha/?id=`
 - `/interacciones/`, `/interacciones/nueva/`
 - `/propuestas/`, `/propuestas/nueva/`, `/propuestas/ficha/?id=`
-- `/seguimiento/`, `/buscar/`, `/importar/`, `/etiquetas/`, `/servicios/`
+- `/seguimiento/`, `/buscar/`, `/etiquetas/`, `/servicios/`
+- `/importar/` no está en el menú. Queda para desarrollo, como último recurso.
 - `/accesos/` solo si `isAdmin`
 - `/login/`, `/auth/callback/`, `/sin-acceso/`
 
@@ -51,7 +52,7 @@ Un embed de PostgREST puede volver como objeto o como array. Normalizalo con `on
 
 En un contacto, Country es un buscador (`CountrySelect` en `components/pickers.tsx`). Se guarda el código ISO 3166-1 alpha-2 (`AR`) o null. La lista muestra solo el nombre en inglés. Islas Malvinas (`FK`) se muestra así, sin Falkland Islands. Al buscar también matchea el nombre en español y alias como UK, USA o EEUU. Si el texto no es un país de la lista, el formulario no guarda. Language es un desplegable: Spanish (`spanish`) o English (`english`). Vacío se guarda null. LinkedIn es la URL. Si no tiene esa red, se marca **No LinkedIn account**, la URL queda vacía y en la ficha el botón queda con fondo gris y sin link; al pasar el mouse dice No LinkedIn. Area aparece solo si hay institución. Se puede dejar vacío, elegir un área de esa institución o escribir una nueva. Si el nombre ya existe, se usa esa. Cambiar o sacar la institución limpia el área.
 
-Import (`/importar/`, `lib/import-plan.ts`): CSV a instituciones, fuentes, contactos y propuestas. No crea si ya existe: institución por nombre normalizado, URL de fuente ya guardada, contacto por email (o por institución + nombre si no hay email), propuesta por institución + título. Si el sitio de la institución o la URL de la fuente no empiezan con `http://` o `https://`, esa fila no se crea y la revisión lo dice.
+Import (`/importar/`, `lib/import-plan.ts`): CSV a instituciones, fuentes, contactos y propuestas. No está en el menú. Se abre a mano, en desarrollo, cuando no hay otro camino para cargar esos datos. En local: `http://localhost:3001/rfp-monitor/app/importar/`. No crea si ya existe: institución por nombre normalizado, URL de fuente ya guardada, contacto por email (o por institución + nombre si no hay email), propuesta por institución + título. Si el sitio de la institución o la URL de la fuente no empiezan con `http://` o `https://`, esa fila no se crea y la revisión lo dice.
 
 ## Estilos
 

@@ -16,7 +16,6 @@ const NAV = [
   ["/servicios/", "Services"],
   ["/seguimiento/", "Follow-ups"],
   ["/buscar/", "Search"],
-  ["/importar/", "Import"],
   ["/etiquetas/", "Tags"],
 ] as const;
 
