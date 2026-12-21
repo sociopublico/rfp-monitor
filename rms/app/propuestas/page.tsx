@@ -6,9 +6,11 @@ import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
 import { ProposalChip } from "@/components/status";
 import { FilterBar, RecordList } from "@/components/page";
-import { Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { Button, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { downloadCsv, toCsv } from "@/lib/csv";
 import { COUNTED_PROPOSAL_STATUSES, PROPOSAL_STATUS, SUBMITTED, labelOf } from "@/lib/options";
-import { formatDate, likeTerm, memberLabel, memberName, money } from "@/lib/format";
+import { formatDate, likeTerm, memberLabel, memberName, money, todayKey } from "@/lib/format";
+import { loadProposalExportRows, proposalExportCsv } from "@/lib/proposal-export";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -58,6 +60,7 @@ function ProposalsPage() {
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     getSupabase().from("rms_institutions").select("id,name").order("name").then(({ data }) => {
@@ -100,9 +103,32 @@ function ProposalsPage() {
   const filtered = Boolean(status || term || institution || owner || from || to);
   const countReady = countedFor === [status, term, institution, owner, from, to].join("|");
 
+  async function download() {
+    if (exporting) return;
+    setExporting(true);
+    setError(null);
+    try {
+      const exported = await loadProposalExportRows({ status, term, institution, owner, from, to }, members);
+      const table = proposalExportCsv(exported);
+      downloadCsv(`proposals-${todayKey()}.csv`, toCsv(table.headers, table.rows));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not download the CSV.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <div>
-      <PageHeader title="Proposals" action={access === "write" ? { href: "/propuestas/nueva/", label: "New" } : undefined} />
+      <PageHeader
+        title="Proposals"
+        action={access === "write" ? { href: "/propuestas/nueva/", label: "New" } : undefined}
+        actions={(
+          <Button variant="secondary" onClick={download} disabled={!ready || exporting} loading={exporting}>
+            {exporting ? "Downloading…" : "Download CSV"}
+          </Button>
+        )}
+      />
       <FilterBar>
         <Field label="Search">
           <input className={controlClass} value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
