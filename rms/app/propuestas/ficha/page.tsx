@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { DocumentsSection } from "@/components/DocumentsSection";
@@ -8,7 +7,8 @@ import { FollowupForm } from "@/components/FollowupForm";
 import { ContactChecks } from "@/components/pickers";
 import { ProposalForm, type ProposalValues } from "@/components/ProposalForm";
 import { useSession } from "@/components/session";
-import { Button, Notice } from "@/components/ui";
+import { DefinitionList, RecordHeader, Section } from "@/components/page";
+import { Button, Notice, TextLink } from "@/components/ui";
 import { FOLLOWUP_STATUS, PROPOSAL_ORIGIN, PROPOSAL_STATUS, SUBMITTED, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
 import { formatDate, googleCalendarUrl, memberLabel, money } from "@/lib/format";
 import { one } from "@/lib/records";
@@ -40,17 +40,17 @@ type Followup = { id: string; title: string; description: string | null; due_at:
 
 function DatedValue({ label, value, eventTitle, details }: { label: string; value: string | null; eventTitle: string; details: string }) {
   return (
-    <p>
-      {label}: {formatDate(value)}
+    <>
+      {formatDate(value)}
       {value ? (
         <>
           {" "}
-          <a className="text-xs text-cyan" href={googleCalendarUrl(`${eventTitle} — ${label}`, value, details)} target="_blank" rel="noreferrer">
+          <a className="text-link" href={googleCalendarUrl(`${eventTitle} — ${label}`, value, details)} target="_blank" rel="noreferrer">
             Add to calendar
           </a>
         </>
       ) : null}
-    </p>
+    </>
   );
 }
 
@@ -191,7 +191,7 @@ function Ficha() {
     };
     return (
       <div>
-        <button type="button" className="mb-3 text-sm text-cyan" onClick={closeEditor}>Back to details</button>
+        <button type="button" className="text-link mb-[var(--espacio-3)]" onClick={closeEditor}>Back to details</button>
         <ProposalForm initial={initial} />
         <section className="mt-10 border-t border-line pt-6">
           {confirmingDelete ? (
@@ -217,20 +217,16 @@ function Ficha() {
           <Notice tone="ok">Saved.</Notice>
         </div>
       ) : null}
-      <div className="mb-4 flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="break-words text-2xl font-medium text-ink">{proposal.title}</h1>
-          <p className="text-sm text-muted">
-            {labelOf(PROPOSAL_STATUS, proposal.proposal_status)} · {memberLabel(members, proposal.owner_user_id)}
-          </p>
-        </div>
-        {canWrite ? (
+      <RecordHeader
+        title={proposal.title}
+        meta={`${labelOf(PROPOSAL_STATUS, proposal.proposal_status)} · ${memberLabel(members, proposal.owner_user_id)}`}
+        actions={canWrite ? (
           <button
             type="button"
             aria-label="Edit"
             title="Edit"
             onClick={() => setEditing(true)}
-            className="shrink-0 rounded-lg p-2 text-muted hover:bg-canvas hover:text-navy"
+            className="inline-flex h-[var(--control-alto)] w-[var(--control-alto)] shrink-0 items-center justify-center border border-borde text-texto hover:bg-fondo-alt"
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 3.487a2.1 2.1 0 0 1 2.97 2.97L8.25 18.04 3.75 19.5l1.46-4.5 11.652-11.513Z" />
@@ -238,51 +234,52 @@ function Ficha() {
             </svg>
           </button>
         ) : null}
+      />
+      <div className="flex flex-col gap-[var(--espacio-5)]">
+        <Section title="Proposal">
+          <DefinitionList
+            items={[
+              { term: "Institution", description: institution ? <TextLink href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</TextLink> : "—" },
+              { term: "Origin", description: labelOf(PROPOSAL_ORIGIN, proposal.origen) },
+              { term: "Competitive", description: yesNoLabel(proposal.competitiva) },
+              { term: "Should we apply?", description: labelOf(SUBMITTED, proposal.presentamos) },
+              { term: "Services", description: serviceNames.length ? serviceNames.join(", ") : "—" },
+            ]}
+          />
+        </Section>
+        <Section title="Dates">
+          <DefinitionList
+            items={[
+              { term: "Questions deadline", description: <DatedValue label="Questions deadline" value={proposal.questions_deadline} eventTitle={proposal.title} details={institution?.name ?? ""} /> },
+              { term: "Submission deadline", description: <DatedValue label="Submission deadline" value={proposal.submission_deadline} eventTitle={proposal.title} details={institution?.name ?? ""} /> },
+              { term: "Date", description: formatDate(proposal.proposal_date) },
+            ]}
+          />
+        </Section>
+        <Section title="Money">
+          <DefinitionList
+            items={[
+              { term: "Budget", description: money(proposal.amount, proposal.currency) },
+              { term: "Currency", description: proposal.currency ?? "—" },
+              ...(proposal.proposal_status === "won" ? [{ term: "Budget by contract", description: money(proposal.contract_amount, proposal.currency) }] : []),
+            ]}
+          />
+        </Section>
       </div>
-      <div className="space-y-6">
-        <section>
-          <h2 className="mb-2 text-sm font-medium text-ink">Proposal</h2>
-          <div className="grid gap-2 text-sm md:grid-cols-2">
-            <p>Institution: {institution ? <Link className="text-cyan" href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</Link> : "—"}</p>
-            <p>Origin: {labelOf(PROPOSAL_ORIGIN, proposal.origen)}</p>
-            <p>Competitive: {yesNoLabel(proposal.competitiva)}</p>
-            <p>Should we apply? {labelOf(SUBMITTED, proposal.presentamos)}</p>
-            <p className="md:col-span-2">Services: {serviceNames.length ? serviceNames.join(", ") : "—"}</p>
-          </div>
-        </section>
-        <section>
-          <h2 className="mb-2 text-sm font-medium text-ink">Dates</h2>
-          <div className="grid gap-2 text-sm md:grid-cols-2">
-            <DatedValue label="Questions deadline" value={proposal.questions_deadline} eventTitle={proposal.title} details={institution?.name ?? ""} />
-            <DatedValue label="Submission deadline" value={proposal.submission_deadline} eventTitle={proposal.title} details={institution?.name ?? ""} />
-            <p>Date: {formatDate(proposal.proposal_date)}</p>
-          </div>
-        </section>
-        <section>
-          <h2 className="mb-2 text-sm font-medium text-ink">Money</h2>
-          <div className="grid gap-2 text-sm md:grid-cols-2">
-            <p>Budget: {money(proposal.amount, proposal.currency)}</p>
-            <p>Currency: {proposal.currency ?? "—"}</p>
-            {proposal.proposal_status === "won" ? <p>Budget by contract: {money(proposal.contract_amount, proposal.currency)}</p> : null}
-          </div>
-        </section>
-      </div>
-      {proposal.description ? <p className="mt-3 text-sm">{proposal.description}</p> : null}
-      {proposal.notes ? <p className="mt-2 text-sm text-muted">{proposal.notes}</p> : null}
-      <section className="mt-6">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Contacts</h2>
-          {canWrite ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingContacts((open) => !open)}>
-              Add contacts
-            </button>
-          ) : null}
-        </div>
-        {contacts.length === 0 ? <p className="text-sm text-muted">No contacts yet.</p> : null}
+      {proposal.description ? <p className="tipo-parrafo mt-[var(--espacio-3)]">{proposal.description}</p> : null}
+      {proposal.notes ? <p className="tipo-ui mt-[var(--espacio-2)] text-texto-secundario">{proposal.notes}</p> : null}
+      <div className="mt-[var(--espacio-5)]">
+      <Section
+        title="Contacts"
+        action={canWrite ? (
+          <Button variant="secondary" onClick={() => setAddingContacts((open) => !open)}>Add contacts</Button>
+        ) : undefined}
+      >
+        {contacts.length === 0 ? <p className="tipo-ui text-texto-secundario">No contacts yet.</p> : null}
         <ul>
           {contacts.map((contact) => (
             <li key={contact.id}>
-              <Link className="text-sm text-cyan" href={`/contactos/ficha/?id=${contact.id}`}>{contact.full_name}</Link>
+              <TextLink href={`/contactos/ficha/?id=${contact.id}`}>{contact.full_name}</TextLink>
             </li>
           ))}
         </ul>
@@ -298,34 +295,30 @@ function Ficha() {
             </div>
           </div>
         ) : null}
-      </section>
-      <section className="mt-8">
-        <div className="mb-2 flex flex-wrap items-center gap-3">
-          <h2 className="text-lg font-medium">Follow-ups</h2>
-          {canWrite ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAddingFollowup((open) => !open)}>
-              Add follow-up
-            </button>
-          ) : null}
-        </div>
-        {followups.length === 0 ? <p className="text-sm text-muted">No follow-ups yet.</p> : null}
-        <ul className="text-sm">
+      </Section>
+      <div className="mt-[var(--espacio-5)]">
+      <Section
+        title="Follow-ups"
+        action={canWrite ? (
+          <Button variant="secondary" onClick={() => setAddingFollowup((open) => !open)}>Add follow-up</Button>
+        ) : undefined}
+      >
+        {followups.length === 0 ? <p className="tipo-ui text-texto-secundario">No follow-ups yet.</p> : null}
+        <ul>
           {followups.map((item) => (
-            <li key={item.id} className="flex items-start justify-between gap-3 py-1">
+            <li key={item.id} className="flex items-start justify-between gap-[var(--espacio-3)] py-[var(--espacio-1)]">
               <span className="min-w-0">
-                <span>{item.title} · {labelOf(FOLLOWUP_STATUS, item.status)} · {formatDate(item.due_at)}</span>
-                {item.description ? <span className="mt-0.5 block whitespace-pre-wrap text-muted">{item.description}</span> : null}
+                <span className="tipo-ui">{item.title} · {labelOf(FOLLOWUP_STATUS, item.status)} · {formatDate(item.due_at)}</span>
+                {item.description ? <span className="tipo-ui mt-[var(--espacio-1)] block whitespace-pre-wrap text-texto-secundario">{item.description}</span> : null}
               </span>
               {canWrite ? (
-                <button type="button" className="shrink-0 text-xs text-danger" onClick={() => removeFollowup(item.id)}>
-                  Delete
-                </button>
+                <Button variant="danger" onClick={() => removeFollowup(item.id)}>Delete</Button>
               ) : null}
             </li>
           ))}
         </ul>
         {canWrite && addingFollowup ? (
-          <div className="mt-3">
+          <div className="mt-[var(--espacio-3)]">
             <FollowupForm
               proposalId={id}
               institutionId={proposal.institution_id}
@@ -334,7 +327,9 @@ function Ficha() {
             />
           </div>
         ) : null}
-      </section>
+      </Section>
+      </div>
+      </div>
       <DocumentsSection proposalId={id} institutionId={proposal.institution_id ?? undefined} deferForm />
     </div>
   );

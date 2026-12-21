@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { NameCatalog } from "@/components/page";
 import { useSession } from "@/components/session";
-import { Button, Empty, Field, Notice, controlClass } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase";
 
 type Service = { id: string; name: string };
@@ -83,69 +83,28 @@ export default function ServicesPage() {
   }
 
   return (
-    <div>
-      <h1 className="mb-4 text-2xl font-medium text-ink">Services</h1>
-      {error ? <Notice>{error}</Notice> : null}
-      {canWrite ? (
-        <div className="mb-4 flex max-w-md gap-2">
-          <Field label="New service">
-            <input className={controlClass} value={name} onChange={(event) => setName(event.target.value)} />
-          </Field>
-          <div className="self-end">
-            <Button onClick={create}>Create</Button>
-          </div>
-        </div>
-      ) : null}
-      {services.length === 0 ? <Empty>No services.</Empty> : null}
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
-        {services.map((service) => (
-          <li key={service.id} className="flex items-center justify-between gap-3 px-4 py-3">
-            {deletingId === service.id ? (
-              <>
-                <span className="min-w-0 text-sm">
-                  <span className="text-ink">{service.name}</span>
-                  <span className="mt-0.5 block text-xs text-muted">This removes it from proposals.</span>
-                </span>
-                <span className="flex shrink-0 gap-2">
-                  <Button variant="danger" onClick={() => remove(service)}>Delete</Button>
-                  <Button variant="ghost" onClick={() => setDeletingId(null)}>Cancel</Button>
-                </span>
-              </>
-            ) : editingId === service.id ? (
-              <form
-                className="flex min-w-0 flex-1 items-center gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void save(service);
-                }}
-              >
-                <input
-                  className={controlClass}
-                  value={draft}
-                  autoFocus
-                  aria-label="Service name"
-                  onChange={(event) => setDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") setEditingId(null);
-                  }}
-                />
-                <Button type="submit">Save</Button>
-                <Button variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
-              </form>
-            ) : (
-              <>
-                <span className="text-sm">{service.name}</span>
-                {canWrite ? (
-                  <span className="flex shrink-0 gap-2">
-                    <Button variant="ghost" onClick={() => startRename(service)}>Edit</Button>
-                    <Button variant="danger" onClick={() => startRemove(service)}>Delete</Button>
-                  </span>
-                ) : null}
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <NameCatalog
+      title="Services"
+      createLabel="New service"
+      nameLabel="Service name"
+      removeHint="This removes it from proposals."
+      empty="No services."
+      items={services}
+      name={name}
+      onName={setName}
+      draft={draft}
+      onDraft={setDraft}
+      canWrite={canWrite}
+      editingId={editingId}
+      deletingId={deletingId}
+      onCreate={() => void create()}
+      onStartRename={startRename}
+      onRename={(service) => void save(service)}
+      onStartRemove={startRemove}
+      onRemove={(service) => void remove(service)}
+      onCancelEdit={() => setEditingId(null)}
+      onCancelRemove={() => setDeletingId(null)}
+      error={error}
+    />
   );
 }

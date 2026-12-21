@@ -5,9 +5,12 @@ import { Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "@/components/session";
 import { ProposalChip } from "@/components/status";
-import { Empty, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { FilterBar, RecordList } from "@/components/page";
+import { Button, Field, Notice, PageHeader, Pager, controlClass } from "@/components/ui";
+import { downloadCsv, toCsv } from "@/lib/csv";
 import { COUNTED_PROPOSAL_STATUSES, PROPOSAL_STATUS, SUBMITTED, labelOf } from "@/lib/options";
-import { formatDate, likeTerm, memberLabel, memberName, money } from "@/lib/format";
+import { formatDate, likeTerm, memberLabel, memberName, money, todayKey } from "@/lib/format";
+import { loadProposalExportRows, proposalExportCsv } from "@/lib/proposal-export";
 import { getSupabase } from "@/lib/supabase";
 
 type Row = {
@@ -56,6 +59,8 @@ function ProposalsPage() {
   const [countedFor, setCountedFor] = useState("");
   const [page, setPage] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     getSupabase().from("rms_institutions").select("id,name").order("name").then(({ data }) => {
@@ -79,6 +84,7 @@ function ProposalsPage() {
     if (to) query = query.lte("proposal_date", to);
     query.range(page * PAGE, page * PAGE + PAGE - 1).then((result) => {
       if (!active) return;
+      setReady(true);
       if (result.error) {
         setError(result.error.message);
         return;
@@ -97,43 +103,68 @@ function ProposalsPage() {
   const filtered = Boolean(status || term || institution || owner || from || to);
   const countReady = countedFor === [status, term, institution, owner, from, to].join("|");
 
+  async function download() {
+    if (exporting) return;
+    setExporting(true);
+    setError(null);
+    try {
+      const exported = await loadProposalExportRows({ status, term, institution, owner, from, to }, members);
+      const table = proposalExportCsv(exported);
+      downloadCsv(`proposals-${todayKey()}.csv`, toCsv(table.headers, table.rows));
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Could not download the CSV.");
+    } finally {
+      setExporting(false);
+    }
+  }
+
   return (
     <div>
-      <PageHeader title="Proposals" action={access === "write" ? { href: "/propuestas/nueva/", label: "New" } : undefined} />
-      {error ? <Notice>{error}</Notice> : null}
-      <div className="mb-4 grid items-end gap-2 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <input
-          className={controlClass}
-          placeholder="Search by name"
-          value={search}
-          onChange={(event) => { setPage(0); setSearch(event.target.value); }}
-        />
-        <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
-          <option value="">Status</option>
-          {status === "counted" ? <option value="counted">Draft, in process, won, lost, or canceled</option> : null}
-          {PROPOSAL_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-        </select>
-        <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
-          <option value="">Institution</option>
-          {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
-        </select>
-        <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
-          <option value="">Owner</option>
-          {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
-        </select>
+      <PageHeader
+        title="Proposals"
+        action={access === "write" ? { href: "/propuestas/nueva/", label: "New" } : undefined}
+        actions={(
+          <Button variant="secondary" onClick={download} disabled={!ready || exporting} loading={exporting}>
+            {exporting ? "Downloading…" : "Download CSV"}
+          </Button>
+        )}
+      />
+      <FilterBar>
+        <Field label="Search">
+          <input className={controlClass} value={search} onChange={(event) => { setPage(0); setSearch(event.target.value); }} />
+        </Field>
+        <Field label="Status">
+          <select className={controlClass} value={status} onChange={(event) => { setPage(0); setStatus(event.target.value); }}>
+            <option value="">Any</option>
+            {status === "counted" ? <option value="counted">Draft, in process, won, lost, or canceled</option> : null}
+            {PROPOSAL_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+          </select>
+        </Field>
+        <Field label="Institution">
+          <select className={controlClass} value={institution} onChange={(event) => { setPage(0); setInstitution(event.target.value); }}>
+            <option value="">Any</option>
+            {institutions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </Field>
+        <Field label="Owner">
+          <select className={controlClass} value={owner} onChange={(event) => { setPage(0); setOwner(event.target.value); }}>
+            <option value="">Any</option>
+            {members.map((member) => <option key={member.id} value={member.id}>{memberName(member)}</option>)}
+          </select>
+        </Field>
         <Field label="Proposal date from">
           <input className={controlClass} type="date" value={from} onChange={(event) => { setPage(0); setFrom(event.target.value); }} />
         </Field>
         <Field label="Proposal date to">
           <input className={controlClass} type="date" value={to} onChange={(event) => { setPage(0); setTo(event.target.value); }} />
         </Field>
-      </div>
-      {filtered && countReady ? <p className="mb-3 text-sm text-muted">{count === 1 ? "1 proposal" : `${count} proposals`}</p> : null}
-      {rows.length === 0 ? <Empty>No proposals match that filter.</Empty> : null}
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
+      </FilterBar>
+      {filtered && countReady ? <p className="tipo-dato mb-[var(--espacio-3)] text-texto-secundario">{count === 1 ? "1 proposal" : `${count} proposals`}</p> : null}
+      {error ? <Notice>{error}</Notice> : null}
+      <RecordList loaded={ready} error={null} empty={!error && rows.length === 0 ? "No proposals match that filter." : undefined}>
         {rows.map((row) => (
           <li key={row.id}>
-            <Link href={`/propuestas/ficha/?id=${row.id}`} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-canvas">
+            <Link href={`/propuestas/ficha/?id=${row.id}`} className="tipo-ui flex flex-wrap items-center justify-between gap-2 px-[var(--espacio-4)] py-[var(--espacio-3)] text-texto hover:bg-fondo-alt">
               <span>
                 <span className="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
                   {row.title}
@@ -145,7 +176,7 @@ function ProposalsPage() {
             </Link>
           </li>
         ))}
-      </ul>
+      </RecordList>
       <Pager page={page} count={count} pageSize={PAGE} onPage={setPage} />
     </div>
   );

@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { NameCatalog } from "@/components/page";
 import { useSession } from "@/components/session";
-import { Button, Empty, Field, Notice, controlClass } from "@/components/ui";
 import { getSupabase } from "@/lib/supabase";
 
 type Tag = { id: string; name: string };
@@ -83,69 +83,28 @@ export default function TagsPage() {
   }
 
   return (
-    <div>
-      <h1 className="mb-4 text-2xl font-medium text-ink">Tags</h1>
-      {error ? <Notice>{error}</Notice> : null}
-      {canWrite ? (
-        <div className="mb-4 flex max-w-md gap-2">
-          <Field label="New tag">
-            <input className={controlClass} value={name} onChange={(event) => setName(event.target.value)} />
-          </Field>
-          <div className="self-end">
-            <Button onClick={create}>Create</Button>
-          </div>
-        </div>
-      ) : null}
-      {tags.length === 0 ? <Empty>No tags.</Empty> : null}
-      <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-paper">
-        {tags.map((tag) => (
-          <li key={tag.id} className="flex items-center justify-between gap-3 px-4 py-3">
-            {deletingId === tag.id ? (
-              <>
-                <span className="min-w-0 text-sm">
-                  <span className="text-ink">{tag.name}</span>
-                  <span className="mt-0.5 block text-xs text-muted">This removes it from contacts and institutions.</span>
-                </span>
-                <span className="flex shrink-0 gap-2">
-                  <Button variant="danger" onClick={() => remove(tag)}>Delete</Button>
-                  <Button variant="ghost" onClick={() => setDeletingId(null)}>Cancel</Button>
-                </span>
-              </>
-            ) : editingId === tag.id ? (
-              <form
-                className="flex min-w-0 flex-1 items-center gap-2"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void save(tag);
-                }}
-              >
-                <input
-                  className={controlClass}
-                  value={draft}
-                  autoFocus
-                  aria-label="Tag name"
-                  onChange={(event) => setDraft(event.target.value)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") setEditingId(null);
-                  }}
-                />
-                <Button type="submit">Save</Button>
-                <Button variant="ghost" onClick={() => setEditingId(null)}>Cancel</Button>
-              </form>
-            ) : (
-              <>
-                <span className="text-sm">{tag.name}</span>
-                {canWrite ? (
-                  <span className="flex shrink-0 gap-2">
-                    <Button variant="ghost" onClick={() => startRename(tag)}>Edit</Button>
-                    <Button variant="danger" onClick={() => startRemove(tag)}>Delete</Button>
-                  </span>
-                ) : null}
-              </>
-            )}
-          </li>
-        ))}
-      </ul>
-    </div>
+    <NameCatalog
+      title="Tags"
+      createLabel="New tag"
+      nameLabel="Tag name"
+      removeHint="This removes it from contacts and institutions."
+      empty="No tags."
+      items={tags}
+      name={name}
+      onName={setName}
+      draft={draft}
+      onDraft={setDraft}
+      canWrite={canWrite}
+      editingId={editingId}
+      deletingId={deletingId}
+      onCreate={() => void create()}
+      onStartRename={startRename}
+      onRename={(tag) => void save(tag)}
+      onStartRemove={startRemove}
+      onRemove={(tag) => void remove(tag)}
+      onCancelEdit={() => setEditingId(null)}
+      onCancelRemove={() => setDeletingId(null)}
+      error={error}
+    />
   );
 }

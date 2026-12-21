@@ -1,6 +1,8 @@
 @import "tailwindcss";
+@import "@sociopublico/ui-interna/styles.css";
 
 :root {
+  /* Nombres anteriores. Siguen hasta que ninguna clase los use. */
   --ink: #16222f;
   --navy: #26394e;
   --muted: #556b80;
@@ -12,6 +14,14 @@
   --line: #dfe4ea;
   --paper: #ffffff;
   --danger: #c93434;
+
+  /* La librería nombra las familias. Acá apuntan a las que carga next/font. */
+  --font-geist: var(--font-geist-next), "Geist", system-ui, sans-serif;
+  --font-lectura: var(--font-stix-next), "STIX Two Text", Georgia, serif;
+  --font-mono-marca: var(--font-geist-mono-next), "Geist Mono", ui-monospace, monospace;
+  --font-sans: var(--font-geist);
+  --font-serif: var(--font-lectura);
+  --font-mono: var(--font-mono-marca);
 }
 
 @theme inline {
@@ -27,16 +37,59 @@
   --color-paper: var(--paper);
   --color-danger: var(--danger);
   --font-sans: var(--font-work-sans);
+
+  --color-fondo: var(--fondo);
+  --color-fondo-alt: var(--fondo-alt);
+  --color-superficie: var(--superficie);
+  --color-texto: var(--texto);
+  --color-texto-secundario: var(--texto-secundario);
+  --color-texto-sobre-color: var(--texto-sobre-color);
+  --color-texto-sobre-tinta: var(--texto-sobre-tinta);
+  --color-texto-deshabilitado: var(--texto-deshabilitado);
+  --color-borde: var(--borde);
+  --color-divisor: var(--divisor);
+  --color-accion: var(--accion);
+  --color-accion-texto: var(--accion-texto);
+  --color-resaltador: var(--resaltador);
+  --color-feedback-info: var(--feedback-info);
+  --color-feedback-ok: var(--feedback-ok);
+  --color-feedback-aviso: var(--feedback-aviso);
+  --color-feedback-error: var(--feedback-error);
+  --color-gris-claro: var(--gris-claro);
+  --color-gris-oscuro: var(--gris-oscuro);
+  --color-blanco: var(--blanco);
+  --color-casi-negro: var(--casi-negro);
+  --color-verde-frio: var(--verde-frio);
+  --color-azul: var(--azul);
+  --color-amarillo: var(--amarillo);
+  --color-naranja: var(--naranja);
+  --color-rosa: var(--rosa);
+  --color-violeta: var(--violeta);
+  --color-verde-calido: var(--verde-calido);
+  --color-verde-frio-claro: var(--verde-frio-claro);
+  --color-azul-claro: var(--azul-claro);
+  --color-amarillo-claro: var(--amarillo-claro);
+  --color-naranja-claro: var(--naranja-claro);
+  --color-rosa-claro: var(--rosa-claro);
+  --color-violeta-claro: var(--violeta-claro);
+  --color-verde-calido-claro: var(--verde-calido-claro);
 }
 
 body {
-  background: var(--canvas);
-  color: var(--navy);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--font-geist), system-ui, sans-serif;
 }
 
 a {
   text-decoration: none;
+}
+
+.text-link {
+  font: var(--text-ui);
+  color: var(--texto);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 button,
@@ -46,21 +99,29 @@ button,
 
 button:disabled,
 [role="button"][aria-disabled="true"] {
-  cursor: pointer;
+  cursor: default;
 }
 
 select {
   color-scheme: light;
-  background-color: var(--paper);
-  color: var(--ink);
+  background-color: var(--superficie);
+  color: var(--texto);
 }
 
 select option {
-  background-color: var(--paper);
-  color: var(--ink);
+  background-color: var(--superficie);
+  color: var(--texto);
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
+  outline: var(--foco-ancho) solid var(--foco);
+  outline-offset: var(--foco-separacion);
+}
+
+.record-list > li:nth-child(even) {
+  background: var(--fondo-alt);
+}
+
+.record-list > li:nth-child(odd) {
+  background: var(--superficie);
 }
