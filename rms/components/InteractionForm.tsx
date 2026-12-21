@@ -16,10 +16,12 @@ export function InteractionForm({
   contactId,
   onSaved,
   onLogged,
+  onCancel,
 }: {
   contactId?: string | null;
   onSaved?: (keepOpen?: boolean) => void;
   onLogged?: () => void;
+  onCancel?: () => void;
 }) {
   const { user } = useSession();
   const [type, setType] = useState("email_sent");
@@ -122,7 +124,7 @@ export function InteractionForm({
   }
 
   return (
-    <div className="grid gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
+    <div className="grid gap-[var(--espacio-3)] border border-borde bg-superficie p-[var(--espacio-5)] md:grid-cols-2">
       {error ? (
         <div className="md:col-span-2">
           <Notice>{error}</Notice>
@@ -140,7 +142,7 @@ export function InteractionForm({
             ) : null}
           </Notice>
           {calendar && onLogged ? (
-            <div className="mt-2">
+            <div className="mt-[var(--espacio-2)]">
               <Button variant="ghost" onClick={onLogged}>Continue</Button>
             </div>
           ) : null}
@@ -167,13 +169,13 @@ export function InteractionForm({
         </Field>
       </div>
       <div className="md:col-span-2">
-        <p className="mb-1 text-sm text-muted">Contacts</p>
+        <p className="tipo-ui mb-[var(--espacio-1)] text-texto">Contacts</p>
         <ContactChecks compact contacts={contacts} selected={selected} onChange={setSelected} />
       </div>
-      <div className="grid gap-3 border-t border-line pt-3 md:col-span-2 md:grid-cols-2">
+      <div className="grid gap-[var(--espacio-3)] border-t border-borde pt-[var(--espacio-3)] md:col-span-2 md:grid-cols-2">
         <div className="md:col-span-2">
-          <p className="text-sm font-medium text-ink">Next follow-up</p>
-          <p className="text-xs text-muted">Optional. Leave the title empty to log the interaction only.</p>
+          <p className="tipo-ui-fuerte text-texto">Next follow-up</p>
+          <p className="tipo-ui text-texto-secundario">Optional. Leave the title empty to log the interaction only.</p>
         </div>
         <Field label="Title">
           <input className={controlClass} value={nextTitle} onChange={(event) => setNextTitle(event.target.value)} />
@@ -212,8 +214,9 @@ export function InteractionForm({
           </Field>
         ) : null}
       </div>
-      <div>
+      <div className="flex flex-wrap gap-[var(--espacio-2)]">
         <Button onClick={save}>Log</Button>
+        {onCancel ? <Button variant="secondary" onClick={onCancel}>Cancel</Button> : null}
       </div>
     </div>
   );

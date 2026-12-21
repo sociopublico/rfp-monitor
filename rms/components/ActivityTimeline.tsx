@@ -7,9 +7,9 @@ import { UserSelect } from "@/components/pickers";
 import { useSession } from "@/components/session";
 import { DocumentsSection } from "@/components/DocumentsSection";
 import { contactForLinkedFollowup, createLinkedFollowup } from "@/lib/followups";
-import { DueChip } from "@/components/status";
+import { DueChip, FollowupChip } from "@/components/status";
 import { dueTone, formatDate, relativeDue } from "@/lib/format";
-import { FOLLOWUP_STATUS, INTERACTION_TYPES, PRIORITIES, labelOf } from "@/lib/options";
+import { INTERACTION_TYPES, PRIORITIES, labelOf } from "@/lib/options";
 import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
@@ -120,10 +120,10 @@ function AddLinkedFollowup({
     if (!logged.due) onCancel();
   }
 
-  if (!ready && !error) return <p className="mt-2 text-xs text-muted">Loading…</p>;
+  if (!ready && !error) return <p className="tipo-ui mt-[var(--espacio-2)] text-texto-secundario">Loading…</p>;
 
   return (
-    <div className="mt-2 grid gap-3 md:grid-cols-2">
+    <div className="mt-[var(--espacio-2)] grid gap-[var(--espacio-3)] md:grid-cols-2">
       {error ? (
         <div className="md:col-span-2">
           <Notice>{error}</Notice>
@@ -169,7 +169,7 @@ function AddLinkedFollowup({
           </select>
         </Field>
       ) : null}
-      <div className="flex gap-2">
+      <div className="flex items-center gap-[var(--espacio-2)] md:col-span-2">
         <Button onClick={save} disabled={saving} loading={saving}>{saving ? "Saving…" : "Create follow-up"}</Button>
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>
@@ -220,7 +220,7 @@ function EditInteraction({
   }
 
   return (
-    <div className="mt-2 grid gap-3 md:grid-cols-2">
+    <div className="mt-[var(--espacio-2)] grid gap-[var(--espacio-3)] md:grid-cols-2">
       {error ? (
         <div className="md:col-span-2">
           <Notice>{error}</Notice>
@@ -249,7 +249,7 @@ function EditInteraction({
         </Field>
       </div>
       {documents ? <div className="md:col-span-2">{documents}</div> : null}
-      <div className="flex gap-2">
+      <div className="flex items-center gap-[var(--espacio-2)] md:col-span-2">
         <Button onClick={save} disabled={saving} loading={saving}>{saving ? "Saving…" : "Save"}</Button>
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>
@@ -315,17 +315,15 @@ export function ActivityTimeline({
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div className="mb-[var(--espacio-3)] flex flex-wrap items-center gap-[var(--espacio-2)]">
         {canWrite && onAdd && items.length > 0 ? (
-          <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy hover:text-ink" onClick={onAdd}>
-            Log interaction
-          </button>
+          <Button variant="secondary" onClick={onAdd}>Log interaction</Button>
         ) : null}
         {items.length > 0 ? (
           <button
             type="button"
             onClick={() => setType("")}
-            className={`rounded-full px-3 py-1 text-xs ${type === "" ? "bg-cyan text-white" : "bg-paper text-navy"}`}
+            className={`inline-flex min-h-[var(--control-alto)] items-center border border-borde px-[var(--espacio-3)] ${type === "" ? "tipo-ui-fuerte bg-fondo-alt text-texto" : "tipo-ui bg-superficie text-texto hover:bg-fondo-alt"}`}
           >
             All
           </button>
@@ -335,14 +333,14 @@ export function ActivityTimeline({
             key={key}
             type="button"
             onClick={() => setType(key)}
-            className={`rounded-full px-3 py-1 text-xs ${type === key ? "bg-cyan text-white" : "bg-paper text-navy"}`}
+            className={`inline-flex min-h-[var(--control-alto)] items-center border border-borde px-[var(--espacio-3)] ${type === key ? "tipo-ui-fuerte bg-fondo-alt text-texto" : "tipo-ui bg-superficie text-texto hover:bg-fondo-alt"}`}
           >
             {label}
           </button>
         ))}
       </div>
       {linkError ? <Notice>{linkError}</Notice> : null}
-      {adding ? <div className="mb-4">{form}</div> : null}
+      {adding ? <div className="mb-[var(--espacio-4)]">{form}</div> : null}
       {items.length === 0 ? (
         <div>
           <Empty title="No interactions." />
@@ -355,38 +353,57 @@ export function ActivityTimeline({
       ) : null}
       {items.length > 0 && visible.length === 0 ? <Empty title="Nothing of this type." /> : null}
       {visible.length > 0 ? (
-        <ol className="space-y-4 border-l border-line pl-4">
+        <ol className="flex flex-col gap-[var(--espacio-4)] border-l border-borde pl-[var(--espacio-4)]">
           {visible.map((item) => (
             <li key={item.id} className="relative">
-              <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-paper bg-cyan" />
-              <p className="text-xs text-muted">
+              <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full border-2 border-fondo bg-texto" />
+              <p className="tipo-ui text-texto-secundario">
                 {formatDate(item.interaction_date)} · {labelOf(INTERACTION_TYPES, item.interaction_type)}
               </p>
-              <p className="text-sm font-medium text-ink">{item.title}</p>
-              {item.description ? <p className="mt-0.5 whitespace-pre-wrap text-sm text-muted">{item.description}</p> : null}
+              <p className="tipo-ui-fuerte text-texto">{item.title}</p>
+              {item.description ? <p className="tipo-parrafo mt-[var(--espacio-1)] whitespace-pre-wrap text-texto-secundario">{item.description}</p> : null}
               {linked.some((follow) => follow.interaction_id === item.id) ? (
-                <ul className="mt-1 space-y-0.5">
+                <ul className="mt-[var(--espacio-2)] flex flex-col gap-[var(--espacio-2)] pl-[var(--espacio-5)]">
                   {linked.filter((follow) => follow.interaction_id === item.id).map((follow) => (
-                    <li key={follow.id} className="text-xs">
-                      <span className="text-ink">{follow.title}</span>{" "}
-                      <DueChip tone={follow.status === "completed" || follow.status === "cancelled" ? "none" : dueTone(follow.due_at)}>
-                        {relativeDue(follow.due_at)}
-                      </DueChip>{" "}
-                      <CalendarLink title={follow.title} date={follow.due_at} details={follow.description} />{" "}
-                      <span className="text-muted">{labelOf(FOLLOWUP_STATUS, follow.status)}</span>
+                    <li key={follow.id} className="flex flex-col gap-[var(--espacio-1)]">
+                      <span className="flex items-start justify-between gap-[var(--espacio-2)]">
+                        <span className="tipo-ui-fuerte min-w-0 text-texto">{follow.title}</span>
+                        <FollowupChip status={follow.status} />
+                      </span>
+                      {follow.description ? <span className="tipo-ui whitespace-pre-wrap text-texto-secundario">{follow.description}</span> : null}
+                      <span className="self-start">
+                        <DueChip tone={follow.status === "completed" || follow.status === "cancelled" ? "none" : dueTone(follow.due_at)}>
+                          {relativeDue(follow.due_at)}
+                        </DueChip>
+                      </span>
+                      {follow.due_at ? (
+                        <span>
+                          <CalendarLink title={follow.title} date={follow.due_at} details={follow.description} />
+                        </span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
               ) : null}
               {canWrite ? (
-                <div className="mt-1 flex gap-3">
-                  <button type="button" className="text-xs text-cyan" onClick={() => setEditingId(editingId === item.id ? null : item.id)}>
+                <div className="mt-[var(--espacio-2)] flex gap-[var(--espacio-3)]">
+                  <button
+                    type="button"
+                    className="tipo-ui text-texto underline underline-offset-[var(--foco-separacion)] hover:bg-fondo-alt"
+                    onClick={() => {
+                      setAddingFor(null);
+                      setEditingId(editingId === item.id ? null : item.id);
+                    }}
+                  >
                     {editingId === item.id ? "Close" : "Edit"}
                   </button>
                   <button
                     type="button"
-                    className="text-xs text-cyan"
-                    onClick={() => setAddingFor(addingFor === item.id ? null : item.id)}
+                    className="tipo-ui text-texto underline underline-offset-[var(--foco-separacion)] hover:bg-fondo-alt"
+                    onClick={() => {
+                      setEditingId(null);
+                      setAddingFor(addingFor === item.id ? null : item.id);
+                    }}
                   >
                     {addingFor === item.id ? "Close" : "Add follow-up"}
                   </button>

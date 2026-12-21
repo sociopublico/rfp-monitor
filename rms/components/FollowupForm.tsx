@@ -92,7 +92,7 @@ export function FollowupForm({
   }
 
   return (
-    <div ref={rootRef} className="grid scroll-mt-6 gap-3 rounded-xl border border-line bg-paper p-3 md:grid-cols-2">
+    <div ref={rootRef} className="grid scroll-mt-6 gap-[var(--espacio-3)] border border-borde bg-superficie p-[var(--espacio-5)] md:grid-cols-2">
       {error ? (
         <div className="md:col-span-2">
           <Notice>{error}</Notice>
@@ -145,7 +145,7 @@ export function FollowupForm({
       <Field label="Description">
         <input className={controlClass} value={description} onChange={(event) => setDescription(event.target.value)} />
       </Field>
-      <div className="flex flex-wrap gap-2 md:col-span-2">
+      <div className="flex flex-wrap gap-[var(--espacio-2)] md:col-span-2">
         <Button onClick={save}>Create follow-up</Button>
         <Button variant="ghost" onClick={onCancel}>Cancel</Button>
       </div>

@@ -435,6 +435,7 @@ function Ficha() {
                     if (!keepOpen) setAddingInteraction(false);
                     load();
                   }}
+                  onCancel={() => setAddingInteraction(false)}
                 />
               }
               onEdited={() => load()}
@@ -444,9 +445,9 @@ function Ficha() {
               <div className="mb-2 flex flex-wrap items-center gap-3">
                 <h2 className="text-lg font-medium">Follow-ups</h2>
                 {canWrite && followups.length > 0 ? (
-                  <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingFollowup((open) => !open)}>
+                  <Button variant="secondary" onClick={() => setAddingFollowup((open) => !open)}>
                     New follow-up
-                  </button>
+                  </Button>
                 ) : null}
               </div>
               {followups.length === 0 ? (
@@ -499,9 +500,9 @@ function Ficha() {
             ) : (
               <div className="mb-3">
                 {canWrite ? (
-                  <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy" onClick={() => setAddingProposal((open) => !open)}>
+                  <Button variant="secondary" onClick={() => setAddingProposal((open) => !open)}>
                     Add proposal
-                  </button>
+                  </Button>
                 ) : null}
               </div>
             )}

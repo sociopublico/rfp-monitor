@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useSession } from "@/components/session";
-import { Button, Empty, Field, Notice, controlClass } from "@/components/ui";
+import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { DOCUMENT_TYPES, labelOf } from "@/lib/options";
 import { parseDocumentUrl } from "@/lib/drive-url";
 import { HTTP_URL_ERROR } from "@/lib/http-url";
@@ -174,9 +174,9 @@ export function DocumentsSection({
         <div className="mb-3 flex flex-wrap items-center gap-3">
           {embedded ? null : <h2 className="text-lg font-medium text-ink">Documents</h2>}
           {canWrite && deferForm && showForm === undefined ? (
-            <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-muted hover:text-navy" onClick={() => setAdding((open) => !open)}>
+            <Button variant="secondary" onClick={() => setAdding((open) => !open)}>
               Add documents
-            </button>
+            </Button>
           ) : null}
         </div>
       )}
@@ -186,9 +186,9 @@ export function DocumentsSection({
           <div>
             {rows.length > 0 ? <div className="mb-3">{list}</div> : null}
             {canWrite ? (
-              <button type="button" className="rounded-lg border border-line bg-paper px-2.5 py-1 text-xs text-navy hover:text-ink" onClick={() => setAdding((open) => !open)}>
+              <Button variant="secondary" onClick={() => setAdding((open) => !open)}>
                 Add document
-              </button>
+              </Button>
             ) : null}
           </div>
         ) : rows.length > 0 ? (
@@ -199,7 +199,7 @@ export function DocumentsSection({
         ) : null
       ) : (
         <>
-          {rows.length === 0 ? <Empty>No linked documents yet.</Empty> : null}
+          {rows.length === 0 ? <p className="tipo-ui text-texto-secundario">No linked documents yet.</p> : null}
           {list}
         </>
       )}

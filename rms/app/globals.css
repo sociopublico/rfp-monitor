@@ -97,6 +97,12 @@ button,
   cursor: pointer;
 }
 
+.ui-button {
+  align-self: start;
+  height: fit-content;
+  max-height: fit-content;
+}
+
 button:disabled,
 [role="button"][aria-disabled="true"] {
   cursor: default;
@@ -116,6 +122,30 @@ select option {
 :focus-visible {
   outline: var(--foco-ancho) solid var(--foco);
   outline-offset: var(--foco-separacion);
+}
+
+.ui-check {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex-shrink: 0;
+  border: var(--borde-ancho) solid var(--borde);
+  border-radius: var(--radio-recto);
+  background: var(--superficie);
+}
+
+.ui-check:checked {
+  background-color: var(--accion);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23ffffff' stroke-width='2' d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 12px 12px;
+}
+
+.ui-check:disabled {
+  border-color: var(--texto-deshabilitado);
+  background-color: var(--fondo-alt);
 }
 
 .record-list > li:nth-child(even) {

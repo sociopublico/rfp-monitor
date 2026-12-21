@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSession } from "@/components/session";
 import { memberName } from "@/lib/format";
 import { countryLabel, resolveCountry, searchCountries } from "@/lib/countries";
-import { controlClass } from "@/components/ui";
+import { Field, controlClass } from "@/components/ui";
 
 export function UserSelect({
   label,
@@ -17,8 +17,7 @@ export function UserSelect({
 }) {
   const { members } = useSession();
   return (
-    <label className="block text-sm">
-      <span className="mb-1 block text-muted">{label}</span>
+    <Field label={label}>
       <select className={controlClass} value={value} onChange={(event) => onChange(event.target.value)}>
         <option value="">Unassigned</option>
         {members.map((member) => (
@@ -27,7 +26,7 @@ export function UserSelect({
           </option>
         ))}
       </select>
-    </label>
+    </Field>
   );
 }
 
@@ -59,18 +58,19 @@ export function ContactChecks({
     <div>
       <input
         className={controlClass}
+        aria-label="Search contacts"
         placeholder="Search contacts"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
       />
-      <div className={`mt-2 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2 ${compact ? "max-h-20" : "max-h-40"}`}>
-        {visible.length === 0 ? <p className="text-sm text-muted">No contacts.</p> : null}
+      <div className={`mt-[var(--espacio-2)] flex flex-col gap-[var(--espacio-1)] overflow-auto border border-borde bg-superficie p-[var(--espacio-2)] ${compact ? "max-h-20" : "max-h-40"}`}>
+        {visible.length === 0 ? <p className="tipo-ui text-texto-secundario">No contacts.</p> : null}
         {visible.map((contact) => (
-          <label key={contact.id} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={selected.includes(contact.id)} onChange={() => toggle(contact.id)} />
+          <label key={contact.id} className="tipo-ui flex items-center gap-[var(--espacio-2)] text-texto">
+            <input className="ui-check" type="checkbox" checked={selected.includes(contact.id)} onChange={() => toggle(contact.id)} />
             <span>
               {contact.full_name}
-              {contact.email ? <span className="text-muted"> · {contact.email}</span> : null}
+              {contact.email ? <span className="text-texto-secundario"> · {contact.email}</span> : null}
             </span>
           </label>
         ))}

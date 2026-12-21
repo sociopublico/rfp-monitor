@@ -9,7 +9,7 @@ export default function NewInteractionPage() {
   return (
     <div>
       <PageHeader title="New interaction" />
-      <InteractionForm onLogged={() => router.push("/interacciones/")} />
+      <InteractionForm onLogged={() => router.push("/interacciones/")} onCancel={() => router.push("/interacciones/")} />
     </div>
   );
 }

@@ -17,8 +17,6 @@ import { Button, Field, IconButton, Notice, PencilIcon, RemoveIcon, Tabs, TextLi
 import { httpUrlError, messageForSaveError } from "@/lib/http-url";
 import { FINDING_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
 import { dueTone, formatDate, relativeDue } from "@/lib/format";
-import { lastInteractionDates } from "@/lib/last-interaction";
-import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
 type Institution = InstitutionValues & { id: string };
@@ -39,7 +37,6 @@ type Contact = {
   email: string | null;
   job_title: string | null;
   relationship: string | null;
-  rms_areas: { name: string } | { name: string }[] | null;
 };
 type NextFollow = { title: string; due_at: string | null };
 type Proposal = { id: string; title: string; proposal_status: string };
@@ -70,7 +67,6 @@ function Ficha() {
   const [addingArea, setAddingArea] = useState(false);
   const [tab, setTab] = useState("actividad");
   const [nextByPerson, setNextByPerson] = useState<Record<string, NextFollow>>({});
-  const [lastByPerson, setLastByPerson] = useState<Record<string, string | null>>({});
   const [institution, setInstitution] = useState<Institution | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
   const [findings, setFindings] = useState<Finding[]>([]);
@@ -96,7 +92,7 @@ function Ficha() {
       getSupabase().from("rms_institutions").select("*").eq("id", id).maybeSingle(),
       getSupabase().from("rms_rfp_sources").select("id,url,watch_status,notes,monitor_status,keywords,appeared_between,page_date").eq("institution_id", id).order("url"),
       getSupabase().from("rms_rfp_findings").select("id,title,url,finding_status,source_id").eq("institution_id", id).order("created_at", { ascending: false }),
-      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship,rms_areas(name)").eq("institution_id", id).order("full_name"),
+      getSupabase().from("rms_contacts").select("id,full_name,email,job_title,relationship").eq("institution_id", id).order("full_name"),
       getSupabase().from("rms_proposals").select("id,title,proposal_status").eq("institution_id", id).order("updated_at", { ascending: false }),
       getSupabase().from("rms_areas").select("id,name").eq("institution_id", id).order("name"),
     ]);
@@ -110,9 +106,7 @@ function Ficha() {
     const personIds = people.map((person) => person.id);
     if (personIds.length === 0) {
       setNextByPerson({});
-      setLastByPerson({});
     } else {
-      setLastByPerson(await lastInteractionDates(personIds));
       const nextRows = await getSupabase()
         .from("rms_followups")
         .select("contact_id,title,due_at")
@@ -345,7 +339,7 @@ function Ficha() {
           </div>
         ) : null}
       </div>
-      <div className="grid items-start gap-[var(--espacio-5)] min-[720px]:grid-cols-2">
+      <div className="grid items-start gap-[var(--espacio-5)] pt-[var(--espacio-5)] min-[720px]:grid-cols-2">
       <TagsSection institutionId={id} />
 
       <Section boxed={false} cluster
@@ -416,6 +410,7 @@ function Ficha() {
       </Section>
       </div>
 
+      <div className="pt-[var(--espacio-5)]">
       <Section boxed={false} title={counted("People", contacts.length)}>
         {contacts.length === 0 ? (
           <div>
@@ -423,21 +418,16 @@ function Ficha() {
             {canWrite ? <div className="mt-[var(--espacio-2)]"><Button variant="secondary" href={`/contactos/nueva/?institucion=${id}`}>New contact</Button></div> : null}
           </div>
         ) : (
-          <ul className="record-list">
+          <ul className="flex flex-col gap-[var(--espacio-2)]">
             {contacts.map((contact) => {
               const next = nextByPerson[contact.id];
               const tone = next ? dueTone(next.due_at) : "none";
-              const areaName = one(contact.rms_areas)?.name;
               return (
                 <li key={contact.id}>
-                  <Link href={`/contactos/ficha/?id=${contact.id}`} className="flex flex-wrap items-center justify-between gap-[var(--espacio-2)] py-[var(--espacio-3)] hover:bg-fondo-alt">
+                  <Link href={`/contactos/ficha/?id=${contact.id}`} className="flex flex-wrap items-center justify-between gap-[var(--espacio-2)] py-[var(--espacio-2)] hover:bg-fondo-alt">
                     <span className="min-w-0">
                       <span className="tipo-ui-fuerte block text-texto">{contact.full_name}</span>
-                      <span className="tipo-ui text-texto-secundario">
-                        {contact.job_title || "No job title"}
-                        {areaName ? ` · ${areaName}` : ""}
-                        {lastByPerson[contact.id] ? ` · Last ${formatDate(lastByPerson[contact.id])}` : " · No contact"}
-                      </span>
+                      {contact.job_title ? <span className="tipo-ui block text-texto-secundario">{contact.job_title}</span> : null}
                     </span>
                     <span className="flex flex-wrap items-center gap-[var(--espacio-2)]">
                       {contact.relationship ? <span className="tipo-ui text-texto-secundario">{labelOf(RELATIONSHIP, contact.relationship)}</span> : null}
@@ -450,6 +440,7 @@ function Ficha() {
           </ul>
         )}
       </Section>
+      </div>
 
       <div>
         <Tabs
@@ -475,10 +466,12 @@ function Ficha() {
                     if (!keepOpen) setAddingInteraction(false);
                     load();
                   }}
+                  onCancel={() => setAddingInteraction(false)}
                 />
               }
               onEdited={() => load()}
             />
+            <div className="pt-[var(--espacio-5)]">
             <Section boxed={false}
               title={counted("Follow-ups", followups.length)}
               action={canWrite && followups.length > 0 ? (
@@ -491,16 +484,22 @@ function Ficha() {
                   {canWrite ? <div className="mt-[var(--espacio-2)]"><Button variant="secondary" onClick={() => setAddingFollowup(true)}>New follow-up</Button></div> : null}
                 </div>
               ) : (
-                <ul className="record-list">
+                <ul className="flex flex-col gap-[var(--espacio-2)]">
                   {followups.map((item) => (
-                    <li key={item.id} className="py-[var(--espacio-3)]">
-                      <div className="flex flex-wrap items-center gap-x-[var(--espacio-2)] gap-y-[var(--espacio-1)]">
-                        <span className="tipo-ui text-texto">{item.title}</span>
-                        <DueChip tone={item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
-                        <CalendarLink title={item.title} date={item.due_at} details={item.description} />
+                    <li key={item.id} className="flex flex-col gap-[var(--espacio-1)] py-[var(--espacio-2)]">
+                      <span className="flex items-start justify-between gap-[var(--espacio-2)]">
+                        <span className="tipo-ui-fuerte min-w-0 text-texto">{item.title}</span>
                         <FollowupChip status={item.status} />
-                      </div>
-                      {item.description ? <p className="tipo-ui mt-[var(--espacio-1)] whitespace-pre-wrap text-texto-secundario">{item.description}</p> : null}
+                      </span>
+                      {item.description ? <span className="tipo-ui whitespace-pre-wrap text-texto-secundario">{item.description}</span> : null}
+                      <span className="self-start">
+                        <DueChip tone={item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
+                      </span>
+                      {item.due_at ? (
+                        <span>
+                          <CalendarLink title={item.title} date={item.due_at} details={item.description} />
+                        </span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
@@ -515,6 +514,7 @@ function Ficha() {
                 </div>
               ) : null}
             </Section>
+            </div>
           </div>
         ) : null}
         {tab === "propuestas" ? (
