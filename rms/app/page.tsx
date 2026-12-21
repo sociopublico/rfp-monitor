@@ -10,7 +10,7 @@ import { Chip, Empty, Notice, TextLink } from "@/components/ui";
 import { engagementOf, type Engagement } from "@/lib/engagement";
 import { addDaysKey, dateKey, deadlinePhrase, deadlineWindow, dueTone, formatDate, memberLabel, relativeDue, todayKey } from "@/lib/format";
 import { followupContactIds, openFollowupContactIds } from "@/lib/followups";
-import { COUNTED_PROPOSAL_STATUSES, OPEN_PROPOSAL_STATUSES } from "@/lib/options";
+import { OPEN_PROPOSAL_STATUSES } from "@/lib/options";
 import { followupTarget, one, type FollowupLink } from "@/lib/records";
 import { lastInteractionDates } from "@/lib/last-interaction";
 import { getSupabase } from "@/lib/supabase";
@@ -202,6 +202,7 @@ export default function DashboardPage() {
   const [actions, setActions] = useState<Proposal[]>([]);
   const [alerts, setAlerts] = useState<DeadlineAlert[]>([]);
   const [openCount, setOpenCount] = useState(0);
+  const [draft, setDraft] = useState(0);
   const [won, setWon] = useState(0);
   const [lost, setLost] = useState(0);
   const [total, setTotal] = useState(0);
@@ -230,10 +231,10 @@ export default function DashboardPage() {
         .lte("proposal_date", year.to)
         .or('presentamos.is.null,presentamos.eq."tal vez"')
         .order("proposal_date", { ascending: true }),
+      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "draft").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "in_process").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "won").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "lost").gte("proposal_date", year.from).lte("proposal_date", year.to),
-      supabase.from("rms_proposals").select("id", { count: "exact", head: true }).in("proposal_status", [...COUNTED_PROPOSAL_STATUSES]).gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase.from("rms_proposals").select("id", { count: "exact", head: true }).eq("proposal_status", "cancelled").gte("proposal_date", year.from).lte("proposal_date", year.to),
       supabase
         .from("rms_proposals")
@@ -242,8 +243,8 @@ export default function DashboardPage() {
         .or(
           `and(submission_deadline.gte.${deadlines.from},submission_deadline.lte.${deadlines.to}),and(questions_deadline.gte.${deadlines.from},questions_deadline.lte.${deadlines.to})`,
         ),
-    ]).then(async ([followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount, deadlineRows]) => {
-      const failure = [followups, contacts, proposals, openProposals, wonCount, lostCount, totalCount, cancelledCount, deadlineRows].find((item) => item.error);
+    ]).then(async ([followups, contacts, proposals, draftCount, openProposals, wonCount, lostCount, cancelledCount, deadlineRows]) => {
+      const failure = [followups, contacts, proposals, draftCount, openProposals, wonCount, lostCount, cancelledCount, deadlineRows].find((item) => item.error);
       if (failure?.error) {
         setError(failure.error.message);
         return;
@@ -294,11 +295,17 @@ export default function DashboardPage() {
       setWithoutInteractions(people.filter((person) => interactionDates[person.id] == null && !withFollowup.has(person.id)).length);
       setActions((proposals.data ?? []) as Proposal[]);
       setAlerts(deadlineAlerts((deadlineRows.data ?? []) as DeadlineProposal[], today));
-      setOpenCount(openProposals.count ?? 0);
-      setWon(wonCount.count ?? 0);
-      setLost(lostCount.count ?? 0);
-      setTotal(totalCount.count ?? 0);
-      setCancelled(cancelledCount.count ?? 0);
+      const draftTotal = draftCount.count ?? 0;
+      const inProcessTotal = openProposals.count ?? 0;
+      const wonTotal = wonCount.count ?? 0;
+      const lostTotal = lostCount.count ?? 0;
+      const cancelledTotal = cancelledCount.count ?? 0;
+      setDraft(draftTotal);
+      setOpenCount(inProcessTotal);
+      setWon(wonTotal);
+      setLost(lostTotal);
+      setCancelled(cancelledTotal);
+      setTotal(draftTotal + inProcessTotal + wonTotal + lostTotal + cancelledTotal);
     });
   }, []);
 
@@ -314,8 +321,9 @@ export default function DashboardPage() {
       <section className="mb-[var(--espacio-5)]">
         <h2 className="tipo-subtitulo mb-[var(--espacio-3)] text-texto">{year.year} proposals</h2>
         <div className="overflow-x-auto">
-        <div className="grid min-w-[36rem] grid-cols-5 border-l border-t border-borde">
+        <div className="grid min-w-[42rem] grid-cols-6 border-l border-t border-borde">
           <YearMetric href={`/propuestas/?status=counted&${yearQuery}`} value={total} label="Total" />
+          <YearMetric href={`/propuestas/?status=draft&${yearQuery}`} value={draft} label="Draft" />
           <YearMetric href={`/propuestas/?status=in_process&${yearQuery}`} value={openCount} label="In process" tone="info" />
           <YearMetric href={`/propuestas/?status=won&${yearQuery}`} value={won} label="Won" tone="ok" />
           <YearMetric href={`/propuestas/?status=lost&${yearQuery}`} value={lost} label="Lost" tone="error" />
