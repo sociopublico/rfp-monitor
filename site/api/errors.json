@@ -1,7 +1,19 @@
 {
-  "total": 8,
-  "returned": 8,
+  "total": 10,
+  "returned": 10,
   "errors": [
+    {
+      "url": "https://savethechildren.mx/jobs/",
+      "timestamp": "2026-12-21T14:50:03.614Z",
+      "errorType": "frame_detached",
+      "errorMessage": "Error al obtener HTML de https://savethechildren.mx/jobs/: Execution context was destroyed, most likely because of a navigation."
+    },
+    {
+      "url": "https://avrdc.org/worldveg-procurement/",
+      "timestamp": "2026-12-21T14:34:59.708Z",
+      "errorType": "unknown",
+      "errorMessage": "Error al obtener HTML de https://avrdc.org/worldveg-procurement/: [unknown] net::ERR_HTTP2_PROTOCOL_ERROR at https://avrdc.org/worldveg-procurement/"
+    },
     {
       "url": "https://avrdc.org/worldveg-procurement/",
       "timestamp": "2026-12-14T14:40:50.775Z",

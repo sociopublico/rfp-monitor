@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { CountrySelect, UserSelect } from "@/components/pickers";
 import { resolveCountry } from "@/lib/countries";
+import { httpUrlError, messageForSaveError } from "@/lib/http-url";
 import { LANGUAGE, RELATIONSHIP } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
@@ -153,6 +154,13 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       setError("Choose a country from the list.");
       return;
     }
+    if (!values.no_linkedin) {
+      const linkedinError = httpUrlError(values.linkedin_url);
+      if (linkedinError) {
+        setError(linkedinError);
+        return;
+      }
+    }
     setSaving(true);
     let areaId: string | null;
     try {
@@ -188,7 +196,7 @@ export function ContactForm({ initial, onSaved }: { initial?: ContactValues; onS
       : await getSupabase().from("rms_contacts").insert(payload).select("id").single();
     setSaving(false);
     if (result.error || !result.data) {
-      setError(result.error?.message ?? "Could not save.");
+      setError(result.error ? messageForSaveError(result.error) : "Could not save.");
       return;
     }
     setSaved(true);

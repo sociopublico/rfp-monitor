@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button, Field, Notice, controlClass } from "@/components/ui";
 import { UserSelect } from "@/components/pickers";
+import { httpUrlError, messageForSaveError } from "@/lib/http-url";
 import { INSTITUTION_STATUS } from "@/lib/options";
 import { getSupabase } from "@/lib/supabase";
 
@@ -60,6 +61,11 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
       setError("Name is required.");
       return;
     }
+    const websiteError = httpUrlError(values.website);
+    if (websiteError) {
+      setError(websiteError);
+      return;
+    }
     setSaving(true);
     const payload = {
       name: values.name.trim(),
@@ -77,7 +83,7 @@ export function InstitutionForm({ initial }: { initial?: InstitutionValues }) {
       : await getSupabase().from("rms_institutions").insert(payload).select("id").single();
     setSaving(false);
     if (result.error || !result.data) {
-      setError(result.error?.message ?? "Could not save.");
+      setError(result.error ? messageForSaveError(result.error) : "Could not save.");
       return;
     }
     setSaved(true);

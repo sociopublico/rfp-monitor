@@ -14,6 +14,7 @@ import { useSession } from "@/components/session";
 import { DueChip, InstitutionChip, ProposalChip } from "@/components/status";
 import { DefinitionList, RecordHeader } from "@/components/page";
 import { Button, Empty, Field, Notice, Tabs, controlClass } from "@/components/ui";
+import { httpUrlError, messageForSaveError } from "@/lib/http-url";
 import { FINDING_STATUS, FOLLOWUP_STATUS, RELATIONSHIP, WATCH_STATUS, labelOf } from "@/lib/options";
 import { dueTone, formatDate, memberLabel, relativeDue } from "@/lib/format";
 import { lastInteractionDates } from "@/lib/last-interaction";
@@ -71,6 +72,7 @@ function Ficha() {
   const [followups, setFollowups] = useState<Followup[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [sourceError, setSourceError] = useState<string | null>(null);
   const [areaError, setAreaError] = useState<string | null>(null);
   const [areaName, setAreaName] = useState("");
   const [editingAreaId, setEditingAreaId] = useState<string | null>(null);
@@ -202,15 +204,21 @@ function Ficha() {
 
   async function addSource() {
     if (!id || !url.trim()) return;
+    const urlError = httpUrlError(url);
+    if (urlError) {
+      setSourceError(urlError);
+      return;
+    }
     const result = await getSupabase().from("rms_rfp_sources").insert({
       institution_id: id,
       url: url.trim(),
       watch_status: watch,
     });
     if (result.error) {
-      setError(result.error.message);
+      setSourceError(messageForSaveError(result.error));
       return;
     }
+    setSourceError(null);
     setUrl("");
     setAddingSource(false);
     await load();
@@ -584,14 +592,17 @@ function Ficha() {
           ))}
         </ul>
         {canWrite && addingSource ? (
-          <div className="mt-3 flex flex-wrap items-end gap-2">
-            <input className={`${controlClass} max-w-lg`} placeholder="https://..." value={url} onChange={(event) => setUrl(event.target.value)} />
+          <div className="mt-3 space-y-2">
+            {sourceError ? <Notice>{sourceError}</Notice> : null}
+            <div className="flex flex-wrap items-end gap-2">
+            <input className={`${controlClass} max-w-lg`} placeholder="https://..." value={url} onChange={(event) => { setUrl(event.target.value); setSourceError(null); }} />
             <Field label="Has an RFP site">
               <select className={controlClass} value={watch} onChange={(event) => setWatch(event.target.value)}>
                 {WATCH_STATUS.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select>
             </Field>
             <Button onClick={addSource}>Save site</Button>
+            </div>
           </div>
         ) : null}
       </section>

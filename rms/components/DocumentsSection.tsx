@@ -5,6 +5,7 @@ import { useSession } from "@/components/session";
 import { Button, Empty, Field, Notice, controlClass } from "@/components/ui";
 import { DOCUMENT_TYPES, labelOf } from "@/lib/options";
 import { parseDocumentUrl } from "@/lib/drive-url";
+import { HTTP_URL_ERROR } from "@/lib/http-url";
 import { fail, formatDate } from "@/lib/format";
 import { getSupabase } from "@/lib/supabase";
 
@@ -76,7 +77,7 @@ export function DocumentsSection({
     const anyLink = Boolean(contactId || interactionId);
     const parsed = parseDocumentUrl(url, anyLink);
     if (!parsed) {
-      setError(anyLink ? "Enter a link starting with http:// or https://." : "The URL has to be from drive.google.com or docs.google.com.");
+      setError(anyLink ? HTTP_URL_ERROR : "The URL has to be from drive.google.com or docs.google.com.");
       return;
     }
     if (!fileName.trim()) {
