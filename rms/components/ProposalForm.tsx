@@ -190,7 +190,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
     : contacts;
 
   return (
-    <div className="grid gap-3 md:grid-cols-2">
+    <div className="grid gap-[var(--espacio-3)] md:grid-cols-2">
       {error ? (
         <div className="md:col-span-2" ref={errorRef}>
           <Notice>{error}</Notice>
@@ -206,7 +206,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
           {saving ? "Saving…" : "Save"}
         </Button>
       </div>
-      <h2 className="md:col-span-2 mt-2 text-sm font-medium text-ink">Proposal</h2>
+      <p className="tipo-etiqueta md:col-span-2 text-texto">Proposal</p>
       <Field label="Title">
         <input className={controlClass} value={values.title} onChange={(event) => set("title", event.target.value)} />
       </Field>
@@ -262,10 +262,10 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
         </select>
       </Field>
       <div className="md:col-span-2">
-        <p className="mb-1 text-sm text-muted">Services</p>
+        <p className="tipo-ui mb-[var(--espacio-1)] text-texto">Services</p>
         <ServiceChecks services={services} selected={values.service_ids} onChange={(ids) => set("service_ids", ids)} />
       </div>
-      <h2 className="md:col-span-2 mt-4 border-t border-line pt-4 text-sm font-medium text-ink">Dates</h2>
+      <p className="tipo-etiqueta md:col-span-2 mt-[var(--espacio-2)] border-t border-borde pt-[var(--espacio-3)] text-texto">Dates</p>
       <Field label="Questions deadline">
         <input className={controlClass} type="date" value={values.questions_deadline} onChange={(event) => set("questions_deadline", event.target.value)} />
       </Field>
@@ -275,7 +275,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
       <Field label="Date">
         <input className={controlClass} type="date" value={values.proposal_date} onChange={(event) => set("proposal_date", event.target.value)} />
       </Field>
-      <h2 className="md:col-span-2 mt-4 border-t border-line pt-4 text-sm font-medium text-ink">Money</h2>
+      <p className="tipo-etiqueta md:col-span-2 mt-[var(--espacio-2)] border-t border-borde pt-[var(--espacio-3)] text-texto">Money</p>
       <Field label="Budget">
         <input className={controlClass} inputMode="decimal" value={values.amount} onChange={(event) => set("amount", event.target.value)} />
       </Field>
@@ -304,7 +304,7 @@ export function ProposalForm({ initial }: { initial?: ProposalValues }) {
         </Field>
       </div>
       <div className="md:col-span-2">
-        <p className="mb-1 text-sm text-muted">Contacts</p>
+        <p className="tipo-ui mb-[var(--espacio-1)] text-texto">Contacts</p>
         <ContactChecks contacts={visibleContacts} selected={values.contact_ids} onChange={(ids) => set("contact_ids", ids)} />
       </div>
       <div>

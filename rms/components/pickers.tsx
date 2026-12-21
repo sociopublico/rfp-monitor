@@ -104,11 +104,11 @@ export function ServiceChecks({
   return (
     <div>
       <input className={controlClass} placeholder="Search services" value={query} onChange={(event) => setQuery(event.target.value)} />
-      <div className="mt-2 max-h-40 space-y-1 overflow-auto rounded-lg border border-line bg-paper p-2">
-        {visible.length === 0 ? <p className="text-sm text-muted">No services.</p> : null}
+      <div className="mt-[var(--espacio-2)] flex max-h-40 flex-col gap-[var(--espacio-1)] overflow-auto border border-borde bg-superficie p-[var(--espacio-2)]">
+        {visible.length === 0 ? <p className="tipo-ui text-texto-secundario">No services.</p> : null}
         {visible.map((service) => (
-          <label key={service.id} className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={selected.includes(service.id)} onChange={() => toggle(service.id)} />
+          <label key={service.id} className="tipo-ui flex items-center gap-[var(--espacio-2)] text-texto">
+            <input className="ui-check" type="checkbox" checked={selected.includes(service.id)} onChange={() => toggle(service.id)} />
             <span>{service.name}</span>
           </label>
         ))}

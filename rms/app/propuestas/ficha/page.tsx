@@ -2,15 +2,17 @@
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { CalendarLink } from "@/components/CalendarLink";
 import { DocumentsSection } from "@/components/DocumentsSection";
 import { FollowupForm } from "@/components/FollowupForm";
 import { ContactChecks } from "@/components/pickers";
 import { ProposalForm, type ProposalValues } from "@/components/ProposalForm";
 import { useSession } from "@/components/session";
+import { DueChip, FollowupChip, ProposalChip } from "@/components/status";
 import { DefinitionList, RecordHeader, Section } from "@/components/page";
 import { Button, Notice, TextLink } from "@/components/ui";
-import { FOLLOWUP_STATUS, PROPOSAL_ORIGIN, PROPOSAL_STATUS, SUBMITTED, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
-import { formatDate, googleCalendarUrl, memberLabel, money } from "@/lib/format";
+import { PROPOSAL_ORIGIN, SUBMITTED, labelOf, yesNoKey, yesNoLabel } from "@/lib/options";
+import { dueTone, formatDate, googleCalendarUrl, memberLabel, money, relativeDue } from "@/lib/format";
 import { one } from "@/lib/records";
 import { getSupabase } from "@/lib/supabase";
 
@@ -37,6 +39,14 @@ type Contact = { id: string; full_name: string };
 type Service = { id: string; name: string };
 type ContactOption = { id: string; full_name: string; email: string | null; institution_id: string | null };
 type Followup = { id: string; title: string; description: string | null; due_at: string | null; status: string };
+
+function counted(title: string, count: number) {
+  return (
+    <>
+      {title} <span className="tipo-ui text-texto-secundario">({count})</span>
+    </>
+  );
+}
 
 function DatedValue({ label, value, eventTitle, details }: { label: string; value: string | null; eventTitle: string; details: string }) {
   return (
@@ -165,7 +175,13 @@ function Ficha() {
 
   if (!id) return <Notice>Missing proposal id.</Notice>;
   if (error) return <Notice>{error}</Notice>;
-  if (!proposal) return <p className="text-sm text-muted">Loading…</p>;
+  if (!proposal) {
+    return (
+      <div className="min-h-24 bg-fondo-alt px-[var(--espacio-4)] py-[var(--espacio-4)]" aria-busy="true">
+        <p className="tipo-ui text-texto-secundario">Loading…</p>
+      </div>
+    );
+  }
   const institution = institutionOf(proposal);
 
   if (editing) {
@@ -191,13 +207,15 @@ function Ficha() {
     };
     return (
       <div>
-        <button type="button" className="text-link mb-[var(--espacio-3)]" onClick={closeEditor}>Back to details</button>
+        <div className="mb-[var(--espacio-3)]">
+          <Button variant="ghost" onClick={closeEditor}>Back to details</Button>
+        </div>
         <ProposalForm initial={initial} />
-        <section className="mt-10 border-t border-line pt-6">
+        <section className="mt-[var(--espacio-6)] border-t border-borde pt-[var(--espacio-5)]">
           {confirmingDelete ? (
             <div>
-              <p className="text-sm text-muted">This deletes this proposal. This cannot be undone.</p>
-              <div className="mt-3 flex gap-2">
+              <p className="tipo-ui text-texto-secundario">This deletes this proposal. This cannot be undone.</p>
+              <div className="mt-[var(--espacio-3)] flex flex-wrap gap-[var(--espacio-2)]">
                 <Button variant="danger" onClick={remove}>Yes, delete</Button>
                 <Button variant="ghost" onClick={() => setConfirmingDelete(false)}>Cancel</Button>
               </div>
@@ -211,15 +229,16 @@ function Ficha() {
   }
 
   return (
-    <div>
-      {params.get("saved") === "1" ? (
-        <div className="mb-4">
-          <Notice tone="ok">Saved.</Notice>
-        </div>
-      ) : null}
+    <div className="flex flex-col gap-[var(--espacio-5)]">
+      {params.get("saved") === "1" ? <Notice tone="ok">Saved.</Notice> : null}
       <RecordHeader
         title={proposal.title}
-        meta={`${labelOf(PROPOSAL_STATUS, proposal.proposal_status)} · ${memberLabel(members, proposal.owner_user_id)}`}
+        meta={(
+          <span className="flex flex-wrap items-center gap-[var(--espacio-2)]">
+            {proposal.proposal_status ? <ProposalChip status={proposal.proposal_status} /> : <span>—</span>}
+            <span>{memberLabel(members, proposal.owner_user_id)}</span>
+          </span>
+        )}
         actions={canWrite ? (
           <button
             type="button"
@@ -236,7 +255,7 @@ function Ficha() {
         ) : null}
       />
       <div className="flex flex-col gap-[var(--espacio-5)]">
-        <Section title="Proposal">
+        <Section boxed={false} title="Proposal">
           <DefinitionList
             items={[
               { term: "Institution", description: institution ? <TextLink href={`/instituciones/ficha/?id=${institution.id}`}>{institution.name}</TextLink> : "—" },
@@ -247,7 +266,7 @@ function Ficha() {
             ]}
           />
         </Section>
-        <Section title="Dates">
+        <Section boxed={false} title="Dates">
           <DefinitionList
             items={[
               { term: "Questions deadline", description: <DatedValue label="Questions deadline" value={proposal.questions_deadline} eventTitle={proposal.title} details={institution?.name ?? ""} /> },
@@ -256,7 +275,7 @@ function Ficha() {
             ]}
           />
         </Section>
-        <Section title="Money">
+        <Section boxed={false} title="Money">
           <DefinitionList
             items={[
               { term: "Budget", description: money(proposal.amount, proposal.currency) },
@@ -266,57 +285,92 @@ function Ficha() {
           />
         </Section>
       </div>
-      {proposal.description ? <p className="tipo-parrafo mt-[var(--espacio-3)]">{proposal.description}</p> : null}
-      {proposal.notes ? <p className="tipo-ui mt-[var(--espacio-2)] text-texto-secundario">{proposal.notes}</p> : null}
-      <div className="mt-[var(--espacio-5)]">
-      <Section
-        title="Contacts"
-        action={canWrite ? (
+      {proposal.description || proposal.notes ? (
+        <div>
+          {proposal.description ? <p className="tipo-parrafo whitespace-pre-wrap">{proposal.description}</p> : null}
+          {proposal.notes ? (
+            <p className={`tipo-ui whitespace-pre-wrap text-texto-secundario${proposal.description ? " mt-[var(--espacio-2)]" : ""}`}>{proposal.notes}</p>
+          ) : null}
+        </div>
+      ) : null}
+      <Section boxed={false}
+        title={counted("Contacts", contacts.length)}
+        action={canWrite && contacts.length > 0 ? (
           <Button variant="secondary" onClick={() => setAddingContacts((open) => !open)}>Add contacts</Button>
         ) : undefined}
       >
-        {contacts.length === 0 ? <p className="tipo-ui text-texto-secundario">No contacts yet.</p> : null}
-        <ul>
-          {contacts.map((contact) => (
-            <li key={contact.id}>
-              <TextLink href={`/contactos/ficha/?id=${contact.id}`}>{contact.full_name}</TextLink>
-            </li>
-          ))}
-        </ul>
+        {contacts.length === 0 ? (
+          <div>
+            <p className="tipo-ui text-texto-secundario">No contacts.</p>
+            {canWrite ? (
+              <div className="mt-[var(--espacio-2)]">
+                <Button variant="secondary" onClick={() => setAddingContacts(true)}>Add contacts</Button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-[var(--espacio-2)]">
+            {contacts.map((contact) => (
+              <li key={contact.id} className="py-[var(--espacio-2)]">
+                <TextLink href={`/contactos/ficha/?id=${contact.id}`}>{contact.full_name}</TextLink>
+              </li>
+            ))}
+          </ul>
+        )}
         {canWrite && addingContacts ? (
-          <div className="mt-3">
+          <div className="mt-[var(--espacio-3)]">
             <ContactChecks
               contacts={contactChoices.filter((contact) => !contactIds.includes(contact.id) && (!proposal.institution_id || !contact.institution_id || contact.institution_id === proposal.institution_id))}
               selected={pickedContacts}
               onChange={setPickedContacts}
             />
-            <div className="mt-3">
+            <div className="mt-[var(--espacio-3)]">
               <Button onClick={linkContacts} disabled={pickedContacts.length === 0}>Link</Button>
             </div>
           </div>
         ) : null}
       </Section>
-      <div className="mt-[var(--espacio-5)]">
-      <Section
-        title="Follow-ups"
-        action={canWrite ? (
+      <Section boxed={false}
+        title={counted("Follow-ups", followups.length)}
+        action={canWrite && followups.length > 0 ? (
           <Button variant="secondary" onClick={() => setAddingFollowup((open) => !open)}>Add follow-up</Button>
         ) : undefined}
       >
-        {followups.length === 0 ? <p className="tipo-ui text-texto-secundario">No follow-ups yet.</p> : null}
-        <ul>
-          {followups.map((item) => (
-            <li key={item.id} className="flex items-start justify-between gap-[var(--espacio-3)] py-[var(--espacio-1)]">
-              <span className="min-w-0">
-                <span className="tipo-ui">{item.title} · {labelOf(FOLLOWUP_STATUS, item.status)} · {formatDate(item.due_at)}</span>
-                {item.description ? <span className="tipo-ui mt-[var(--espacio-1)] block whitespace-pre-wrap text-texto-secundario">{item.description}</span> : null}
-              </span>
-              {canWrite ? (
-                <Button variant="danger" onClick={() => removeFollowup(item.id)}>Delete</Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
+        {followups.length === 0 ? (
+          <div>
+            <p className="tipo-ui text-texto-secundario">No follow-ups.</p>
+            {canWrite ? (
+              <div className="mt-[var(--espacio-2)]">
+                <Button variant="secondary" onClick={() => setAddingFollowup(true)}>Add follow-up</Button>
+              </div>
+            ) : null}
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-[var(--espacio-2)]">
+            {followups.map((item) => (
+              <li key={item.id} className="flex flex-col gap-[var(--espacio-1)] py-[var(--espacio-2)]">
+                <span className="flex items-start justify-between gap-[var(--espacio-2)]">
+                  <span className="tipo-ui-fuerte min-w-0 text-texto">{item.title}</span>
+                  <span className="flex shrink-0 items-center gap-[var(--espacio-2)]">
+                    <FollowupChip status={item.status} />
+                    {canWrite ? (
+                      <Button variant="danger" onClick={() => removeFollowup(item.id)}>Delete</Button>
+                    ) : null}
+                  </span>
+                </span>
+                {item.description ? <span className="tipo-ui whitespace-pre-wrap text-texto-secundario">{item.description}</span> : null}
+                <span className="self-start">
+                  <DueChip tone={item.status === "completed" || item.status === "cancelled" ? "none" : dueTone(item.due_at)}>{relativeDue(item.due_at)}</DueChip>
+                </span>
+                {item.due_at ? (
+                  <span>
+                    <CalendarLink title={item.title} date={item.due_at} details={item.description} />
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
         {canWrite && addingFollowup ? (
           <div className="mt-[var(--espacio-3)]">
             <FollowupForm
@@ -328,8 +382,6 @@ function Ficha() {
           </div>
         ) : null}
       </Section>
-      </div>
-      </div>
       <DocumentsSection proposalId={id} institutionId={proposal.institution_id ?? undefined} deferForm />
     </div>
   );
@@ -337,7 +389,7 @@ function Ficha() {
 
 export default function ProposalFichaPage() {
   return (
-    <Suspense fallback={<p className="text-sm text-muted">Loading…</p>}>
+    <Suspense fallback={<div className="min-h-24 bg-fondo-alt px-[var(--espacio-4)] py-[var(--espacio-4)]" aria-busy="true"><p className="tipo-ui text-texto-secundario">Loading…</p></div>}>
       <Ficha />
     </Suspense>
   );
