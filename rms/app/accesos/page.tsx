@@ -19,6 +19,7 @@ export default function AccessPage() {
   const [level, setLevel] = useState<Level>("write");
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     if (!session.isAdmin) return;
@@ -44,7 +45,7 @@ export default function AccessPage() {
       for (const row of (access.data ?? []) as Grant[]) next[row.user_id] = row.access;
       setGrants(next);
       setPending((invited.data ?? []) as Pending[]);
-    });
+    }).finally(() => setLoaded(true));
   }, [session.isAdmin]);
 
   async function change(userId: string, value: string) {
@@ -141,10 +142,10 @@ export default function AccessPage() {
   return (
     <div>
       <PageHeader title="Access" />
-      <p className="mb-4 text-sm text-muted">
+      <p className="tipo-ui mb-[var(--espacio-4)] text-texto-secundario">
         Admins always have access. Add a @sociopublico.com account with read or write. If they have not signed in yet, it applies when they do.
       </p>
-      <form onSubmit={addUser} className="mb-4 grid gap-2 sm:grid-cols-[minmax(16rem,1fr)_10rem_auto] sm:items-end">
+      <form onSubmit={addUser} className="mb-[var(--espacio-4)] grid gap-[var(--espacio-2)] sm:grid-cols-[minmax(16rem,1fr)_10rem_auto] sm:items-end">
         <Field label="Email">
           <input
             className={controlClass}
@@ -161,28 +162,36 @@ export default function AccessPage() {
             <option value="write">Write</option>
           </select>
         </Field>
-        <Button type="submit">Add</Button>
+        <div className="self-end">
+          <Button type="submit">Add</Button>
+        </div>
       </form>
-      {error ? <Notice>{error}</Notice> : null}
-      {ok ? <Notice tone="ok">{ok}</Notice> : null}
-      <div className="mt-4 overflow-x-auto rounded-xl border border-line bg-paper">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-line text-muted">
+      {error ? <div className="mb-[var(--espacio-4)]"><Notice>{error}</Notice></div> : null}
+      {ok ? <div className="mb-[var(--espacio-4)]"><Notice tone="ok">{ok}</Notice></div> : null}
+      {!loaded ? (
+        <div className="min-h-24 bg-fondo-alt px-[var(--espacio-4)] py-[var(--espacio-4)]" aria-busy="true">
+          <p className="tipo-ui text-texto-secundario">Loading…</p>
+        </div>
+      ) : (
+      <div className="overflow-x-auto border border-borde bg-superficie">
+        <table className="w-full text-left">
+          <thead className="border-b border-borde">
             <tr>
-              <th className="px-3 py-2 font-medium">Person</th>
-              <th className="px-3 py-2 font-medium">RMS</th>
+              <th className="tipo-ui-fuerte px-[var(--espacio-3)] py-[var(--espacio-2)] text-texto">Person</th>
+              <th className="tipo-ui-fuerte whitespace-nowrap px-[var(--espacio-3)] py-[var(--espacio-2)] text-texto">RMS</th>
             </tr>
           </thead>
           <tbody>
             {profiles.map((profile) => (
-              <tr key={profile.id} className="border-b border-line last:border-0">
-                <td className="px-3 py-2">{profile.email ?? profile.id}</td>
-                <td className="px-3 py-2">
+              <tr key={profile.id} className="border-b border-borde last:border-0 odd:bg-superficie even:bg-fondo-alt">
+                <td className="tipo-ui px-[var(--espacio-3)] py-[var(--espacio-2)] text-texto">{profile.email ?? profile.id}</td>
+                <td className="px-[var(--espacio-3)] py-[var(--espacio-2)]">
                   {profile.app_role === "admin" ? (
-                    <span>Full access</span>
+                    <span className="tipo-ui text-texto">Full access</span>
                   ) : (
                     <select
-                      className={controlClass}
+                      className={`${controlClass} min-w-40`}
+                      aria-label={`Access for ${profile.email ?? profile.id}`}
                       value={grants[profile.id] ?? "none"}
                       onChange={(event) => change(profile.id, event.target.value)}
                     >
@@ -195,14 +204,15 @@ export default function AccessPage() {
               </tr>
             ))}
             {waiting.map((row) => (
-              <tr key={row.email} className="border-b border-line last:border-0">
-                <td className="px-3 py-2">
+              <tr key={row.email} className="border-b border-borde last:border-0 odd:bg-superficie even:bg-fondo-alt">
+                <td className="tipo-ui px-[var(--espacio-3)] py-[var(--espacio-2)] text-texto">
                   {row.email}
-                  <span className="text-muted"> · pending sign-in</span>
+                  <span className="text-texto-secundario"> · pending sign-in</span>
                 </td>
-                <td className="px-3 py-2">
+                <td className="px-[var(--espacio-3)] py-[var(--espacio-2)]">
                   <select
-                    className={controlClass}
+                    className={`${controlClass} min-w-40`}
+                    aria-label={`Access for ${row.email}`}
                     value={row.access}
                     onChange={(event) => changePending(row.email, event.target.value)}
                   >
@@ -216,6 +226,7 @@ export default function AccessPage() {
           </tbody>
         </table>
       </div>
+      )}
     </div>
   );
 }
