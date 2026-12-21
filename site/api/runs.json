@@ -2,17 +2,17 @@
   "total": 1,
   "runs": [
     {
-      "runId": "2026-12-14T14-17-04-854Z",
-      "startedAt": "2026-12-14T14:17:04.854Z",
-      "finishedAt": "2026-12-14T14:59:06.100Z",
+      "runId": "2026-12-21T14-12-09-017Z",
+      "startedAt": "2026-12-21T14:12:09.017Z",
+      "finishedAt": "2026-12-21T14:52:29.751Z",
       "totalUrls": 178,
-      "successCount": 176,
-      "errorCount": 2,
-      "changedCount": 91,
+      "successCount": 177,
+      "errorCount": 1,
+      "changedCount": 95,
       "alertsCount": 100,
-      "firstRunCount": 8,
-      "logFile": "logs/2026-12-14T14-17-04-854Z.log",
-      "summaryFile": "runs/2026-12-14T14-17-04-854Z.json"
+      "firstRunCount": 0,
+      "logFile": "logs/2026-12-21T14-12-09-017Z.log",
+      "summaryFile": "runs/2026-12-21T14-12-09-017Z.json"
     }
   ]
 }
