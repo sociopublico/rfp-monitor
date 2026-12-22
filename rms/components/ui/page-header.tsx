@@ -11,14 +11,23 @@ function isHrefAction(action: { href: string; label: string } | ReactNode): acti
 export function PageHeader({
   title,
   action,
+  actions,
 }: {
   title: string;
   action?: { href: string; label: string } | ReactNode;
+  actions?: ReactNode;
 }) {
   const node = action == null ? undefined : isHrefAction(action) ? <Button href={action.href}>{action.label}</Button> : action;
+  const headerAction =
+    actions || node ? (
+      <div className="flex flex-wrap items-center justify-end gap-[var(--espacio-2)]">
+        {actions}
+        {node}
+      </div>
+    ) : undefined;
   return (
     <div className="mb-[var(--espacio-4)]">
-      <UiPageHeader title={title} action={node} />
+      <UiPageHeader title={title} action={headerAction} />
     </div>
   );
 }

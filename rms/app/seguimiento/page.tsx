@@ -57,11 +57,13 @@ function Followups() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    getSupabase()
-      .from("rms_followups")
-      .select(FOLLOWUP_LINK_SELECT)
-      .order("due_at", { ascending: true })
-      .limit(400)
+    void Promise.resolve(
+      getSupabase()
+        .from("rms_followups")
+        .select(FOLLOWUP_LINK_SELECT)
+        .order("due_at", { ascending: true })
+        .limit(400),
+    )
       .then((result) => {
         if (result.error) {
           setError(result.error.message);
